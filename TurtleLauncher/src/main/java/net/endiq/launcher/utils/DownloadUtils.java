@@ -192,6 +192,12 @@ public class DownloadUtils {
                 }
             }
             fileOkay = verifyFile(outputFile, sha1);
+            if (!fileOkay) {
+                // Wrong bytes on disk. A kept .part prefix would make the next ranged attempt
+                // resume from corrupt data and fail the same way on every retry.
+                File partFile = new File(outputFile.getParentFile(), outputFile.getName() + ".part");
+                if (partFile.isFile()) partFile.delete();
+            }
         }
         if(!fileOkay) {
             if (lastError != null) {

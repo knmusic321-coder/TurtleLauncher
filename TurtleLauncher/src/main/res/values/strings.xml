@@ -1472,33 +1472,33 @@
     <string name="music_delete_track">Remove</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v16</string>
-    <string name="whats_new_feature_1">🧭 Screens move like iOS</string>
-    <string name="whats_new_feature_1_desc">Opening a settings page or any other screen now slides it in from the trailing edge while the screen behind steps back a third of its width and dims, and Back plays the same motion in reverse instead of hard-cutting.</string>
-    <string name="whats_new_feature_2">📐 Settings rebuilt as an inset list</string>
-    <string name="whats_new_feature_2_desc">The settings hub is one column of quiet rounded rows with a flat search field on top and small tracked section labels, instead of a grid of floating tiles. Same entries, same order, one tap each.</string>
-    <string name="whats_new_feature_3">🧷 One motion per screen</string>
-    <string name="whats_new_feature_3_desc">Navigation used to animate the same view twice, a container fade plus the slide the screen played itself, which is why a new page felt busy. The transaction owns the whole motion now, and the arriving screen no longer builds a full-screen transparency layer.</string>
+    <string name="whats_new_version">v17</string>
+    <string name="whats_new_feature_1">⬇️ Big downloads split into lanes and resume</string>
+    <string name="whats_new_feature_1_desc">The game jar, loader installers and mods are now fetched as up to four byte ranges over four connections at once, and a transfer that is cut by a tunnel, a Wi-Fi to mobile handover or an app kill continues from its .part file on the next attempt instead of restarting from zero.</string>
+    <string name="whats_new_feature_2">🌏 The mirror is a second source, not only the first</string>
+    <string name="whats_new_feature_2_desc">Until now the official Mojang source had no fallback: one failed file stopped the install. A failed download is retried through BMCLAPI before the launcher gives up, in both directions, which is what gets an install through a congested or filtered mobile link.</string>
+    <string name="whats_new_feature_3">📉 Lighter on small phones</string>
+    <string name="whats_new_feature_3_desc">A device that reports itself as low-RAM downloads with two lanes and 64 KB buffers instead of four lanes and 128 KB, and the size probe is one request instead of two. On a normal phone nothing changes except the missing round trip.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
     <string name="game_notice_fixed_header">Fixed and changed</string>
     <string name="game_notice_new_header">New features and where to find them</string>
 
-    <string name="game_notice_item_1_title">Screens slide in instead of appearing</string>
-    <string name="game_notice_item_1_desc">A page you open now arrives from the trailing edge in 320ms while the page behind it moves a third of its width and dims slightly, so the two read as layers rather than one sheet. It is one curve, the same one taps already use.</string>
-    <string name="game_notice_item_2_title">Back is a real reverse</string>
-    <string name="game_notice_item_2_desc">Popping a page no longer replays the opening motion. The page you are leaving exits the way it came, and the page underneath returns from where it was pushed aside, in 300ms.</string>
-    <string name="game_notice_item_3_title">Settings is a list now</string>
-    <string name="game_notice_item_3_desc">The settings hub is a single column of inset rounded rows with the icon, title, one-line summary and chevron on one line each, with a flat search field fixed above it and letter-spaced section labels. Every entry kept its place.</string>
-    <string name="game_notice_item_4_title">One motion per navigation</string>
-    <string name="game_notice_item_4_desc">The old code faded and scaled the container and then slid the fragment inside it, two transforms on one screen. The fragment transaction now owns the motion, so a push is a single movement and the arriving screen does not allocate a full-screen transparency layer.</string>
-    <string name="game_notice_item_5_title">Search still filters, unchanged</string>
-    <string name="game_notice_item_5_desc">Typing in the search field still hides non-matching rows and the section labels that went empty, and the empty-result line still names what you typed. Only the visuals moved.</string>
+    <string name="game_notice_item_1_title">Big files arrive in pieces</string>
+    <string name="game_notice_item_1_desc">The game jar, loader installers, libraries and mods are fetched as up to four byte ranges over four connections at the same time, so one slow link no longer sets the speed of the whole install.</string>
+    <string name="game_notice_item_2_title">An interrupted download is not a lost download</string>
+    <string name="game_notice_item_2_desc">Progress lives in a .part file next to the target. A dropped connection, a tunnel or a killed app resumes from the last byte received, and the file is renamed into place only when every byte arrived, so verification never sees a half-written jar.</string>
+    <string name="game_notice_item_3_title">Mirror fallback goes both ways now</string>
+    <string name="game_notice_item_3_desc">With the default official source a failed file used to end the install, because there was no second source. It is now retried through BMCLAPI before the launcher reports a failure, and a mirror-first setting still falls back to the official host.</string>
+    <string name="game_notice_item_4_title">Two lanes on low-RAM phones</string>
+    <string name="game_notice_item_4_desc">A device that declares itself low-RAM downloads with two ranged lanes and 64 KB buffers instead of four lanes and 128 KB. Same resume behaviour, less transient memory while an install runs.</string>
+    <string name="game_notice_item_5_title">One size probe instead of two</string>
+    <string name="game_notice_item_5_desc">The downloader asks the server once for the file size and range support instead of twice before the first byte. Files under 4 MB, or servers without range support, skip the ranged path entirely.</string>
     <string name="game_notice_item_6_title">Nothing else changed</string>
-    <string name="game_notice_item_6_desc">No renderer, RAM, resolution, Java argument or gameplay default was touched by this update: it is launcher shell and settings layout only.</string>
-    <string name="game_notice_item_7_title">Version name: v16</string>
-    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v16. Check it in Settings, About.</string>
+    <string name="game_notice_item_6_desc">The mod browser, renderer, RAM, resolution and Java arguments are untouched, and the existing Parallel mod downloads row now also says how many lanes game files use. No new screen and no new switch.</string>
+    <string name="game_notice_item_7_title">Version name: v17</string>
+    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v17. Check it in Settings, About.</string>
 
     <string name="whats_new_warning">🧩 Renderer plugin apps (e.g. MobileGlues) show up in the renderer list right after you install them — no restart needed — and their supported Minecraft version range is honored like any built-in renderer.</string>
 

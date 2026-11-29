@@ -1,5 +1,8 @@
 package com.endiq.turtlelauncher.feature.download
 
+import android.app.ActivityManager
+import android.content.Context
+import com.endiq.turtlelauncher.context.ContextExecutor
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.utils.path.UrlManager
 import net.endiq.launcher.Tools
@@ -13,7 +16,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Parallel, resumable file download for mods and modpack assets.
+ * Parallel, resumable file download for everything the launcher fetches: the game itself, loader
+ * installers, modpack contents and mods.
  *
  * Two things every mobile launcher gets wrong and this fixes:
  *
@@ -30,7 +34,7 @@ import java.util.concurrent.atomic.AtomicLong
 object ResumableDownload {
     private const val TAG = "ResumableDownload"
 
-    /** The four lanes requested for mod downloads. */
+    /** The four lanes requested for large downloads. */
     const val DEFAULT_LANES = 4
 
     /** Below this size a ranged split costs more (extra requests) than it saves. */
@@ -38,6 +42,22 @@ object ResumableDownload {
 
     /** Chunks smaller than this are not worth a separate lane. */
     private const val MIN_CHUNK_BYTES = 1024L * 1024
+
+    /**
+     * Lanes and their buffers are transient memory. A phone that already reports itself as low-RAM
+     * gets two lanes with 64 KB buffers instead of four with 128 KB; the transfer is still ranged
+     * and resumable, it just stops holding half a megabyte of buffers per active download.
+     */
+    private val lowRam: Boolean by lazy {
+        runCatching {
+            val context = ContextExecutor.getApplication()
+            (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).isLowRamDevice
+        }.getOrDefault(false)
+    }
+
+    private val laneCap: Int get() = if (lowRam) 2 else DEFAULT_LANES
+
+    private val bufferSize: Int get() = if (lowRam) 64 * 1024 else 128 * 1024
 
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -66,7 +86,11 @@ object ResumableDownload {
         destination.parentFile?.mkdirs()
         val partFile = File(destination.parentFile, destination.name + ".part")
 
-        val total = contentLength(url)
+        // One probe answers both questions the split needs: how big the file is and whether the
+        // server honours byte ranges. This used to be two HEADs, i.e. two extra round trips on a
+        // phone before the first byte moves.
+        val layout = probe(url)
+        val total = layout.size
         val already = if (partFile.isFile) partFile.length() else 0L
 
         if (total > 0 && already == total) {
@@ -75,11 +99,10 @@ object ResumableDownload {
             return
         }
 
-        val supportsRanges = total > 0 && supportsRanges(url)
         val laneCount = when {
-            !supportsRanges -> 1
+            total <= 0 || !layout.ranges -> 1
             total < MIN_PARALLEL_BYTES -> 1
-            else -> lanes.coerceIn(1, DEFAULT_LANES)
+            else -> lanes.coerceIn(1, laneCap)
         }
 
         if (laneCount <= 1) {
@@ -94,6 +117,23 @@ object ResumableDownload {
         }
         finish(partFile, destination)
     }
+
+    /**
+     * Java-friendly entry point: the same work, but a failure comes back as `false` instead of an
+     * exception, so an existing single-stream downloader stays the fallback with its own error
+     * handling untouched. The `.part` file survives a failure on purpose - that is what makes the
+     * next attempt resume instead of starting over.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun tryDownload(
+        url: String,
+        destination: File,
+        lanes: Int = DEFAULT_LANES,
+        progress: Tools.DownloaderFeedback? = null
+    ): Boolean = runCatching { download(url, destination, lanes, progress) }
+        .onFailure { Logging.w(TAG, "Ranged download failed, caller falls back to one stream", it) }
+        .isSuccess
 
     // ── Single stream (also the resume path) ─────────────────────────────────
 
@@ -126,8 +166,11 @@ object ResumableDownload {
 
             body.byteStream().use { input ->
                 RandomAccessFile(partFile, "rw").use { out ->
+                    // A full-body 200 may be shorter than an older, longer part file; without this
+                    // the stale tail would survive and the size check below would fail every time.
+                    if (!append) out.setLength(0)
                     out.seek(offset)
-                    val buffer = ByteArray(128 * 1024)
+                    val buffer = ByteArray(bufferSize)
                     var done = offset
                     while (true) {
                         val read = input.read(buffer)
@@ -165,7 +208,7 @@ object ResumableDownload {
 
         val done = AtomicLong(0)
         val pool = Executors.newFixedThreadPool(ranges.size) { runnable ->
-            Thread(runnable, "mod-download-lane").apply { isDaemon = true }
+            Thread(runnable, "file-download-lane").apply { isDaemon = true }
         }
         val errors = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
 
@@ -209,7 +252,7 @@ object ResumableDownload {
             body.byteStream().use { input ->
                 RandomAccessFile(partFile, "rw").use { out ->
                     out.seek(start)
-                    val buffer = ByteArray(128 * 1024)
+                    val buffer = ByteArray(bufferSize)
                     while (true) {
                         val read = input.read(buffer)
                         if (read <= 0) break
@@ -223,17 +266,25 @@ object ResumableDownload {
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
-    private fun contentLength(url: String): Long = runCatching {
-        client.newCall(UrlManager.createRequestBuilder(url).head().build()).execute().use { response ->
-            if (!response.isSuccessful) 0L else response.header("Content-Length")?.toLongOrNull() ?: 0L
-        }
-    }.getOrDefault(0L)
+    private data class Layout(val size: Long, val ranges: Boolean)
 
-    private fun supportsRanges(url: String): Boolean = runCatching {
-        client.newCall(UrlManager.createRequestBuilder(url).head().build()).execute().use { response ->
-            response.header("Accept-Ranges")?.contains("bytes", ignoreCase = true) == true
+    /** HEAD, then a one-byte ranged GET for CDNs that refuse HEAD. A zero size means "unknown". */
+    private fun probe(url: String): Layout {
+        runCatching {
+            client.newCall(UrlManager.createRequestBuilder(url).head().build()).execute().use { response ->
+                val length = response.header("Content-Length")?.toLongOrNull() ?: -1L
+                val ranges = response.header("Accept-Ranges")?.contains("bytes", ignoreCase = true) == true
+                if (response.isSuccessful && length > 0) return Layout(length, ranges)
+            }
         }
-    }.getOrDefault(false)
+        return runCatching {
+            val request = UrlManager.createRequestBuilder(url).header("Range", "bytes=0-0").build()
+            client.newCall(request).execute().use { response ->
+                val length = response.header("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: -1L
+                if (response.code == 206 && length > 0) Layout(length, true) else Layout(0, false)
+            }
+        }.getOrDefault(Layout(0, false))
+    }
 
     private fun finish(partFile: File, destination: File) {
         if (destination.exists()) destination.delete()

@@ -100,9 +100,6 @@ fragment = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/SettingsFr
 for row in expected_rows:
     assert f"binding.{camel(row)}" in fragment, f"SettingsFragment no longer binds {row}"
 
-# ── The release says all of this ───────────────────────────────────────────────
-for lang in ("values", "values-vi"):
-    strings = read(res / f"{lang}/strings.xml")
-    assert '<string name="whats_new_version">v16</string>' in strings, f"{lang} notice is stale"
+# Release versioning is owned by check_ranged_game_download.py, which pins the current notice.
 
 print("iOS shell OK: push/pop transitions, one motion owner, single-column settings hub")
