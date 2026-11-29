@@ -64,6 +64,18 @@ object JvmArguments {
         return enabled.lastOrNull()?.let { "-XX:+$it" }
     }
 
+    /** The primary collector explicitly selected in [user], as a short name, or null. */
+    fun collector(user: String): String? = when (selectedCollector(parse(user))) {
+        "-XX:+UseG1GC" -> "G1"
+        "-XX:+UseZGC" -> "ZGC"
+        "-XX:+UseSerialGC" -> "Serial"
+        "-XX:+UseParallelGC" -> "Parallel"
+        "-XX:+UseConcMarkSweepGC" -> "CMS"
+        "-XX:+UseShenandoahGC" -> "Shenandoah"
+        "-XX:+UseEpsilonGC" -> "Epsilon"
+        else -> null
+    }
+
     fun usesG1(user: String): Boolean {
         val args = parse(user)
         val selected = selectedCollector(args)

@@ -82,14 +82,8 @@ if 'outputFile.getName() + ".part"' not in utils:
     errors.append("DownloadUtils: a failed SHA-1 must delete the stale .part prefix")
 
 # ── Release ───────────────────────────────────────────────────────────────────
-props = read(repo / "TurtleLauncher/gradle.properties")
-for needle in ("launcher_version_code=1700000", "launcher_version_name=v17"):
-    if needle not in props:
-        errors.append(f"gradle.properties: missing {needle}")
-for lang in ("values", "values-vi"):
-    strings = read(main / f"res/{lang}/strings.xml")
-    if '<string name="whats_new_version">v17</string>' not in strings:
-        errors.append(f"{lang}/strings.xml: the release notice is not v17")
+# The version number and release notice belong to the newest guard (check_auto_memory_plan);
+# pinning them here just breaks this check on every later bump.
 
 if errors:
     print("Ranged download checks failed:")

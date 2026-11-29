@@ -379,6 +379,9 @@ class AllSettings {
         /** Adds -Xlog:gc (JDK unified logging) to the launch args and appends a running
          *  pause-count/total-pause-time summary to the launcher log on exit. */
         @JvmStatic val gcStatistics              = BooleanSettingUnit("gcStatistics", false)
+        /** What GcLearning measured per version+collector, as compact JSON. Automatic memory
+         *  mode reads it before the next launch to size the heap from real sessions. */
+        @JvmStatic val gcLearning                = StringSettingUnit("gcLearning", "")
 
         // ── TurtleLauncher FPS Boost ──────────────────────────────────────────
         /** Explicit maxFps=260 / V-Sync-off override, with rollback; adds -XX:+DisableExplicitGC. */

@@ -284,6 +284,38 @@
                         android:textSize="@dimen/_13ssp" />
 
                     <TextView
+                        android:id="@+id/launch_plan_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:text="@string/launch_plan_title"
+                        android:textColor="@color/accent_primary" />
+
+                    <TextView
+                        android:id="@+id/launch_plan_desc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/launch_plan_desc"
+                        android:textSize="@dimen/_10ssp" />
+
+                    <TextView
+                        android:id="@+id/launch_plan_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/background_item"
+                        android:fontFamily="monospace"
+                        android:padding="@dimen/padding_heavy"
+                        android:textColor="@color/turtle_primary_text"
+                        android:textSize="@dimen/_11ssp" />
+
+                    <com.endiq.turtlelauncher.ui.view.AnimButton
+                        android:id="@+id/launch_plan_copy"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_4sdp"
+                        android:text="@string/launch_plan_copy" />
+
+                    <TextView
                         android:id="@+id/runtime_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

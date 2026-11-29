@@ -23,6 +23,9 @@ import com.endiq.turtlelauncher.feature.customprofilepath.ProfilePathManager;
 import com.endiq.turtlelauncher.feature.log.Logging;
 import com.endiq.turtlelauncher.feature.version.Version;
 import com.endiq.turtlelauncher.feature.version.VersionInfo;
+import com.endiq.turtlelauncher.launch.GcLearning;
+import com.endiq.turtlelauncher.launch.JvmArguments;
+import com.endiq.turtlelauncher.launch.MemoryTuner;
 import com.endiq.turtlelauncher.plugins.driver.DriverPluginManager;
 import com.endiq.turtlelauncher.plugins.renderer.RendererPluginManager;
 import com.endiq.turtlelauncher.plugins.renderer.RendererPlugin;
@@ -459,9 +462,14 @@ public final class JREUtils {
             final String userArgsString
     ) {
         List<String> userArgs = getJavaArgs(runtimeHome, userArgsString);
+        // A -Xmx/-Xms typed into this version's Java arguments is the user's explicit override
+        // of the automatic heap: keep it, and add none of ours below.
+        boolean userSetHeap = hasArg(userArgs, "-Xms") || hasArg(userArgs, "-Xmx");
         //Remove arguments that can interfere with the good working of the launcher
-        purgeArg(userArgs,"-Xms");
-        purgeArg(userArgs,"-Xmx");
+        if (!userSetHeap) {
+            purgeArg(userArgs,"-Xms");
+            purgeArg(userArgs,"-Xmx");
+        }
         purgeArg(userArgs,"-d32");
         purgeArg(userArgs,"-d64");
         purgeArg(userArgs, "-Xint");
@@ -479,14 +487,31 @@ public final class JREUtils {
         userArgs.add("-javaagent:" + LibPath.MIO_LIB_PATCHER.getAbsolutePath());
 
         //Add automatically generated args
-        int ramAllocationMb = AllSettings.getRamAllocation().getValue().getValue();
-        // TurtleLauncher Memory Optimizer: Equal Heap Sizes (-Xms = -Xmx) reserves the whole
-        // heap up front, trading a bigger initial commit for fewer heap-resize GC pauses mid
-        // game. Off instead starts small (half of -Xmx) and lets the JVM grow it on demand.
-        boolean equalHeapSizes = com.endiq.turtlelauncher.setting.AllSettings.getEqualHeapSizes().getValue();
-        int xmsMb = equalHeapSizes ? ramAllocationMb : Math.max(256, ramAllocationMb / 2);
-        userArgs.add("-Xms" + xmsMb + "M");
-        userArgs.add("-Xmx" + ramAllocationMb + "M");
+        // MemoryTuner decides the heap and the collector for this version. Automatic is the
+        // default; the GC log of the last session is what sizes the heap when the player ran
+        // this version before. A per-version -Xmx/-Xms keeps winning over all of it.
+        final String learnVersionName = gameVersion == null ? "" : gameVersion.getVersionName();
+        final int baseRamMb = AllSettings.getRamAllocation().getValue().getValue();
+        final boolean autoMemory = AllSettings.getAutoRamCalculator().getValue();
+        int javaMajorVersion = 0;
+        try {
+            javaMajorVersion = MultiRTUtils.read(runtimeHome).javaVersion;
+        } catch (Throwable ignored) {
+        }
+        final MemoryTuner.Plan plan = MemoryTuner.plan(
+                learnVersionName,
+                baseRamMb,
+                Tools.getTotalDeviceMemory(activity),
+                autoMemory,
+                AllSettings.getEqualHeapSizes().getValue(),
+                userArgsString,
+                javaMajorVersion);
+        if (plan.getStripUnsupportedCollector()) purgeArg(userArgs, "-XX:+UseZGC");
+        if (!userSetHeap) {
+            userArgs.add("-Xms" + plan.getXmsMb() + "M");
+            userArgs.add("-Xmx" + plan.getXmxMb() + "M");
+        }
+        userArgs.addAll(JvmArguments.parse(plan.getCollectorArgs()));
         if (Renderers.INSTANCE.isCurrentRendererValid()) userArgs.add("-Dorg.lwjgl.opengl.libname=" + loadGraphicsLibrary());
 
         // Force LWJGL to use the Freetype library intended for it, instead of using the one
@@ -506,14 +531,21 @@ public final class JREUtils {
         if (coreCount <= 0 || coreCount > 16) coreCount = 8;
         userArgs.add("-XX:ActiveProcessorCount=" + coreCount);
 
-        // TurtleLauncher Phone Settings: GC Statistics - JDK unified logging of every GC
-        // pause to the launcher log, so a slow session can be diagnosed after the fact.
-        if (com.endiq.turtlelauncher.setting.AllSettings.getGcStatistics().getValue()) {
-            userArgs.add("-Xlog:gc:file=" + PathManager.DIR_CACHE.getAbsolutePath() + "/gc.log::filecount=0");
+        // GC Statistics logs every pause for diagnosis; automatic memory mode needs the same
+        // log to learn the heap from, so it is written either way. -Xlog does not exist before
+        // Java 9, and passing it to a Java 8 runtime stops the JVM from starting at all.
+        File gcLog = new File(PathManager.DIR_CACHE, "gc.log");
+        final boolean logGc = javaMajorVersion >= 9
+                && (AllSettings.getGcStatistics().getValue() || autoMemory);
+        if (logGc) {
+            // One session per file: GcLearning must read exactly this launch, never a session
+            // from weeks ago averaged into it. An oversized log is dropped as well.
+            if (gcLog.length() > 4L * 1024 * 1024) gcLog.delete();
+            userArgs.add("-Xlog:gc:file=" + gcLog.getAbsolutePath() + "::filecount=0");
         }
 
         userArgs.addAll(JVMArgs);
-        activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg, AllSettings.getRamAllocation().getValue().getValue()), Toast.LENGTH_SHORT).show());
+        activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg, plan.getXmxMb()), Toast.LENGTH_SHORT).show());
         System.out.println(JVMArgs);
         for (int i = 0; i < userArgs.size(); i++) {
             String arg = userArgs.get(i);
@@ -538,6 +570,13 @@ public final class JREUtils {
         com.endiq.turtlelauncher.feature.log.GameOutputCapture.install();
 
         final int exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
+        // Learn the heap this session really used, for the next launch of this version.
+        if (logGc) {
+            try {
+                GcLearning.record(learnVersionName, gcLog, plan.getCollector());
+            } catch (Throwable ignored) {
+            }
+        }
         // SDL launches: tear down the ART-side SDL state (posted to the UI thread,
         // fire-and-forget) so a later launch in the same process starts clean.
         // No-op for GLFW launches.
@@ -681,6 +720,10 @@ public final class JREUtils {
      */
     private static void purgeArg(List<String> argList, String argStart) {
         argList.removeIf(arg -> arg.startsWith(argStart));
+    }
+    private static boolean hasArg(List<String> argList, String argStart) {
+        for (String arg : argList) if (arg.startsWith(argStart)) return true;
+        return false;
     }
     private static final int EGL_OPENGL_ES_BIT = 0x0001;
     private static final int EGL_OPENGL_ES2_BIT = 0x0004;

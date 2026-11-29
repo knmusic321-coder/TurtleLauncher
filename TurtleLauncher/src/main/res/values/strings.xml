@@ -1471,34 +1471,46 @@
     <string name="discord_rpc_preview_button_hidden">hidden - needs both a label and a valid link</string>
     <string name="music_delete_track">Remove</string>
 
+    <!-- Per-version launch plan (v18) -->
+    <string name="launch_plan_title">Launch plan</string>
+    <string name="launch_plan_desc">What this version starts with. Type -Xmx2G or -XX:+UseZGC in the Java arguments field above to override it for this version only.</string>
+    <string name="launch_plan_java">Java: %1$s</string>
+    <string name="launch_plan_memory">Memory: -Xms%1$dM -Xmx%2$dM</string>
+    <string name="launch_plan_gc">GC: %1$s</string>
+    <string name="launch_plan_gc_learned">, learned: %1$.1f ms average pause, %2$.1f ms worst, %3$d collections</string>
+    <string name="launch_plan_resolution">Resolution: %1$d%%</string>
+    <string name="launch_plan_auto">Auto</string>
+    <string name="launch_plan_copy">Copy command line</string>
+    <string name="launch_plan_copied">Command line copied</string>
+
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v17</string>
-    <string name="whats_new_feature_1">⬇️ Big downloads split into lanes and resume</string>
-    <string name="whats_new_feature_1_desc">The game jar, loader installers and mods are now fetched as up to four byte ranges over four connections at once, and a transfer that is cut by a tunnel, a Wi-Fi to mobile handover or an app kill continues from its .part file on the next attempt instead of restarting from zero.</string>
-    <string name="whats_new_feature_2">🌏 The mirror is a second source, not only the first</string>
-    <string name="whats_new_feature_2_desc">Until now the official Mojang source had no fallback: one failed file stopped the install. A failed download is retried through BMCLAPI before the launcher gives up, in both directions, which is what gets an install through a congested or filtered mobile link.</string>
-    <string name="whats_new_feature_3">📉 Lighter on small phones</string>
-    <string name="whats_new_feature_3_desc">A device that reports itself as low-RAM downloads with two lanes and 64 KB buffers instead of four lanes and 128 KB, and the size probe is one request instead of two. On a normal phone nothing changes except the missing round trip.</string>
+    <string name="whats_new_version">v18</string>
+    <string name="whats_new_feature_1">🧠 Heap and GC choose themselves</string>
+    <string name="whats_new_feature_1_desc">Automatic memory is the default and now decides more: -Xms/-Xmx follow the device, G1 gets a region size matched to that heap, and asking for ZGC on Java 21 or 22 turns Generational ZGC on for you, which is the version with short pauses.</string>
+    <string name="whats_new_feature_2">📈 It learns from the session you just played</string>
+    <string name="whats_new_feature_2_desc">Every automatic launch writes a GC log and reads it when the game exits: peak heap, average pause and worst pause, kept per version and per collector. The next launch sizes the heap from what the game really used, so a version that never needed its full heap gives RAM back and one that filled it gets more room.</string>
+    <string name="whats_new_feature_3">🔍 The launch plan is on screen and copyable</string>
+    <string name="whats_new_feature_3_desc">The version editor now shows Java, heap, GC and resolution for that version, with a button that copies the whole command line. Type -Xmx2G or -XX:+UseZGC in that version Java arguments field to override the automatic pick for that version only.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
     <string name="game_notice_fixed_header">Fixed and changed</string>
     <string name="game_notice_new_header">New features and where to find them</string>
 
-    <string name="game_notice_item_1_title">Big files arrive in pieces</string>
-    <string name="game_notice_item_1_desc">The game jar, loader installers, libraries and mods are fetched as up to four byte ranges over four connections at the same time, so one slow link no longer sets the speed of the whole install.</string>
-    <string name="game_notice_item_2_title">An interrupted download is not a lost download</string>
-    <string name="game_notice_item_2_desc">Progress lives in a .part file next to the target. A dropped connection, a tunnel or a killed app resumes from the last byte received, and the file is renamed into place only when every byte arrived, so verification never sees a half-written jar.</string>
-    <string name="game_notice_item_3_title">Mirror fallback goes both ways now</string>
-    <string name="game_notice_item_3_desc">With the default official source a failed file used to end the install, because there was no second source. It is now retried through BMCLAPI before the launcher reports a failure, and a mirror-first setting still falls back to the official host.</string>
-    <string name="game_notice_item_4_title">Two lanes on low-RAM phones</string>
-    <string name="game_notice_item_4_desc">A device that declares itself low-RAM downloads with two ranged lanes and 64 KB buffers instead of four lanes and 128 KB. Same resume behaviour, less transient memory while an install runs.</string>
-    <string name="game_notice_item_5_title">One size probe instead of two</string>
-    <string name="game_notice_item_5_desc">The downloader asks the server once for the file size and range support instead of twice before the first byte. Files under 4 MB, or servers without range support, skip the ranged path entirely.</string>
-    <string name="game_notice_item_6_title">Nothing else changed</string>
-    <string name="game_notice_item_6_desc">The mod browser, renderer, RAM, resolution and Java arguments are untouched, and the existing Parallel mod downloads row now also says how many lanes game files use. No new screen and no new switch.</string>
-    <string name="game_notice_item_7_title">Version name: v17</string>
-    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v17. Check it in Settings, About.</string>
+    <string name="game_notice_item_1_title">Memory and GC are automatic</string>
+    <string name="game_notice_item_1_desc">Automatic RAM calculator in Phone settings still owns the base heap. On top of that the launcher now picks the collector and a G1 region size matched to the heap, instead of leaving both at the JVM defaults.</string>
+    <string name="game_notice_item_2_title">The last session teaches the next one</string>
+    <string name="game_notice_item_2_desc">The GC log of a session is read when it ends. Peak heap and pause times are stored per version and per collector, so the next launch reserves what the game actually used instead of a fixed guess.</string>
+    <string name="game_notice_item_3_title">ZGC is set up properly</string>
+    <string name="game_notice_item_3_desc">Choosing -XX:+UseZGC on Java 21 or 22 now also selects Generational ZGC, the variant with short pauses. On a runtime that cannot run ZGC the flag is dropped instead of stopping the game from starting.</string>
+    <string name="game_notice_item_4_title">G1 and ZGC on your own phone</string>
+    <string name="game_notice_item_4_desc">Results are stored per collector, so a version you ran with G1 and then with ZGC shows both pause figures in its launch plan. The comparison uses real sessions on your device, not a desktop benchmark.</string>
+    <string name="game_notice_item_5_title">The launch plan is visible</string>
+    <string name="game_notice_item_5_desc">In the version editor, Launch plan lists Java, heap, GC and resolution, with a Copy command line button. A -Xmx or -XX:+UseZGC typed in that version Java arguments field overrides the automatic pick for that version only.</string>
+    <string name="game_notice_item_6_title">Settings open like an app</string>
+    <string name="game_notice_item_6_desc">Tapping a row in Settings lifts the icon and zooms the page open from the middle, the way an app opens on iOS, instead of sliding in. Back still returns with the same push and pop as before.</string>
+    <string name="game_notice_item_7_title">Version name: v18</string>
+    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v18. Check it in Settings, About.</string>
 
     <string name="whats_new_warning">🧩 Renderer plugin apps (e.g. MobileGlues) show up in the renderer list right after you install them — no restart needed — and their supported Minecraft version range is honored like any built-in renderer.</string>
 

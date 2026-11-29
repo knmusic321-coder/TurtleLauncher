@@ -17,6 +17,7 @@ import com.endiq.turtlelauncher.ui.fragment.AccountFragment
 import com.endiq.turtlelauncher.ui.fragment.EmotesFragment
 import com.endiq.turtlelauncher.ui.fragment.FragmentWithAnim
 import com.endiq.turtlelauncher.utils.ZHTools
+import com.endiq.turtlelauncher.utils.anim.ZoomOpen
 
 class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
     companion object {
@@ -71,55 +72,55 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
         binding.backButton.setOnClickListener { ZHTools.onBackPressed(requireActivity()) }
 
         binding.launcherSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, LauncherSettingsFragment::class.java, LauncherSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, LauncherSettingsFragment::class.java, LauncherSettingsFragment.TAG, null)
         }
         binding.accountSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, AccountFragment::class.java, AccountFragment.TAG, null)
+            ZoomOpen.open(this, it, AccountFragment::class.java, AccountFragment.TAG, null)
         }
         binding.shizukuSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, ShizukuSettingsFragment::class.java, ShizukuSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, ShizukuSettingsFragment::class.java, ShizukuSettingsFragment.TAG, null)
         }
         binding.discordSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, com.endiq.turtlelauncher.ui.fragment.settings.DiscordSettingsFragment::class.java, com.endiq.turtlelauncher.ui.fragment.settings.DiscordSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, com.endiq.turtlelauncher.ui.fragment.settings.DiscordSettingsFragment::class.java, com.endiq.turtlelauncher.ui.fragment.settings.DiscordSettingsFragment.TAG, null)
         }
         binding.videoSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, VideoSettingsFragment::class.java, VideoSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, VideoSettingsFragment::class.java, VideoSettingsFragment.TAG, null)
         }
         binding.gameSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, GameSettingsFragment::class.java, GameSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, GameSettingsFragment::class.java, GameSettingsFragment.TAG, null)
         }
         binding.javaSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, JavaSettingsFragment::class.java, JavaSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, JavaSettingsFragment::class.java, JavaSettingsFragment.TAG, null)
         }
         binding.hudSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, HudSettingsFragment::class.java, HudSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, HudSettingsFragment::class.java, HudSettingsFragment.TAG, null)
         }
         binding.controlsSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, ControlSettingsFragment::class.java, ControlSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, ControlSettingsFragment::class.java, ControlSettingsFragment.TAG, null)
         }
         binding.mouseKeyboardSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, MouseKeyboardSettingsFragment::class.java, MouseKeyboardSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, MouseKeyboardSettingsFragment::class.java, MouseKeyboardSettingsFragment.TAG, null)
         }
         binding.optimizationSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, OptimizationSettingsFragment::class.java, OptimizationSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, OptimizationSettingsFragment::class.java, OptimizationSettingsFragment.TAG, null)
         }
         binding.phoneSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, PhoneSettingsFragment::class.java, PhoneSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, PhoneSettingsFragment::class.java, PhoneSettingsFragment.TAG, null)
         }
         binding.accessibilitySettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, AccessibilitySettingsFragment::class.java, AccessibilitySettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, AccessibilitySettingsFragment::class.java, AccessibilitySettingsFragment.TAG, null)
         }
         binding.recordingSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, RecordingSettingsFragment::class.java, RecordingSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, RecordingSettingsFragment::class.java, RecordingSettingsFragment.TAG, null)
         }
         binding.emotesSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, EmotesFragment::class.java, EmotesFragment.TAG, null)
+            ZoomOpen.open(this, it, EmotesFragment::class.java, EmotesFragment.TAG, null)
         }
         binding.experimentalSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, ExperimentalSettingsFragment::class.java, ExperimentalSettingsFragment.TAG, null)
+            ZoomOpen.open(this, it, ExperimentalSettingsFragment::class.java, ExperimentalSettingsFragment.TAG, null)
         }
         binding.aboutSettingsRow.setOnClickListener {
-            ZHTools.swapFragmentWithAnim(this, AboutFragment::class.java, AboutFragment.TAG, null)
+            ZoomOpen.open(this, it, AboutFragment::class.java, AboutFragment.TAG, null)
         }
 
         binding.searchClearButton.setOnClickListener { binding.searchInput.text?.clear() }

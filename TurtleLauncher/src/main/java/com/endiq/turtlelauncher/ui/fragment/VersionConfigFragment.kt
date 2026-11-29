@@ -1,6 +1,8 @@
 package com.endiq.turtlelauncher.ui.fragment
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
@@ -24,8 +26,12 @@ import com.endiq.turtlelauncher.feature.version.VersionConfig.CREATOR.getIsolati
 import com.endiq.turtlelauncher.feature.version.VersionConfig.IsolationType
 import com.endiq.turtlelauncher.feature.version.VersionsManager.getCurrentVersion
 import com.endiq.turtlelauncher.feature.version.utils.VersionIconUtils
+import com.endiq.turtlelauncher.launch.AutoSettingsOptimizer
+import com.endiq.turtlelauncher.launch.GraphicsTuning
+import com.endiq.turtlelauncher.launch.MemoryTuner
 import com.endiq.turtlelauncher.plugins.driver.DriverPluginManager
 import com.endiq.turtlelauncher.renderer.Renderers
+import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.setting.AllSettings.Companion.versionIsolation
 import com.endiq.turtlelauncher.task.Task
 import com.endiq.turtlelauncher.task.TaskExecutors.Companion.getAndroidUI
@@ -60,6 +66,7 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
     }
     private var mSelectPathMark = ""
     private var activeChoiceDialog: ChoicePickerDialog? = null
+    private var deviceProfile: GraphicsTuning.DeviceProfile? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -108,6 +115,7 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
             }
             jvmArgsEdit.doAfterTextChanged { text ->
                 mTempConfig?.setJavaArgs(getEditableValue(text))
+                refreshLaunchPlan()
             }
             cpuCoreOverrideEdit.doAfterTextChanged { text ->
                 val cores = getEditableValue(text).toIntOrNull()
@@ -124,6 +132,7 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
         disableCustomPath(versionConfig.isIsolation())
 
         loadValues(requireActivity())
+        refreshLaunchPlan()
         refreshIcon(true)
     }
 
@@ -410,6 +419,60 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
             mBackupConfig = it
         }
         Toast.makeText(requireActivity(), getString(R.string.generic_saved), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun refreshLaunchPlan() {
+        val config = mTempConfig ?: return
+        val context = requireContext()
+        val runtimeHome = config.getJavaDir()
+        val runtimeName = if (runtimeHome.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX))
+            runtimeHome.removePrefix(Tools.LAUNCHERPROFILES_RTPREFIX)
+        else AllSettings.defaultRuntime.getValue()
+        val javaMajor = runCatching { MultiRTUtils.read(runtimeName).javaVersion }.getOrDefault(0)
+        val plan = MemoryTuner.plan(
+            currentVersion.getVersionName(),
+            AllSettings.ramAllocation.value.getValue(),
+            Tools.getTotalDeviceMemory(context).toLong(),
+            AllSettings.autoRamCalculator.getValue(),
+            AllSettings.equalHeapSizes.getValue(),
+            config.getJavaArgs(),
+            if (javaMajor > 0) javaMajor else 17
+        )
+        val profile = deviceProfile
+            ?: AutoSettingsOptimizer.buildProfile(context, currentVersion.getVersionName())
+                .also { deviceProfile = it }
+        val resolution = if (AllSettings.autoSettingsOptimizer.getValue())
+            GraphicsTuning.resolutionPercent(profile) else AllSettings.resolutionRatio.getValue()
+        val gc = buildString {
+            append(getString(R.string.launch_plan_gc, plan.collector))
+            plan.learned?.let {
+                append(getString(R.string.launch_plan_gc_learned, it.avgPauseMs, it.worstPauseMs, it.pauses))
+            }
+        }
+        binding.launchPlanText.text = listOf(
+            getString(
+                R.string.launch_plan_java,
+                if (config.getJavaDir().isEmpty()) getString(R.string.launch_plan_auto) else runtimeName
+            ),
+            getString(R.string.launch_plan_memory, plan.xmsMb, plan.xmxMb),
+            gc,
+            getString(R.string.launch_plan_resolution, resolution)
+        ).joinToString("\n")
+        binding.launchPlanCopy.setOnClickListener { copyLaunchPlan(plan, config.getJavaArgs()) }
+    }
+
+    private fun copyLaunchPlan(plan: MemoryTuner.Plan, userArgs: String) {
+        val command = buildString {
+            append("java ")
+            append(plan.jvmArgs)
+            if (userArgs.isNotBlank()) {
+                append(' ')
+                append(userArgs)
+            }
+        }
+        val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("TurtleLauncher launch", command))
+        Toast.makeText(requireContext(), getString(R.string.launch_plan_copied), Toast.LENGTH_SHORT).show()
     }
 
     private fun getEditableValue(editable: Editable?): String {
