@@ -16,8 +16,9 @@ class MemoryTunerTest {
         assertEquals(1400, MemoryTuner.heapMb(2048, 700, 8192, true))
         // A session that filled the heap gets a quarter more room.
         assertEquals(2560, MemoryTuner.heapMb(2048, 2000, 8192, true))
-        // A large device never hands out more than 45% of RAM.
-        assertEquals(3686, MemoryTuner.heapMb(4096, 4096, 8192, true))
+        // The 45% ceiling never shrinks the configured base heap either.
+        assertEquals(4096, MemoryTuner.heapMb(4096, 4096, 8192, true))
+        assertEquals(3686, MemoryTuner.heapMb(3072, 3000, 8192, true))
     }
 
     @Test
