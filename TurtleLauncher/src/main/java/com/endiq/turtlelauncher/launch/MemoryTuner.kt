@@ -30,20 +30,27 @@ object MemoryTuner {
             }.joinToString(" ")
     }
 
+    /** The collector this launch will actually use; the key the learned figures live under. */
+    @JvmStatic
+    fun collectorFor(userArgs: String, javaMajor: Int): String {
+        val requested = JvmArguments.collector(userArgs) ?: return "G1"
+        return if (requested == "ZGC" && javaMajor in 1..16) "G1" else requested
+    }
+
+    /** Pure on purpose: the caller supplies the learned [GcLearning.Summary], so this stays
+     *  testable without Android settings and the plan cannot read storage mid-launch. */
     @JvmStatic
     fun plan(
-        version: String,
         baseMb: Int,
         totalRamMb: Long,
         auto: Boolean,
         equalHeap: Boolean,
+        learned: GcLearning.Summary?,
         userArgs: String,
         javaMajor: Int
     ): Plan {
-        val requested = JvmArguments.collector(userArgs)
-        val collector = requested ?: "G1"
-        val unsupported = collector == "ZGC" && javaMajor in 1..16
-        val learned = GcLearning.summaryFor(version, if (unsupported) "G1" else collector)
+        val collector = collectorFor(userArgs, javaMajor)
+        val unsupported = JvmArguments.collector(userArgs) == "ZGC" && javaMajor in 1..16
         val xmx = heapMb(baseMb, learned?.peakUsedMb, totalRamMb, auto)
         return Plan(
             xmsMb = if (equalHeap) xmx else (xmx / 2).coerceAtLeast(256),

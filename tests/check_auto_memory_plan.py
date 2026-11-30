@@ -36,8 +36,9 @@ assert 'StringSettingUnit("gcLearning", "")' in settings, \
     "the learned GC figures need somewhere to live"
 
 tuner = read(main / "com/endiq/turtlelauncher/launch/MemoryTuner.kt")
-for token in ("fun plan(", "heapMb(", "regionMb(", "G1HeapRegionSize=", "ZGenerational",
-              "javaMajor in 21..22", "javaMajor in 1..16", "val learned"):
+for token in ("fun plan(", "fun collectorFor(", "heapMb(", "regionMb(", "G1HeapRegionSize=",
+              "ZGenerational", "javaMajor in 21..22", "javaMajor in 1..16",
+              "learned: GcLearning.Summary?"):
     assert token in tuner, f"MemoryTuner is missing {token}"
 assert "MIN_HEAP_MB = 512" in tuner, "the automatic heap needs a floor"
 
@@ -53,6 +54,7 @@ assert 'purgeArg(userArgs,"-Xmx");' in jre
 assert jre.index('purgeArg(userArgs,"-Xmx");') > jre.index("if (!userSetHeap)"), \
     "the heap purge is not behind the user override"
 assert "MemoryTuner.plan(" in jre and "GcLearning.record(" in jre
+assert "GcLearning.summaryFor(" in jre and "MemoryTuner.collectorFor(" in jre
 assert "-Xlog:gc:file=" in jre, "no GC log means nothing to learn from"
 assert jre.index("GcLearning.record(") > jre.index("VMLauncher.launchJVM("), \
     "learning has to happen after the session, not before it"
@@ -103,7 +105,10 @@ for language, path in (("en", res / "values/strings.xml"), ("vi", res / "values-
 props = read(root / "TurtleLauncher/gradle.properties")
 assert "launcher_version_code=1800000" in props and "launcher_version_name=v18" in props
 
-assert (root / "TurtleLauncher/src/test/java/com/endiq/turtlelauncher/launch/MemoryTunerTest.kt").exists(), \
-    "the planner has no test"
+test = read(root / "TurtleLauncher/src/test/java/com/endiq/turtlelauncher/launch/MemoryTunerTest.kt")
+assert "MemoryTuner.plan(" in test and "GcLearning.parse(" in test, \
+    "the planner has no behavioural test"
+# java.io.File.createTempFile rejects prefixes shorter than three characters.
+assert 'createTempFile("gclog"' in test, "the GC-log test would throw before its first assertion"
 
 print("Auto memory plan OK: learned heap, tuned G1/ZGC, visible plan, zoom app-open")

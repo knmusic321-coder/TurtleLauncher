@@ -498,12 +498,15 @@ public final class JREUtils {
             javaMajorVersion = MultiRTUtils.read(runtimeHome).javaVersion;
         } catch (Throwable ignored) {
         }
+        final String collector = MemoryTuner.collectorFor(userArgsString, javaMajorVersion);
+        final GcLearning.Summary learned = autoMemory
+                ? GcLearning.summaryFor(learnVersionName, collector) : null;
         final MemoryTuner.Plan plan = MemoryTuner.plan(
-                learnVersionName,
                 baseRamMb,
                 Tools.getTotalDeviceMemory(activity),
                 autoMemory,
                 AllSettings.getEqualHeapSizes().getValue(),
+                learned,
                 userArgsString,
                 javaMajorVersion);
         if (plan.getStripUnsupportedCollector()) purgeArg(userArgs, "-XX:+UseZGC");

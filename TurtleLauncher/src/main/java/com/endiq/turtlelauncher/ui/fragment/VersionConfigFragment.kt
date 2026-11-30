@@ -27,6 +27,7 @@ import com.endiq.turtlelauncher.feature.version.VersionConfig.IsolationType
 import com.endiq.turtlelauncher.feature.version.VersionsManager.getCurrentVersion
 import com.endiq.turtlelauncher.feature.version.utils.VersionIconUtils
 import com.endiq.turtlelauncher.launch.AutoSettingsOptimizer
+import com.endiq.turtlelauncher.launch.GcLearning
 import com.endiq.turtlelauncher.launch.GraphicsTuning
 import com.endiq.turtlelauncher.launch.MemoryTuner
 import com.endiq.turtlelauncher.plugins.driver.DriverPluginManager
@@ -429,14 +430,18 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
             runtimeHome.removePrefix(Tools.LAUNCHERPROFILES_RTPREFIX)
         else AllSettings.defaultRuntime.getValue()
         val javaMajor = runCatching { MultiRTUtils.read(runtimeName).javaVersion }.getOrDefault(0)
+        val effectiveJava = if (javaMajor > 0) javaMajor else 17
         val plan = MemoryTuner.plan(
-            currentVersion.getVersionName(),
             AllSettings.ramAllocation.value.getValue(),
             Tools.getTotalDeviceMemory(context).toLong(),
             AllSettings.autoRamCalculator.getValue(),
             AllSettings.equalHeapSizes.getValue(),
+            GcLearning.summaryFor(
+                currentVersion.getVersionName(),
+                MemoryTuner.collectorFor(config.getJavaArgs(), effectiveJava)
+            ),
             config.getJavaArgs(),
-            if (javaMajor > 0) javaMajor else 17
+            effectiveJava
         )
         val profile = deviceProfile
             ?: AutoSettingsOptimizer.buildProfile(context, currentVersion.getVersionName())

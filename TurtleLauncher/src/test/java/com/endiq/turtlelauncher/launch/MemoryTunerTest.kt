@@ -42,7 +42,7 @@ class MemoryTunerTest {
 
     @Test
     fun planHonoursAPerVersionCollectorAndHeapOverride() {
-        val plan = MemoryTuner.plan("1.21", 2048, 8192, true, true, "-Xmx3G -XX:+UseSerialGC", 21)
+        val plan = MemoryTuner.plan(2048, 8192, true, true, null, "-Xmx3G -XX:+UseSerialGC", 21)
         assertEquals("Serial", plan.collector)
         assertEquals("", plan.collectorArgs)
         assertEquals("-Xms2048M -Xmx2048M", plan.jvmArgs)
@@ -50,14 +50,15 @@ class MemoryTunerTest {
 
     @Test
     fun zgcOnAnOldRuntimeIsReplacedInsteadOfBreakingTheLaunch() {
-        val plan = MemoryTuner.plan("1.12", 2048, 8192, true, true, "-XX:+UseZGC", 8)
+        val plan = MemoryTuner.plan(2048, 8192, true, true, null, "-XX:+UseZGC", 8)
         assertEquals("G1", plan.collector)
         assertEquals(true, plan.stripUnsupportedCollector)
     }
 
     @Test
     fun gcLogGivesPeakHeapAndPauses() {
-        val log = File.createTempFile("gc", ".log")
+        // createTempFile needs a prefix of at least three characters.
+        val log = File.createTempFile("gclog", ".log")
         log.writeText(
             """
             [0.512s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 87M->23M(256M) 12.345ms
