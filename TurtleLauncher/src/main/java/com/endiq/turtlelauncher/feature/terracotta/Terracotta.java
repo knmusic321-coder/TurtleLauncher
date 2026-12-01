@@ -105,8 +105,8 @@ public class Terracotta {
                         TerracottaAndroidAPI.getPendingVpnServiceRequest().reject();
                         mode = null;
                         setWaiting(activity, false);
-                    } catch (Throwable t) {
-                        Logging.w("Terracotta", "Could not reject the pending VPN request", t);
+                    } catch (Throwable rejectError) {
+                        Logging.w("Terracotta", "Could not reject the pending VPN request", rejectError);
                     }
                 }
             })
