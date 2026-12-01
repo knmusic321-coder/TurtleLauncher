@@ -153,6 +153,7 @@
             android:id="@+id/tab_btn_hotbar"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="2dp"
             android:layout_weight="1"
             android:background="@drawable/background_liquid_chip"
             android:clickable="true"
@@ -177,6 +178,39 @@
                 android:gravity="center_horizontal"
                 android:maxLines="1"
                 android:text="@string/option_category_hotbar"
+                android:textColor="@color/turtle_primary_text"
+                android:textSize="9sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tab_btn_adb"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/background_liquid_chip"
+            android:clickable="true"
+            android:contentDescription="@string/option_category_adb"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/_5sdp">
+
+            <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_bolt"
+                android:tint="@color/turtle_primary_text" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:gravity="center_horizontal"
+                android:maxLines="1"
+                android:text="@string/option_category_adb"
                 android:textColor="@color/turtle_primary_text"
                 android:textSize="9sp" />
 
@@ -1470,6 +1504,48 @@
                 </RelativeLayout>
 
             </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/tab_page_adb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textStyle="bold"
+                android:textColor="@color/turtle_primary_text"
+                android:text="@string/option_category_adb"/>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1sdp"
+                android:background="@color/game_panel_overlay"/>
+
+            <com.endiq.turtlelauncher.ui.view.AnimTextView
+                android:id="@+id/adb_clean_ram"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_item"
+                android:text="@string/option_adb_clean_ram"
+                android:gravity="center_horizontal"
+                android:paddingVertical="@dimen/_12sdp"
+                android:paddingHorizontal="@dimen/_8sdp"
+                app:ripple_for_text="true"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:text="@string/option_adb_clean_ram_hint"
+                android:textColor="@color/turtle_primary_text"
+                android:textSize="11sp"
+                android:alpha="0.7"/>
 
             </LinearLayout>
 

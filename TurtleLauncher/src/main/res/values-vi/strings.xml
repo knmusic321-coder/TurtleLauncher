@@ -90,6 +90,12 @@
     <string name="option_stop_recording">Dừng ghi</string>
     <string name="option_category_control">Điều khiển</string>
     <string name="option_category_hotbar">Kiểu nhận diện thanh nhanh</string>
+    <string name="option_category_adb">ADB</string>
+    <string name="option_adb_clean_ram">Dọn RAM ngay</string>
+    <string name="option_adb_clean_ram_hint">Buộc dừng các ứng dụng đã chọn trong Cài đặt &gt; Shizuku. Danh sách miễn trừ luôn được giữ.</string>
+    <string name="option_adb_clean_done">Đã dọn %1$d/%2$d ứng dụng</string>
+    <string name="option_adb_clean_unavailable">Shizuku chưa sẵn sàng. Hãy bật trong Cài đặt &gt; Shizuku.</string>
+    <string name="option_adb_clean_empty">Chưa chọn ứng dụng nào. Thêm trong Cài đặt &gt; Shizuku.</string>
     <string name="option_force_close">Buộc dừng</string>
     <string name="option_log_out">Nhật ký trực tiếp</string>
     <string name="option_send_custom_key">Gửi mã phím</string>
@@ -1421,33 +1427,33 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v19</string>
-    <string name="whats_new_feature_1">🧹 Dọn RAM trước khi vào game</string>
-    <string name="whats_new_feature_1_desc">Mục Shizuku có thêm thẻ mới: chọn những app sẽ bị force-stop khi bạn chạy game, kèm danh sách trắng những app phải giữ lại. Launcher không bao giờ tự tắt chính nó, và cả hai danh sách sửa được ngay cả khi Shizuku chưa sẵn sàng.</string>
-    <string name="whats_new_feature_2">🐢 Nhẹ máy hơn khi đang chơi</string>
-    <string name="whats_new_feature_2_desc">Animation và tác vụ nạp trước vốn đã dừng khi đang chơi. Nhịp cập nhật Discord presence giờ giãn ra 2 phút thay vì 30 giây, nên ít lần đánh thức CPU tranh chỗ với game hơn. HUD trong game vẫn giữ nhịp riêng.</string>
-    <string name="whats_new_feature_3">🔒 Không còn bí mật trong APK</string>
-    <string name="whats_new_feature_3_desc">Token GitHub không còn bị biên dịch vào app nữa, và tính năng đó tự tắt êm khi không có token. Client token của Microsoft giờ là UUID ngẫu nhiên thật, lưu trên máy, và chế độ sao lưu của Android đã tắt nên tập tin tài khoản không thể rời khỏi điện thoại.</string>
+    <string name="whats_new_version">v20</string>
+    <string name="whats_new_feature_1">🎬 Video nào cũng làm được nền</string>
+    <string name="whats_new_feature_1_desc">Tệp video trong thư mục nền giờ có thể được chạm và chọn cho menu chính. Trước đây chỉ ảnh mới chọn được, còn với video thì nút Chọn bị mờ. Ảnh nền tĩnh vẫn nằm bên dưới làm poster.</string>
+    <string name="whats_new_feature_2">⚡ Mục ADB ngay trong game</string>
+    <string name="whats_new_feature_2_desc">Mở menu trong game, chọn ADB rồi nhấn Dọn RAM ngay: các app bạn đã chọn trong Cài đặt &gt; Shizuku sẽ bị force-stop qua Shizuku trong lúc game vẫn đang chạy. Không cần khởi động lại, không phải thoát game, danh sách miễn trừ luôn được tôn trọng.</string>
+    <string name="whats_new_feature_3">🔒 APK vẫn không chứa bí mật</string>
+    <string name="whats_new_feature_3_desc">Token GitHub vẫn không nằm trong bản build, client token Microsoft là UUID ngẫu nhiên lưu trên máy, và sao lưu Android vẫn tắt nên tập tin tài khoản không thể rời khỏi điện thoại.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
     <string name="game_notice_fixed_header">Đã sửa và đã thay đổi</string>
     <string name="game_notice_new_header">Tính năng mới và nằm ở đâu</string>
 
-    <string name="game_notice_item_1_title">RAM được dọn trước khi vào game</string>
-    <string name="game_notice_item_1_desc">Trong mục Shizuku, thẻ Giải phóng RAM trước khi chạy sẽ force-stop đúng những app bạn đã chọn ngay trước lúc Minecraft khởi động. App nằm trong danh sách trắng được bỏ qua, và TurtleLauncher không bao giờ tự tắt chính nó.</string>
-    <string name="game_notice_item_2_title">App phải được giữ lại</string>
-    <string name="game_notice_item_2_desc">Đưa nhạc, chat và những app đang đồng bộ vào danh sách trắng. Danh sách này được kiểm tra ngay bên trong bộ kill, nên app có tên ở đó không bao giờ bị tắt kể cả khi cũng nằm trong danh sách kill.</string>
-    <string name="game_notice_item_3_title">Cần Shizuku, thiếu thì im lặng bỏ qua</string>
-    <string name="game_notice_item_3_desc">Cả hai danh sách vẫn lưu được khi Shizuku chưa chạy. Không app nào bị tắt cho tới khi dịch vụ sẵn sàng và công tắc được bật, và một lần chạy game không có quyền vẫn diễn ra bình thường.</string>
-    <string name="game_notice_item_4_title">Nhẹ máy hơn trong lúc chơi</string>
-    <string name="game_notice_item_4_desc">286 icon động, bộ nạp trước tài nguyên và trình nạp plugin tạm dừng khi đang có phiên chơi, còn nhịp cập nhật Discord presence giảm từ 30 giây xuống 2 phút. HUD trong game vẫn giữ nhịp riêng.</string>
-    <string name="game_notice_item_5_title">Không còn token trong APK</string>
-    <string name="game_notice_item_5_desc">Bản build không còn ghi token GitHub vào app, và khi không có token thì tính năng đồng bộ chat chỉ im lặng tắt chứ không báo lỗi. Client token Microsoft là UUID ngẫu nhiên tạo một lần và lưu trên máy.</string>
-    <string name="game_notice_item_6_title">Đã tắt sao lưu</string>
-    <string name="game_notice_item_6_desc">android:allowBackup đặt thành false, nên các tập tin tài khoản Microsoft mà launcher lưu không bị chép vào bản sao lưu đám mây hay sang máy mới.</string>
-    <string name="game_notice_item_7_title">Tên phiên bản: v19</string>
-    <string name="game_notice_item_7_desc">Mỗi bản có thay đổi lớn thì tên tăng một bậc. Bản bạn đang chạy là v19. Xem trong Cài đặt, Giới thiệu.</string>
+    <string name="game_notice_item_1_title">Đã chọn lại được video nền</string>
+    <string name="game_notice_item_1_desc">Trong Cài đặt &gt; Nền, chạm vào một video trong danh sách tệp thì mở bảng thao tác với nút Chọn bị mờ, nên chỉ ảnh mới chọn được. Giờ tệp video chọn được ở tab menu chính và trở thành nền lặp.</string>
+    <string name="game_notice_item_2_title">Video hiện ra ngay</string>
+    <string name="game_notice_item_2_desc">Video vừa chọn thay video cũ và phát ngay, còn ảnh nền tĩnh vẫn nằm bên dưới làm poster phòng khi máy không giải mã được tệp.</string>
+    <string name="game_notice_item_3_title">Không có Shizuku thì không sao</string>
+    <string name="game_notice_item_3_desc">Khi chưa có Shizuku, nút dọn RAM trong game sẽ báo bằng toast thay vì im lặng thất bại. Phần còn lại của launcher hoạt động y như trước.</string>
+    <string name="game_notice_item_4_title">APK không có token, sao lưu vẫn tắt</string>
+    <string name="game_notice_item_4_desc">Bản build không ghi token GitHub vào app, client token Microsoft là UUID ngẫu nhiên lưu trên máy, và android:allowBackup đặt false.</string>
+    <string name="game_notice_item_5_title">Mục ADB trong menu trong game</string>
+    <string name="game_notice_item_5_desc">Menu trong game có nhóm thứ năm là ADB. Mở khi đang chơi và nhấn Dọn RAM ngay: các app đã chọn bị force-stop qua Shizuku ngay lúc đó, RAM trả lại cho game.</string>
+    <string name="game_notice_item_6_title">Dùng đúng danh sách bạn đã lập</string>
+    <string name="game_notice_item_6_desc">Nút này dùng chung danh sách ứng dụng sẽ tắt và danh sách miễn trừ trong Cài đặt &gt; Shizuku. Không phải cấu hình lại, và launcher không bao giờ tự tắt chính nó.</string>
+    <string name="game_notice_item_7_title">Tên phiên bản: v20</string>
+    <string name="game_notice_item_7_desc">Mỗi bản có thay đổi lớn thì tên tăng một bậc. Bản bạn đang chạy là v20. Xem trong Cài đặt, Giới thiệu.</string>
 
     <string name="whats_new_warning">🧩 Ứng dụng plugin trình kết xuất (ví dụ MobileGlues) hiện trong danh sách ngay sau khi bạn cài — không cần khởi động lại — và khoảng phiên bản Minecraft được hỗ trợ của nó được tôn trọng như mọi trình kết xuất tích hợp.</string>
     <string name="preset_pvp_title">Cấu hình PvP</string>

@@ -108,10 +108,13 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                         val fileName = file?.name ?: return
 
                         val image = isImage(file)
+                        // A clip can be picked from the list too, but only for the main menu:
+                        // it is the one surface that plays video.
+                        val video = backgroundType == BackgroundType.MAIN_MENU && BackgroundManager.isVideo(file)
                         val filesButton = FilesButton()
-                        filesButton.setButtonVisibility(false, false, true, true, true, image)
+                        filesButton.setButtonVisibility(false, false, true, true, true, image || video)
                         // The default virtual mouse cannot be shared, renamed or deleted
-                        val message = if (image) { // not an image: show the default file-picker hint
+                        val message = if (image || video) {
                             getString(R.string.custom_background_dialog_message, currentStatusName)
                         } else {
                             getString(R.string.file_message)
@@ -126,17 +129,20 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                             },
                             backgroundPath(), file)
                         filesDialog.setMoreButtonClick {
-                            backgroundMap[backgroundType] = fileName
-                            BackgroundManager.saveProperties(backgroundMap)
-                            // An image replaces the clip; the two are never layered.
-                            BackgroundManager.setBackgroundVideo(backgroundType, null)
+                            if (video) {
+                                BackgroundManager.setBackgroundVideo(backgroundType, fileName)
+                            } else {
+                                backgroundMap[backgroundType] = fileName
+                                BackgroundManager.saveProperties(backgroundMap)
+                                // An image replaces the clip; the two are never layered.
+                                BackgroundManager.setBackgroundVideo(backgroundType, null)
+                            }
                             refreshBackground()
                             refreshVideoUi()
 
-                            Toast.makeText(requireActivity(),
-                                StringUtils.insertSpace(getString(R.string.custom_background_selected, currentStatusName), fileName),
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            val toast = if (video) getString(R.string.custom_background_video_selected, fileName)
+                            else StringUtils.insertSpace(getString(R.string.custom_background_selected, currentStatusName), fileName)
+                            Toast.makeText(requireActivity(), toast, Toast.LENGTH_SHORT).show()
                             filesDialog.dismiss()
                         }
                         filesDialog.show()

@@ -2,10 +2,13 @@ package com.endiq.turtlelauncher.feature.shizuku
 
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import com.endiq.turtlelauncher.BuildConfig
+import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.setting.unit.StringSettingUnit
+import com.endiq.turtlelauncher.task.TaskExecutors
 import org.json.JSONArray
 
 /**
@@ -69,6 +72,39 @@ object BackgroundAppKiller {
             runCatching { kill(targets) }
                 .onFailure { Logging.w(TAG, "Could not stop the picked apps before launch", it) }
         }, "turtle-shizuku-kill").apply { isDaemon = true; start() }
+    }
+
+    /**
+     * The in-game one-tap clean. Reports back with a toast, so the player never has to leave
+     * the game to free the RAM.
+     */
+    @JvmStatic
+    fun cleanNow(context: Context) {
+        val appContext = context.applicationContext
+        if (!AllSettings.shizukuEnabled.getValue() || !ShizukuManager.isReady) {
+            Toast.makeText(appContext, R.string.option_adb_clean_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        val targets = killTargets()
+        if (targets.isEmpty()) {
+            Toast.makeText(appContext, R.string.option_adb_clean_empty, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        Thread({
+            val outcomes = runCatching { kill(targets) }.getOrElse { error ->
+                Logging.w(TAG, "Could not stop the picked apps from the in-game menu", error)
+                emptyList()
+            }
+            val stopped = outcomes.count { it.ok }
+            TaskExecutors.runInUIThread {
+                Toast.makeText(
+                    appContext,
+                    appContext.getString(R.string.option_adb_clean_done, stopped, outcomes.size),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }, "turtle-shizuku-kill-now").apply { isDaemon = true; start() }
     }
 
     /** Force-stops each package. The whitelist and this launcher are filtered out here too, so

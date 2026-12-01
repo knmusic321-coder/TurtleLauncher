@@ -804,10 +804,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             this.binding.tabBtnRecording.setOnClickListener(v -> selectTab(this.binding.tabBtnRecording));
             this.binding.tabBtnControl.setOnClickListener(v -> selectTab(this.binding.tabBtnControl));
             this.binding.tabBtnHotbar.setOnClickListener(v -> selectTab(this.binding.tabBtnHotbar));
+            this.binding.tabBtnAdb.setOnClickListener(v -> selectTab(this.binding.tabBtnAdb));
             selectTab(this.binding.tabBtnDebug);
 
             // Initialise the click listener.
             this.binding.forceClose.setOnClickListener(this);
+            this.binding.adbCleanRam.setOnClickListener(this);
             this.binding.logOutput.setOnClickListener(this);
             this.binding.sendCustomKey.setOnClickListener(this);
             this.binding.startRecording.setOnClickListener(this);
@@ -979,6 +981,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         @Override public void onClick(View v) {
             if (v == binding.forceClose) ZHTools.dialogForceClose(MainActivity.this);
+            else if (v == binding.adbCleanRam) com.endiq.turtlelauncher.feature.shizuku.BackgroundAppKiller.cleanNow(MainActivity.this);
             else if (v == binding.logOutput) MainActivity.binding.mainLoggerView.toggleViewWithAnim();
             else if (v == binding.sendCustomKey) dialogSendCustomKey();
             else if (v == binding.startRecording) {
@@ -1197,8 +1200,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
          * simply appearing.
          */
         private void selectTab(View selected) {
-            View[] buttons = { binding.tabBtnDebug, binding.tabBtnRecording, binding.tabBtnControl, binding.tabBtnHotbar };
-            View[] pages = { binding.tabPageDebug, binding.tabPageRecording, binding.tabPageControl, binding.tabPageHotbar };
+            View[] buttons = { binding.tabBtnDebug, binding.tabBtnRecording, binding.tabBtnControl, binding.tabBtnHotbar, binding.tabBtnAdb };
+            View[] pages = { binding.tabPageDebug, binding.tabPageRecording, binding.tabPageControl, binding.tabPageHotbar, binding.tabPageAdb };
             boolean groupChanged = selectedMenuGroup != selected;
             selectedMenuGroup = selected;
             for (int i = 0; i < buttons.length; i++) {

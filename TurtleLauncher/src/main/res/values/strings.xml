@@ -85,6 +85,12 @@
     <string name="option_stop_recording">Stop Recording</string>
     <string name="option_category_control">Control</string>
     <string name="option_category_hotbar">Hotbar Detection Type</string>
+    <string name="option_category_adb">ADB</string>
+    <string name="option_adb_clean_ram">Free RAM now</string>
+    <string name="option_adb_clean_ram_hint">Force-stops the apps picked in Settings &gt; Shizuku. The whitelist is always kept.</string>
+    <string name="option_adb_clean_done">Stopped %1$d of %2$d apps</string>
+    <string name="option_adb_clean_unavailable">Shizuku is not ready. Enable it in Settings &gt; Shizuku.</string>
+    <string name="option_adb_clean_empty">No apps picked yet. Add them in Settings &gt; Shizuku.</string>
     <string name="option_force_close">Force Close</string>
     <string name="option_log_out">Live Logs</string>
     <string name="option_send_custom_key">Send Key Code</string>
@@ -1486,33 +1492,33 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v19</string>
-    <string name="whats_new_feature_1">🧹 It frees RAM before the game starts</string>
-    <string name="whats_new_feature_1_desc">Shizuku settings has a new card: choose the apps that should be force-stopped when you launch a game, plus a whitelist of apps that must keep running. The launcher never stops itself, and both lists stay editable even before Shizuku is ready.</string>
-    <string name="whats_new_feature_2">🐢 Lighter while you play</string>
-    <string name="whats_new_feature_2_desc">Animations and background prefetch already stop during a game session. The Discord presence heartbeat now reschedules every 2 minutes instead of every 30 seconds, so fewer wakeups compete with the game for CPU. The in-game HUD keeps its own refresh rate.</string>
-    <string name="whats_new_feature_3">🔒 Nothing secret in the APK</string>
-    <string name="whats_new_feature_3_desc">The GitHub sync token is no longer compiled into the build, and that feature turns itself off silently when no token is set. The Microsoft client token is now a real random UUID stored on the device, and Android backup is disabled so account files cannot leave the phone.</string>
+    <string name="whats_new_version">v20</string>
+    <string name="whats_new_feature_1">🎬 Any video as your background</string>
+    <string name="whats_new_feature_1_desc">Video files in the background folder can now be tapped and picked for the main menu. Before this, only images could be chosen there and the Select button stayed greyed out for a clip. The still wallpaper stays underneath as a poster.</string>
+    <string name="whats_new_feature_2">⚡ ADB tab in the in-game menu</string>
+    <string name="whats_new_feature_2_desc">Open the in-game menu and tap ADB, then Free RAM now: the apps you picked in Settings &gt; Shizuku are force-stopped over Shizuku while the game keeps running. No restart, no leaving the game, whitelist always respected.</string>
+    <string name="whats_new_feature_3">🔒 Still nothing secret in the APK</string>
+    <string name="whats_new_feature_3_desc">The GitHub sync token stays out of the build, the Microsoft client token is a random UUID stored on the device, and Android backup stays disabled so account files cannot leave the phone.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
     <string name="game_notice_fixed_header">Fixed and changed</string>
     <string name="game_notice_new_header">New features and where to find them</string>
 
-    <string name="game_notice_item_1_title">RAM is freed before the game starts</string>
-    <string name="game_notice_item_1_desc">In Shizuku settings, Free RAM before launch stops the apps you listed with am force-stop right before Minecraft starts. Apps on the whitelist are skipped, and TurtleLauncher never stops itself.</string>
-    <string name="game_notice_item_2_title">Apps that must keep running</string>
-    <string name="game_notice_item_2_desc">Put music, chat and anything that syncs on the whitelist. The list is checked inside the killer itself, so an app named there is never stopped even if it is also on the kill list.</string>
-    <string name="game_notice_item_3_title">It needs Shizuku, and fails quietly without it</string>
-    <string name="game_notice_item_3_desc">Both lists save even when Shizuku is not running. Nothing is stopped until the service is ready and the switch is on, and a launch without permission goes ahead normally.</string>
-    <string name="game_notice_item_4_title">Lighter during the game</string>
-    <string name="game_notice_item_4_desc">The 286 animated icons, the asset prefetcher and the plugin loader pause while a session is active, and the Discord presence heartbeat drops from 30 seconds to 2 minutes. The in-game HUD keeps its own refresh rate.</string>
-    <string name="game_notice_item_5_title">No token inside the APK</string>
-    <string name="game_notice_item_5_desc">The build no longer writes the GitHub sync token into the app, and without a token the chat sync stays off instead of failing. The Microsoft client token is a random UUID generated once and kept on the device.</string>
-    <string name="game_notice_item_6_title">Backup is off</string>
-    <string name="game_notice_item_6_desc">android:allowBackup is false, so the Microsoft account files the launcher stores are not copied into a cloud backup or onto a new phone.</string>
-    <string name="game_notice_item_7_title">Version name: v19</string>
-    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v19. Check it in Settings, About.</string>
+    <string name="game_notice_item_1_title">Video backgrounds can be picked again</string>
+    <string name="game_notice_item_1_desc">In Settings &gt; Background, tapping a clip in the file list opened the file menu with Select greyed out, so only images could be chosen. A video file is now selectable on the main-menu tab and becomes the looping background.</string>
+    <string name="game_notice_item_2_title">The clip shows up immediately</string>
+    <string name="game_notice_item_2_desc">The picked clip replaces the previous one and starts playing at once, and the still wallpaper stays underneath as a poster in case the device cannot decode the file.</string>
+    <string name="game_notice_item_3_title">Nothing changes without Shizuku</string>
+    <string name="game_notice_item_3_desc">Without Shizuku, the in-game clean button says so in a toast instead of failing silently. The rest of the launcher works exactly as before.</string>
+    <string name="game_notice_item_4_title">No token in the APK, backup still off</string>
+    <string name="game_notice_item_4_desc">The build does not write the GitHub sync token into the app, the Microsoft client token is a random UUID kept on the device, and android:allowBackup is false.</string>
+    <string name="game_notice_item_5_title">ADB tab in the in-game menu</string>
+    <string name="game_notice_item_5_desc">The in-game menu has a fifth group, ADB. Open it while playing and tap Free RAM now: the picked apps are force-stopped over Shizuku right then, so their RAM goes back to the game.</string>
+    <string name="game_notice_item_6_title">It uses the lists you already made</string>
+    <string name="game_notice_item_6_desc">The button uses the same apps-to-close list and whitelist from Settings &gt; Shizuku. Nothing new to set up, and the launcher never stops itself.</string>
+    <string name="game_notice_item_7_title">Version name: v20</string>
+    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v20. Check it in Settings, About.</string>
 
     <string name="whats_new_warning">🧩 Renderer plugin apps (e.g. MobileGlues) show up in the renderer list right after you install them — no restart needed — and their supported Minecraft version range is honored like any built-in renderer.</string>
 
