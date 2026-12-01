@@ -82,8 +82,13 @@ for needle, what in (
     ("!DiscordRpcManager.isConnected()", "recovery is driven by the connection state"),
 ):
     require(lifecycle, needle, what)
-if "handler.postDelayed(this, HEARTBEAT_MS)" not in lifecycle_text:
+if "handler.postDelayed(this, heartbeatMs())" not in lifecycle_text:
     errors.append("the heartbeat must re-schedule itself")
+# A game session keeps the lease but has no presence change to publish, so it ticks slower.
+if "private fun heartbeatMs()" not in lifecycle_text:
+    errors.append("the heartbeat interval must be a function of the game-session state")
+if "TaskExecutors.isGameSessionActive" not in lifecycle_text:
+    errors.append("the slower game-session heartbeat must key off the session flag")
 if "handler.removeCallbacks(heartbeat)" not in lifecycle_text:
     errors.append("closing the last lease must stop the heartbeat")
 # The game process has its own lease; it has to be kept alive too.

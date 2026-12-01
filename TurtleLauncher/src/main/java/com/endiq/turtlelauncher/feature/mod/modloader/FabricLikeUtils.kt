@@ -34,7 +34,10 @@ class FabricLikeUtils private constructor(
                     jsonArrayIn
                 )
             }
-        } catch (ignored: DownloadUtils.ParseException) {
+        } catch (error: DownloadUtils.ParseException) {
+            // Returning null is the documented "no version list" answer for this API, but a
+            // parse failure is also what a changed upstream format looks like - log it.
+            e("FabricLike", "Could not read the game version list from $mApiUrl", error)
         }
         return null
     }

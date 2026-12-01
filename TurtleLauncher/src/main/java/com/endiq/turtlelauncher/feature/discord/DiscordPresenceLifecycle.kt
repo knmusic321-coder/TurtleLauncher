@@ -31,6 +31,19 @@ import java.util.IdentityHashMap
  */
 object DiscordPresenceLifecycle : Application.ActivityLifecycleCallbacks {
     private const val HEARTBEAT_MS = 30_000L
+
+    /**
+     * While a game session runs, the launcher only needs to keep the lease alive - the activity
+     * itself is already published and the SDK re-sends it natively. Re-publishing every 30s
+     * from the paused launcher is pure CPU wakeup for no visible change, so it drops to this
+     * slower tick for the duration of the session.
+     */
+    private const val GAME_HEARTBEAT_MS = 120_000L
+
+    private fun heartbeatMs(): Long =
+        if (com.endiq.turtlelauncher.task.TaskExecutors.isGameSessionActive) GAME_HEARTBEAT_MS
+        else HEARTBEAT_MS
+
     private const val RECOVER_INTERVAL_MS = 120_000L
 
     private val visible = Collections.newSetFromMap(IdentityHashMap<Activity, Boolean>())
@@ -63,7 +76,7 @@ object DiscordPresenceLifecycle : Application.ActivityLifecycleCallbacks {
                 // still be coming up, so keep ticking rather than dropping the watch.
                 if (GameService.isActive()) {
                     handler.removeCallbacks(this)
-                    handler.postDelayed(this, HEARTBEAT_MS)
+                    handler.postDelayed(this, heartbeatMs())
                 } else {
                     handler.removeCallbacks(this)
                 }
@@ -78,13 +91,13 @@ object DiscordPresenceLifecycle : Application.ActivityLifecycleCallbacks {
                 }
             }
             handler.removeCallbacks(this)
-            handler.postDelayed(this, HEARTBEAT_MS)
+            handler.postDelayed(this, heartbeatMs())
         }
     }
 
     private fun startHeartbeat() {
         handler.removeCallbacks(heartbeat)
-        handler.postDelayed(heartbeat, HEARTBEAT_MS)
+        handler.postDelayed(heartbeat, heartbeatMs())
     }
 
     @JvmStatic fun register(application: Application) {

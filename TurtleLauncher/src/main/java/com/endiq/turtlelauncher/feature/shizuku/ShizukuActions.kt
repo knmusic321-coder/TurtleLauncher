@@ -130,6 +130,9 @@ object ShizukuActions {
      */
     @JvmStatic
     fun applyBeforeLaunchIfEnabled() {
+        // The app-kill pass has its own switch, so it must run even when the keep-alive
+        // tweaks below are switched off.
+        BackgroundAppKiller.killOnLaunchIfEnabled()
         // Cheap synchronous checks first: on the overwhelmingly common case (no Shizuku
         // installed) this returns without even creating a thread.
         if (!AllSettings.shizukuEnabled.getValue()) return

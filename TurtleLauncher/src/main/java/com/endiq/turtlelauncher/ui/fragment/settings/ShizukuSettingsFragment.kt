@@ -14,12 +14,14 @@ import com.endiq.anim.AnimPlayer
 import com.endiq.anim.animations.Animations
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentShizukuBinding
+import com.endiq.turtlelauncher.feature.shizuku.BackgroundAppKiller
 import com.endiq.turtlelauncher.feature.shizuku.ShizukuActions
 import com.endiq.turtlelauncher.feature.shizuku.ShizukuManager
 import com.endiq.turtlelauncher.feature.shizuku.ShizukuState
 import com.endiq.turtlelauncher.feature.shizuku.ShizukuStatus
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.task.TaskExecutors
+import com.endiq.turtlelauncher.ui.dialog.AppPickerDialog
 import com.endiq.turtlelauncher.ui.fragment.FragmentWithAnim
 import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.SwitchSettingsWrapper
 import com.endiq.turtlelauncher.utils.ZHTools
@@ -63,10 +65,20 @@ class ShizukuSettingsFragment : FragmentWithAnim(R.layout.settings_fragment_shiz
             binding.shizukuAutoPerf
         )
 
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.shizukuKillOnLaunch,
+            binding.shizukuKillOnLaunchLayout,
+            binding.shizukuKillOnLaunch
+        )
+
         binding.shizukuActionButton.setOnClickListener { onActionButtonClicked() }
         binding.shizukuGrantLayout.setOnClickListener { runGrantPermissions() }
         binding.shizukuPerfLayout.setOnClickListener { runPerformanceTweaks() }
         binding.shizukuLogcatLayout.setOnClickListener { runLogcatDump() }
+        binding.shizukuKillAppsLayout.setOnClickListener { pickApps(whitelist = false) }
+        binding.shizukuWhitelistLayout.setOnClickListener { pickApps(whitelist = true) }
+        updateAppCounts()
     }
 
     override fun onStart() {
@@ -150,6 +162,40 @@ class ShizukuSettingsFragment : FragmentWithAnim(R.layout.settings_fragment_shiz
         view.shizukuGrantLayout.alpha = alpha
         view.shizukuPerfLayout.alpha = alpha
         view.shizukuLogcatLayout.alpha = alpha
+        // The two app lists stay editable without Shizuku: picking them only writes settings,
+        // and the kill pass itself no-ops until the privilege is actually there.
+    }
+
+    /**
+     * Opens the multi-select app picker. The installed-app list is a PackageManager query, so
+     * it is done off the main thread like the other rows here.
+     */
+    private fun pickApps(whitelist: Boolean) {
+        val ctx = context ?: return
+        val title = ctx.getString(
+            if (whitelist) R.string.shizuku_whitelist_pick_title else R.string.shizuku_apps_pick_title
+        )
+        TaskExecutors.getDefault().execute {
+            val apps = BackgroundAppKiller.installedApps(ctx)
+            val picked = if (whitelist) BackgroundAppKiller.whitelist() else BackgroundAppKiller.killList()
+            TaskExecutors.runInUIThread {
+                if (_binding == null) return@runInUIThread
+                AppPickerDialog(ctx, title, apps, picked) { selection ->
+                    if (whitelist) BackgroundAppKiller.storeWhitelist(selection)
+                    else BackgroundAppKiller.storeKillList(selection)
+                    updateAppCounts()
+                }.show()
+            }
+        }
+    }
+
+    private fun updateAppCounts() {
+        val view = _binding ?: return
+        val context = view.root.context
+        view.shizukuKillAppsValue.text =
+            context.getString(R.string.shizuku_apps_count, BackgroundAppKiller.killTargets().size)
+        view.shizukuWhitelistValue.text =
+            context.getString(R.string.shizuku_apps_count, BackgroundAppKiller.whitelist().size)
     }
 
     private fun runGrantPermissions() {

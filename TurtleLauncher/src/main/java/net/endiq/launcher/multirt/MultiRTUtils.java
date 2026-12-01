@@ -164,7 +164,11 @@ public class MultiRTUtils {
         File lastUpdateTimeFile = new File(RUNTIME_FOLDER, name+"/last_check_time");
         try {
             java.nio.file.Files.write(lastUpdateTimeFile.toPath(), Long.toString(time).getBytes());
-        }catch (IOException ignored) {}
+        }catch (IOException e) {
+            // A lost timestamp only means the runtime list refreshes once more, so this must not
+            // fail the caller - but swallowing it hid a read-only runtime folder.
+            Logging.w("MultiRTUtils", "Could not write " + lastUpdateTimeFile, e);
+        }
     }
 
     public static void removeRuntimeNamed(String name) throws IOException {

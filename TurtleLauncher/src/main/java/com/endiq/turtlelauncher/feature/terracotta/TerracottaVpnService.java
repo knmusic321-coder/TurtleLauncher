@@ -105,7 +105,10 @@ public class TerracottaVpnService extends VpnService {
         Builder vpnBuilder = new Builder().setSession("Terracotta Connection");
         try {
             vpnBuilder.addDisallowedApplication(getPackageName());
-        } catch (PackageManager.NameNotFoundException ignored) {
+        } catch (PackageManager.NameNotFoundException e) {
+            // Our own package is always installed; reaching here means the package name drifted,
+            // and the VPN would then route the launcher's own traffic.
+            Logging.w(TAG, "Could not exclude this package from the VPN route", e);
         }
 
         try {
@@ -234,7 +237,8 @@ public class TerracottaVpnService extends VpnService {
         if (vpnInterface != null) {
             try {
                 vpnInterface.close();
-            } catch (IOException ignored) {
+            } catch (IOException e) {
+                Logging.w(TAG, "Could not close the VPN interface", e);
             }
             vpnInterface = null;
         }

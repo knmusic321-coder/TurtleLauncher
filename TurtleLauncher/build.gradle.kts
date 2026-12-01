@@ -13,30 +13,11 @@ plugins {
     id("org.jetbrains.kotlin.kapt")
 }
 
-val getGithubChatSyncToken = {
-    System.getenv("GITHUB_CHAT_SYNC_TOKEN") ?: run {
-        val encryptedFile = File(rootDir, "github_chat_token.txt.enc")
-        val password = System.getenv("GITHUB_CHAT_TOKEN_PASSWORD")
-        if (encryptedFile.canRead() && encryptedFile.isFile && !password.isNullOrBlank()) {
-            val process = ProcessBuilder(
-                "openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "100000", "-d",
-                "-in", encryptedFile.absolutePath,
-                "-pass", "env:GITHUB_CHAT_TOKEN_PASSWORD"
-            ).redirectErrorStream(false).start()
-            val output = process.inputStream.bufferedReader().readText().trim()
-            val exitCode = process.waitFor()
-            if (exitCode == 0 && output.isNotBlank()) {
-                output
-            } else {
-                logger.warn("BUILD: Failed to decrypt github_chat_token.txt.enc (wrong password?), AI Chat saving will get disabled !")
-                ""
-            }
-        } else {
-            logger.warn("BUILD: You have no GitHub chat-sync token (or no GITHUB_CHAT_TOKEN_PASSWORD set), AI Chat saving will get disabled !")
-            ""
-        }
-    }
-}
+// A GitHub chat-sync token used to be read here and written into InfoDistributor, i.e. into the
+// APK - any APK, including one handed to somebody else. Nothing in the app ever read it, so the
+// whole path is gone: no token, no build-time secret, and no way to leak one through a build.
+// If chat sync comes back, it must fetch an authorization the user owns from the backend rather
+// than compile a repo credential into the package.
 
 val getBuildType = {
     val buildType = System.getenv("ZL_BUILD_TYPE") ?: "DEBUG"
@@ -59,7 +40,7 @@ val namespaceId = "com.endiq.turtlelauncher"
 // The manifest placeholder below is substituted by the manifest merger, which leaves a plain
 // literal authority in the binary manifest.
 val storageProviderId = "$nameId.storage_provider"
-val generatedTurtleDir = file("$buildDir/generated/source/turtle/java")
+val generatedTurtleDir = layout.buildDirectory.dir("generated/source/turtle/java")
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
 val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
 val launcherVersionCode = (project.findProperty("launcher_version_code") as? String)?.toIntOrNull() ?: error("The \"launcher_version_code\" property is not set as an integer in gradle.properties.")
@@ -148,7 +129,7 @@ android {
             }
         }
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 35
         versionCode = launcherVersionCode
         versionName = launcherVersionName
         multiDexEnabled = true //important
@@ -269,7 +250,9 @@ android {
         abortOnError = false
     }
 
-    sourceSets["main"].java.srcDirs(generatedTurtleDir)
+    // .get().asFile rather than the Provider itself: AGP 9's legacy SourceSet API rejects
+    // Provider instances (same reason as the jniLibs line below).
+    sourceSets["main"].java.srcDirs(generatedTurtleDir.get().asFile)
     // AGP 9 rejects Provider instances in the legacy SourceSet API. The explicit
     // prepareDiscordSdk dependencies below produce this known build-directory path.
     sourceSets["main"].jniLibs.srcDir(discordSdkDir.get().dir("jni").asFile)
@@ -391,15 +374,13 @@ object InfoDistributorGenerator {
 }
 
 tasks.register("generateInfoDistributor") {
-    val githubChatSyncToken = getGithubChatSyncToken()
     val launcherName = project.property("launcher_name").toString()
     val appName = project.property("launcher_app_name").toString()
     val buildType = getBuildType()
-    val outputDir = generatedTurtleDir
+    val outputDir = generatedTurtleDir.get().asFile
 
     doLast {
         val constantMap = mapOf(
-            "GITHUB_CHAT_SYNC_TOKEN" to githubChatSyncToken,
             "LAUNCHER_NAME" to launcherName,
             "APP_NAME" to appName,
             "BUILD_TYPE" to buildType

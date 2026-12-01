@@ -8,8 +8,14 @@
         android:required="false" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- Only Android 10 and below use these: StoragePermissionsUtils checks/requests them below
+         API 30 and switches to MANAGE_EXTERNAL_STORAGE from API 30 up, so declaring them without
+         a ceiling would keep asking for the legacy pair on Android 11+ installs that never read
+         it. maxSdkVersion keeps the manifest honest about that. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -29,7 +35,7 @@
 
     <application
         android:name="net.endiq.launcher.TurtleApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:allowNativeHeapPointerTagging="false"
         android:networkSecurityConfig="@xml/network_security_config"
         android:appCategory="game"
@@ -24830,6 +24836,12 @@
         <package android:name="dev.horizon.launcher"/>
         <intent>
             <action android:name="android.intent.action.MAIN" />
+        </intent>
+        <!-- Launchable apps, for the Shizuku "apps to close" picker (BackgroundAppKiller).
+             Without this the Android 11+ package-visibility filter hides them from the list. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
 </manifest>

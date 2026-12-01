@@ -496,7 +496,10 @@ public final class JREUtils {
         int javaMajorVersion = 0;
         try {
             javaMajorVersion = MultiRTUtils.read(runtimeHome).javaVersion;
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            // Unknown version: the planner then assumes Java 8 and skips -Xlog and ZGC, which
+            // always starts. Log why, rather than making a bad runtime read invisible.
+            Logging.d("JREUtils", "Could not read the runtime's Java version", t);
         }
         final String collector = MemoryTuner.collectorFor(userArgsString, javaMajorVersion);
         final GcLearning.Summary learned = autoMemory
@@ -577,7 +580,8 @@ public final class JREUtils {
         if (logGc) {
             try {
                 GcLearning.record(learnVersionName, gcLog, plan.getCollector());
-            } catch (Throwable ignored) {
+            } catch (Throwable t) {
+                Logging.w("JREUtils", "Could not record the GC/heap measurements for " + learnVersionName, t);
             }
         }
         // SDL launches: tear down the ART-side SDL state (posted to the UI thread,

@@ -159,7 +159,11 @@ object ZipExtractUtils {
             ZipInputStream(FileInputStream(zipFile)).use { zis ->
                 while (zis.nextEntry != null) { c++; zis.closeEntry() }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            // A broken archive makes the count meaningless; the caller compares counts to decide
+            // whether an extraction looks complete, so say why the number is short.
+            Logging.w("ZipExtractUtils", "Could not count the entries of ${zipFile.name}", e)
+        }
         return c
     }
 

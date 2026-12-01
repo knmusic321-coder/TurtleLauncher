@@ -124,6 +124,8 @@
     <string name="tasks_ongoing">Tasks are being executed, please wait</string>
     <string name="mc_download_failed">Failed to download Minecraft! This may be due to poor network connection, incorrect file placement, etc.</string>
     <string name="microsoft_login_retry_later">Your actions are too frequent, please try again later</string>
+    <string name="microsoft_login_network_error">Could not reach the Microsoft sign-in servers. Check your connection and try again.</string>
+    <string name="microsoft_login_bad_response">The sign-in server returned an unexpected response. Try again in a moment.</string>
     <string name="storage_required">%s requires external storage, please reconnect and restart the software</string>
     <string name="dialog_select_jar">Select .Jar File</string>
     <string name="percent_format" translatable="false">%d%%</string>
@@ -1484,33 +1486,33 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v18</string>
-    <string name="whats_new_feature_1">🧠 Heap and GC choose themselves</string>
-    <string name="whats_new_feature_1_desc">Automatic memory is the default and now decides more: -Xms/-Xmx follow the device, G1 gets a region size matched to that heap, and asking for ZGC on Java 21 or 22 turns Generational ZGC on for you, which is the version with short pauses.</string>
-    <string name="whats_new_feature_2">📈 It learns from the session you just played</string>
-    <string name="whats_new_feature_2_desc">Every automatic launch writes a GC log and reads it when the game exits: peak heap, average pause and worst pause, kept per version and per collector. The next launch sizes the heap from what the game really used, so a version that never needed its full heap gives RAM back and one that filled it gets more room.</string>
-    <string name="whats_new_feature_3">🔍 The launch plan is on screen and copyable</string>
-    <string name="whats_new_feature_3_desc">The version editor now shows Java, heap, GC and resolution for that version, with a button that copies the whole command line. Type -Xmx2G or -XX:+UseZGC in that version Java arguments field to override the automatic pick for that version only.</string>
+    <string name="whats_new_version">v19</string>
+    <string name="whats_new_feature_1">🧹 It frees RAM before the game starts</string>
+    <string name="whats_new_feature_1_desc">Shizuku settings has a new card: choose the apps that should be force-stopped when you launch a game, plus a whitelist of apps that must keep running. The launcher never stops itself, and both lists stay editable even before Shizuku is ready.</string>
+    <string name="whats_new_feature_2">🐢 Lighter while you play</string>
+    <string name="whats_new_feature_2_desc">Animations and background prefetch already stop during a game session. The Discord presence heartbeat now reschedules every 2 minutes instead of every 30 seconds, so fewer wakeups compete with the game for CPU. The in-game HUD keeps its own refresh rate.</string>
+    <string name="whats_new_feature_3">🔒 Nothing secret in the APK</string>
+    <string name="whats_new_feature_3_desc">The GitHub sync token is no longer compiled into the build, and that feature turns itself off silently when no token is set. The Microsoft client token is now a real random UUID stored on the device, and Android backup is disabled so account files cannot leave the phone.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
     <string name="game_notice_fixed_header">Fixed and changed</string>
     <string name="game_notice_new_header">New features and where to find them</string>
 
-    <string name="game_notice_item_1_title">Memory and GC are automatic</string>
-    <string name="game_notice_item_1_desc">Automatic RAM calculator in Phone settings still owns the base heap. On top of that the launcher now picks the collector and a G1 region size matched to the heap, instead of leaving both at the JVM defaults.</string>
-    <string name="game_notice_item_2_title">The last session teaches the next one</string>
-    <string name="game_notice_item_2_desc">The GC log of a session is read when it ends. Peak heap and pause times are stored per version and per collector, so the next launch reserves what the game actually used instead of a fixed guess.</string>
-    <string name="game_notice_item_3_title">ZGC is set up properly</string>
-    <string name="game_notice_item_3_desc">Choosing -XX:+UseZGC on Java 21 or 22 now also selects Generational ZGC, the variant with short pauses. On a runtime that cannot run ZGC the flag is dropped instead of stopping the game from starting.</string>
-    <string name="game_notice_item_4_title">G1 and ZGC on your own phone</string>
-    <string name="game_notice_item_4_desc">Results are stored per collector, so a version you ran with G1 and then with ZGC shows both pause figures in its launch plan. The comparison uses real sessions on your device, not a desktop benchmark.</string>
-    <string name="game_notice_item_5_title">The launch plan is visible</string>
-    <string name="game_notice_item_5_desc">In the version editor, Launch plan lists Java, heap, GC and resolution, with a Copy command line button. A -Xmx or -XX:+UseZGC typed in that version Java arguments field overrides the automatic pick for that version only.</string>
-    <string name="game_notice_item_6_title">Settings open like an app</string>
-    <string name="game_notice_item_6_desc">Tapping a row in Settings lifts the icon and zooms the page open from the middle, the way an app opens on iOS, instead of sliding in. Back still returns with the same push and pop as before.</string>
-    <string name="game_notice_item_7_title">Version name: v18</string>
-    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v18. Check it in Settings, About.</string>
+    <string name="game_notice_item_1_title">RAM is freed before the game starts</string>
+    <string name="game_notice_item_1_desc">In Shizuku settings, Free RAM before launch stops the apps you listed with am force-stop right before Minecraft starts. Apps on the whitelist are skipped, and TurtleLauncher never stops itself.</string>
+    <string name="game_notice_item_2_title">Apps that must keep running</string>
+    <string name="game_notice_item_2_desc">Put music, chat and anything that syncs on the whitelist. The list is checked inside the killer itself, so an app named there is never stopped even if it is also on the kill list.</string>
+    <string name="game_notice_item_3_title">It needs Shizuku, and fails quietly without it</string>
+    <string name="game_notice_item_3_desc">Both lists save even when Shizuku is not running. Nothing is stopped until the service is ready and the switch is on, and a launch without permission goes ahead normally.</string>
+    <string name="game_notice_item_4_title">Lighter during the game</string>
+    <string name="game_notice_item_4_desc">The 286 animated icons, the asset prefetcher and the plugin loader pause while a session is active, and the Discord presence heartbeat drops from 30 seconds to 2 minutes. The in-game HUD keeps its own refresh rate.</string>
+    <string name="game_notice_item_5_title">No token inside the APK</string>
+    <string name="game_notice_item_5_desc">The build no longer writes the GitHub sync token into the app, and without a token the chat sync stays off instead of failing. The Microsoft client token is a random UUID generated once and kept on the device.</string>
+    <string name="game_notice_item_6_title">Backup is off</string>
+    <string name="game_notice_item_6_desc">android:allowBackup is false, so the Microsoft account files the launcher stores are not copied into a cloud backup or onto a new phone.</string>
+    <string name="game_notice_item_7_title">Version name: v19</string>
+    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v19. Check it in Settings, About.</string>
 
     <string name="whats_new_warning">🧩 Renderer plugin apps (e.g. MobileGlues) show up in the renderer list right after you install them — no restart needed — and their supported Minecraft version range is honored like any built-in renderer.</string>
 
@@ -1663,6 +1665,17 @@
     <string name="shizuku_result_characters">%d chars</string>
     <string name="shizuku_result_count">%1$d/%2$d ok</string>
     <string name="shizuku_result_working">…</string>
+    <string name="setting_category_shizuku_memory">FREE MEMORY BEFORE LAUNCH</string>
+    <string name="setting_shizuku_kill_on_launch_title">Close apps before launch</string>
+    <string name="setting_shizuku_kill_on_launch_desc">Force-stops the apps picked below each time the game starts, so their RAM goes to Minecraft.</string>
+    <string name="setting_shizuku_kill_apps_title">Apps to close</string>
+    <string name="setting_shizuku_kill_apps_desc">Picked apps are force-stopped just before the game launches.</string>
+    <string name="setting_shizuku_whitelist_title">Never close (whitelist)</string>
+    <string name="setting_shizuku_whitelist_desc">Apps on this list are never stopped, even when they are also picked for closing.</string>
+    <string name="shizuku_apps_count">%d apps</string>
+    <string name="shizuku_apps_pick_title">Apps to close</string>
+    <string name="shizuku_whitelist_pick_title">Apps never to close</string>
+    <string name="shizuku_apps_pick_empty">No launchable apps found</string>
 
     <string name="settings_row_emotes_title">Emotes</string>
     <string name="settings_row_emotes_desc">Browse and download emotes, set the wheel key, check the Emotecraft mod</string>

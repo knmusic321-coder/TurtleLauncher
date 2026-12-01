@@ -32,10 +32,11 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /** Allow to perform a background login on a given account */
-// TODO handle connection errors !
 public class MicrosoftBackgroundLogin {
     private static final String authTokenUrl = "https://login.live.com/oauth20_token.srf";
     private static final String xblAuthUrl = "https://user.auth.xboxlive.com/user/authenticate";
@@ -77,37 +78,21 @@ public class MicrosoftBackgroundLogin {
             @Nullable final ErrorListener errorListener
     ) {
         Task.runTask(() -> {
-            notifyProgress(1, context.getString(R.string.account_login_progress_access_token));
-            String accessToken = acquireAccessToken(mIsRefresh, mAuthCode);
-            notifyProgress(2, context.getString(R.string.account_login_progress_xbl_token));
-            String xboxLiveToken = acquireXBLToken(accessToken);
-            notifyProgress(3, context.getString(R.string.account_login_progress_xsts_token));
-            String[] xsts = acquireXsts(xboxLiveToken);
-            notifyProgress(4, context.getString(R.string.account_login_progress_minecraft_token));
-            String mcToken = acquireMinecraftToken(xsts[0], xsts[1]);
-            notifyProgress(5, context.getString(R.string.account_login_progress_checking));
-            fetchOwnedItems(mcToken);
-            checkMcProfile(mcToken);
-
             MinecraftAccount acc;
-            if (account == null) {
-                // Try to find a local account with the same profile UUID.
-                MinecraftAccount acc1 = MinecraftAccount.loadFromProfileID(mcUuid);
-                acc = acc1 != null ? acc1 : new MinecraftAccount();
-            } else {
-                acc = account;
-            }
-
-            if (doesOwnGame) {
-                acc.xuid = xsts[0];
-                acc.clientToken = "0"; /* FIXME */
-                acc.accessToken = mcToken;
-                acc.username = mcName;
-                acc.profileId = mcUuid;
-                acc.msaRefreshToken = msRefreshToken;
-                acc.accountType = AccountType.MICROSOFT.getType();
-                acc.updateMicrosoftSkin();
-                acc.lastMicrosoftProfileRefreshMs = System.currentTimeMillis();
+            try {
+                acc = runLoginSteps(context, account);
+            } catch (PresentedException e) {
+                // Already carries a message the dialog can show (no game, wrong region, ...).
+                throw e;
+            } catch (IOException e) {
+                // A dropped connection used to escape as a bare RuntimeException whose message
+                // is "Connection reset" / "timeout" - unhelpful in the login dialog. Turn it
+                // into a presented error and keep the stack trace in the log.
+                Logging.e("MicroAuth", "Could not reach the Microsoft/Xbox sign-in servers", e);
+                throw new PresentedException(e, R.string.microsoft_login_network_error, false);
+            } catch (JSONException e) {
+                Logging.e("MicroAuth", "The sign-in server answered with unexpected JSON", e);
+                throw new PresentedException(e, R.string.microsoft_login_bad_response, false);
             }
             acc.save();
             Logging.i("Account", "Saved the account : " + acc.username);
@@ -121,6 +106,53 @@ public class MicrosoftBackgroundLogin {
         }).finallyTask(() -> {
             ProgressLayout.clearProgress(ProgressLayout.LOGIN_ACCOUNT);
         }).execute();
+    }
+
+    /**
+     * The OAuth, Xbox Live, XSTS and Minecraft profile chain. Whatever it throws is either a
+     * {@link PresentedException} meant for the user or an IOException/JSONException that
+     * {@link #performLogin} converts into one.
+     */
+    private MinecraftAccount runLoginSteps(Context context, MinecraftAccount account)
+            throws IOException, JSONException {
+        notifyProgress(1, context.getString(R.string.account_login_progress_access_token));
+        String accessToken = acquireAccessToken(mIsRefresh, mAuthCode);
+        notifyProgress(2, context.getString(R.string.account_login_progress_xbl_token));
+        String xboxLiveToken = acquireXBLToken(accessToken);
+        notifyProgress(3, context.getString(R.string.account_login_progress_xsts_token));
+        String[] xsts = acquireXsts(xboxLiveToken);
+        notifyProgress(4, context.getString(R.string.account_login_progress_minecraft_token));
+        String mcToken = acquireMinecraftToken(xsts[0], xsts[1]);
+        notifyProgress(5, context.getString(R.string.account_login_progress_checking));
+        fetchOwnedItems(mcToken);
+        checkMcProfile(mcToken);
+
+        MinecraftAccount acc;
+        if (account == null) {
+            // Try to find a local account with the same profile UUID.
+            MinecraftAccount acc1 = MinecraftAccount.loadFromProfileID(mcUuid);
+            acc = acc1 != null ? acc1 : new MinecraftAccount();
+        } else {
+            acc = account;
+        }
+
+        if (doesOwnGame) {
+            acc.xuid = xsts[0];
+            // This used to be the literal "0" placeholder. Give each account one random UUID the
+            // first time it is saved and keep it afterwards: a re-authentication must not change
+            // the identity an account file presents to a refresh endpoint that reads it.
+            if (acc.clientToken == null || acc.clientToken.isEmpty() || "0".equals(acc.clientToken)) {
+                acc.clientToken = UUID.randomUUID().toString().toLowerCase(Locale.ROOT);
+            }
+            acc.accessToken = mcToken;
+            acc.username = mcName;
+            acc.profileId = mcUuid;
+            acc.msaRefreshToken = msRefreshToken;
+            acc.accountType = AccountType.MICROSOFT.getType();
+            acc.updateMicrosoftSkin();
+            acc.lastMicrosoftProfileRefreshMs = System.currentTimeMillis();
+        }
+        return acc;
     }
 
     public String acquireAccessToken(boolean isRefresh, String authcode) throws IOException, JSONException {

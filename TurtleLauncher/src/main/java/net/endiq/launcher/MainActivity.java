@@ -914,7 +914,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 }).ended(a -> {
                     try {
                         Thread.sleep(50);
-                    } catch (InterruptedException ignore) {
+                    } catch (InterruptedException e) {
+                        // Keep the pending interrupt visible to the rest of the task instead of
+                        // dropping it; the key release below still has to happen.
+                        Thread.currentThread().interrupt();
                     }
                     selectedKeycodes.forEach(keycode -> sendKeyPress(keycode, false));
                 }).execute();
@@ -958,7 +961,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     MainActivity.binding.mainControlLayout.loadLayout(file.getAbsolutePath());
                     // Refresh: whether the menu button is hidden.
                     mGameMenuWrapper.setVisibility(!MainActivity.binding.mainControlLayout.hasMenuButton());
-                } catch (IOException ignored) {}
+                } catch (IOException e) {
+                    Logging.w("MainActivity", "Could not load the control layout " + file.getName(), e);
+                }
             });
             dialog.setTitleText(R.string.replacement_customcontrol);
             dialog.show();

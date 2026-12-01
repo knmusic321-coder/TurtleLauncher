@@ -262,6 +262,12 @@ class AllSettings {
         /** Re-apply the privileged keep-alive tweaks (phantom-process limit, process
          *  priority) automatically at each game launch, not just when the button is pressed. */
         @JvmStatic val shizukuAutoPerformance = BooleanSettingUnit("shizukuAutoPerformance", true)
+        /** Force-stop the apps in [shizukuKillPackages] before each game launch. */
+        @JvmStatic val shizukuKillOnLaunch = BooleanSettingUnit("shizukuKillOnLaunch", false)
+        /** JSON array of package names force-stopped before launch - see BackgroundAppKiller. */
+        @JvmStatic val shizukuKillPackages = StringSettingUnit("shizukuKillPackages", "[]")
+        /** JSON array of package names that are never force-stopped, whatever else is picked. */
+        @JvmStatic val shizukuKillWhitelist = StringSettingUnit("shizukuKillWhitelist", "[]")
 
         // ── Launcher ──────────────────────────────────────────────────────────
         @JvmStatic val checkLibraries           = BooleanSettingUnit("checkLibraries", true)

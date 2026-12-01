@@ -542,7 +542,10 @@ public class MainMenuFragment extends FragmentWithAnim {
         try {
             if (snapshot.resid != -1) return getString(snapshot.resid, snapshot.varArg);
             if (snapshot.varArg.length > 0 && snapshot.varArg[0] != null) return (String) snapshot.varArg[0];
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            // A snapshot with the wrong arguments simply renders as an empty line; log it so a
+            // consistently blank progress row can be traced back to its producer.
+            Logging.d("MainMenu", "Could not format the progress snapshot", t);
         }
         return "";
     }

@@ -128,6 +128,8 @@
     <string name="tasks_ongoing">Các tác vụ đang được thực hiện, vui lòng chờ</string>
     <string name="mc_download_failed">Tải Minecraft thất bại! Có thể do kết nối mạng yếu, đặt tệp không đúng vị trí, v.v.</string>
     <string name="microsoft_login_retry_later">Bạn thao tác quá nhanh, vui lòng thử lại sau</string>
+    <string name="microsoft_login_network_error">Không kết nối được tới máy chủ đăng nhập Microsoft. Hãy kiểm tra mạng và thử lại.</string>
+    <string name="microsoft_login_bad_response">Máy chủ đăng nhập trả về phản hồi không mong đợi. Hãy thử lại sau giây lát.</string>
     <string name="storage_required">%s cần bộ nhớ ngoài, vui lòng kết nối lại và khởi động lại ứng dụng</string>
     <string name="dialog_select_jar">Chọn tệp .Jar</string>
     <string name="percent_format" translatable="false">%d%%</string>
@@ -1419,33 +1421,33 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v18</string>
-    <string name="whats_new_feature_1">🧠 Heap và GC tự chọn</string>
-    <string name="whats_new_feature_1_desc">Chế độ bộ nhớ tự động là mặc định và giờ quyết định nhiều hơn: -Xms/-Xmx theo máy, G1 nhận kích thước region khớp với heap, và khi bạn chọn ZGC trên Java 21 hoặc 22 thì launcher bật đúng Generational ZGC, bản có thời gian dừng ngắn.</string>
-    <string name="whats_new_feature_2">📈 Launcher học từ phiên vừa chơi</string>
-    <string name="whats_new_feature_2_desc">Mỗi lần khởi chạy tự động đều ghi log GC và đọc lại khi thoát game: heap đỉnh, thời gian dừng trung bình và tệ nhất, lưu riêng theo phiên bản và theo bộ thu gom. Lần sau launcher cấp heap theo đúng mức game đã dùng, nên bản không cần hết heap sẽ trả RAM lại, còn bản dùng kịch heap sẽ được thêm chỗ.</string>
-    <string name="whats_new_feature_3">🔍 Kế hoạch khởi chạy hiện rõ và sao chép được</string>
-    <string name="whats_new_feature_3_desc">Trình sửa phiên bản giờ hiện Java, heap, GC và độ phân giải của phiên bản đó, kèm nút sao chép cả dòng lệnh. Gõ -Xmx2G hoặc -XX:+UseZGC vào ô tham số Java của phiên bản để ghi đè riêng cho phiên bản đó.</string>
+    <string name="whats_new_version">v19</string>
+    <string name="whats_new_feature_1">🧹 Dọn RAM trước khi vào game</string>
+    <string name="whats_new_feature_1_desc">Mục Shizuku có thêm thẻ mới: chọn những app sẽ bị force-stop khi bạn chạy game, kèm danh sách trắng những app phải giữ lại. Launcher không bao giờ tự tắt chính nó, và cả hai danh sách sửa được ngay cả khi Shizuku chưa sẵn sàng.</string>
+    <string name="whats_new_feature_2">🐢 Nhẹ máy hơn khi đang chơi</string>
+    <string name="whats_new_feature_2_desc">Animation và tác vụ nạp trước vốn đã dừng khi đang chơi. Nhịp cập nhật Discord presence giờ giãn ra 2 phút thay vì 30 giây, nên ít lần đánh thức CPU tranh chỗ với game hơn. HUD trong game vẫn giữ nhịp riêng.</string>
+    <string name="whats_new_feature_3">🔒 Không còn bí mật trong APK</string>
+    <string name="whats_new_feature_3_desc">Token GitHub không còn bị biên dịch vào app nữa, và tính năng đó tự tắt êm khi không có token. Client token của Microsoft giờ là UUID ngẫu nhiên thật, lưu trên máy, và chế độ sao lưu của Android đã tắt nên tập tin tài khoản không thể rời khỏi điện thoại.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
     <string name="game_notice_fixed_header">Đã sửa và đã thay đổi</string>
     <string name="game_notice_new_header">Tính năng mới và nằm ở đâu</string>
 
-    <string name="game_notice_item_1_title">Bộ nhớ và GC đã tự động</string>
-    <string name="game_notice_item_1_desc">Mục tính RAM tự động trong Cài đặt điện thoại vẫn quyết định heap gốc. Trên nền đó, launcher giờ chọn bộ thu gom và kích thước region G1 khớp với heap, thay vì để cả hai ở mặc định của JVM.</string>
-    <string name="game_notice_item_2_title">Phiên trước dạy phiên sau</string>
-    <string name="game_notice_item_2_desc">Log GC của phiên chơi được đọc khi phiên kết thúc. Heap đỉnh và thời gian dừng được lưu riêng theo phiên bản và bộ thu gom, nên lần sau launcher cấp đúng mức game đã dùng thay vì một con số cố định.</string>
-    <string name="game_notice_item_3_title">ZGC được bật đúng cách</string>
-    <string name="game_notice_item_3_desc">Chọn -XX:+UseZGC trên Java 21 hoặc 22 giờ cũng bật Generational ZGC, bản có thời gian dừng ngắn. Trên runtime không chạy được ZGC, cờ đó bị bỏ đi thay vì làm game không khởi động được.</string>
-    <string name="game_notice_item_4_title">G1 và ZGC ngay trên máy bạn</string>
-    <string name="game_notice_item_4_desc">Kết quả lưu riêng theo bộ thu gom, nên một phiên bản từng chạy G1 rồi chạy ZGC sẽ hiện cả hai mức dừng trong kế hoạch khởi chạy. Phép so sánh này dùng phiên thật trên máy bạn, không phải benchmark trên PC.</string>
-    <string name="game_notice_item_5_title">Kế hoạch khởi chạy hiện rõ</string>
-    <string name="game_notice_item_5_desc">Trong trình sửa phiên bản, mục Kế hoạch khởi chạy liệt kê Java, heap, GC và độ phân giải, kèm nút Sao chép dòng lệnh. Gõ -Xmx hoặc -XX:+UseZGC vào ô tham số Java của phiên bản để ghi đè riêng cho phiên bản đó.</string>
-    <string name="game_notice_item_6_title">Cài đặt mở như mở app</string>
-    <string name="game_notice_item_6_desc">Chạm một dòng trong Cài đặt sẽ nhấc icon lên rồi phóng to trang từ giữa màn hình, giống cách mở app trên iOS, thay vì trượt ngang. Nút quay lại vẫn đóng bằng hiệu ứng cũ.</string>
-    <string name="game_notice_item_7_title">Tên phiên bản: v18</string>
-    <string name="game_notice_item_7_desc">Mỗi bản có thay đổi lớn thì tên tăng một bậc. Bản bạn đang chạy là v18. Xem trong Cài đặt, Giới thiệu.</string>
+    <string name="game_notice_item_1_title">RAM được dọn trước khi vào game</string>
+    <string name="game_notice_item_1_desc">Trong mục Shizuku, thẻ Giải phóng RAM trước khi chạy sẽ force-stop đúng những app bạn đã chọn ngay trước lúc Minecraft khởi động. App nằm trong danh sách trắng được bỏ qua, và TurtleLauncher không bao giờ tự tắt chính nó.</string>
+    <string name="game_notice_item_2_title">App phải được giữ lại</string>
+    <string name="game_notice_item_2_desc">Đưa nhạc, chat và những app đang đồng bộ vào danh sách trắng. Danh sách này được kiểm tra ngay bên trong bộ kill, nên app có tên ở đó không bao giờ bị tắt kể cả khi cũng nằm trong danh sách kill.</string>
+    <string name="game_notice_item_3_title">Cần Shizuku, thiếu thì im lặng bỏ qua</string>
+    <string name="game_notice_item_3_desc">Cả hai danh sách vẫn lưu được khi Shizuku chưa chạy. Không app nào bị tắt cho tới khi dịch vụ sẵn sàng và công tắc được bật, và một lần chạy game không có quyền vẫn diễn ra bình thường.</string>
+    <string name="game_notice_item_4_title">Nhẹ máy hơn trong lúc chơi</string>
+    <string name="game_notice_item_4_desc">286 icon động, bộ nạp trước tài nguyên và trình nạp plugin tạm dừng khi đang có phiên chơi, còn nhịp cập nhật Discord presence giảm từ 30 giây xuống 2 phút. HUD trong game vẫn giữ nhịp riêng.</string>
+    <string name="game_notice_item_5_title">Không còn token trong APK</string>
+    <string name="game_notice_item_5_desc">Bản build không còn ghi token GitHub vào app, và khi không có token thì tính năng đồng bộ chat chỉ im lặng tắt chứ không báo lỗi. Client token Microsoft là UUID ngẫu nhiên tạo một lần và lưu trên máy.</string>
+    <string name="game_notice_item_6_title">Đã tắt sao lưu</string>
+    <string name="game_notice_item_6_desc">android:allowBackup đặt thành false, nên các tập tin tài khoản Microsoft mà launcher lưu không bị chép vào bản sao lưu đám mây hay sang máy mới.</string>
+    <string name="game_notice_item_7_title">Tên phiên bản: v19</string>
+    <string name="game_notice_item_7_desc">Mỗi bản có thay đổi lớn thì tên tăng một bậc. Bản bạn đang chạy là v19. Xem trong Cài đặt, Giới thiệu.</string>
 
     <string name="whats_new_warning">🧩 Ứng dụng plugin trình kết xuất (ví dụ MobileGlues) hiện trong danh sách ngay sau khi bạn cài — không cần khởi động lại — và khoảng phiên bản Minecraft được hỗ trợ của nó được tôn trọng như mọi trình kết xuất tích hợp.</string>
     <string name="preset_pvp_title">Cấu hình PvP</string>
@@ -1592,6 +1594,17 @@
     <string name="shizuku_result_characters">%d ký tự</string>
     <string name="shizuku_result_count">%1$d/%2$d thành công</string>
     <string name="shizuku_result_working">…</string>
+    <string name="setting_category_shizuku_memory">GIẢI PHÓNG RAM TRƯỚC KHI CHẠY</string>
+    <string name="setting_shizuku_kill_on_launch_title">Tắt ứng dụng trước khi chạy game</string>
+    <string name="setting_shizuku_kill_on_launch_desc">Buộc dừng các ứng dụng đã chọn bên dưới mỗi lần vào game, để RAM của chúng nhường cho Minecraft.</string>
+    <string name="setting_shizuku_kill_apps_title">Ứng dụng sẽ tắt</string>
+    <string name="setting_shizuku_kill_apps_desc">Các ứng dụng đã chọn bị buộc dừng ngay trước khi game khởi chạy.</string>
+    <string name="setting_shizuku_whitelist_title">Không bao giờ tắt (whitelist)</string>
+    <string name="setting_shizuku_whitelist_desc">Ứng dụng trong danh sách này không bị dừng, kể cả khi cũng nằm trong danh sách tắt.</string>
+    <string name="shizuku_apps_count">%d ứng dụng</string>
+    <string name="shizuku_apps_pick_title">Ứng dụng sẽ tắt</string>
+    <string name="shizuku_whitelist_pick_title">Ứng dụng không tắt</string>
+    <string name="shizuku_apps_pick_empty">Không tìm thấy ứng dụng nào có thể mở</string>
     <string name="settings_row_emotes_title">Emote</string>
     <string name="settings_row_emotes_desc">Duyệt và tải emote, đặt phím vòng emote, kiểm tra mod Emotecraft</string>
     <string name="emotes_screen_title">Emote</string>

@@ -1,5 +1,7 @@
 package net.endiq.launcher.utils;
 
+import com.endiq.turtlelauncher.feature.log.Logging;
+
 import android.content.res.AssetManager;
 import android.util.ArrayMap;
 import android.util.Base64;
@@ -41,7 +43,11 @@ public class SignatureCheckUtil {
                 byte[] signatureBytes = decodeRsa4096FromBase64(splitSignLine[1]);
                 if(signatureBytes == null) continue;
                 signatures.put(splitSignLine[0], signatureBytes);
-            }catch (IllegalArgumentException ignored) {}
+            }catch (IllegalArgumentException e) {
+                // One malformed signature line must not discard the rest of the file, but it
+                // should be visible when a signature that used to verify suddenly is not found.
+                Logging.w("SignatureCheck", "Ignoring a malformed signature for " + splitSignLine[0], e);
+            }
         }
         return signatures;
     }
