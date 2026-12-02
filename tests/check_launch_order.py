@@ -57,6 +57,23 @@ pressed = read(main / "net/endiq/launcher/lifecycle/ContextAwareDoneListener.jav
 if "prepareLaunch" in pressed or "killOnLaunchIfEnabled" in pressed:
     errors.append("the play button must not wait on the kill on the UI thread")
 
+# ── 1b. the blocking launch runs off the UI thread ────────────────────────────
+launch_game = read(main / "com/endiq/turtlelauncher/launch/LaunchGame.kt")
+run_game = launch_game[launch_game.index("fun runGame("):]
+run_body = run_game[:run_game.index("private fun getRuntime")]
+if "TaskExecutors.getDefault().execute" not in run_body:
+    errors.append("runGame must move the blocking launch off the UI thread")
+if "checkMemory(activity)" not in run_body:
+    errors.append("the RAM dialog must stay on the UI thread, in runGame")
+else:
+    check_at = run_body.index("checkMemory(activity)")
+    dispatch_at = run_body.index("TaskExecutors.getDefault().execute")
+    if check_at > dispatch_at:
+        errors.append("checkMemory must run before the launch is dispatched")
+launch_body = launch_game[launch_game.index("private fun launch("):]
+if "checkMemory(activity)" in launch_body[:2000]:
+    errors.append("the launch thread must not show the RAM dialog")
+
 # ── 2. the priority boost waits for the game process ─
 actions = read(main / "com/endiq/turtlelauncher/feature/shizuku/ShizukuActions.kt")
 require(actions, "fun boostGameProcessPriority(waitMs: Long = 0)", "the polling boost")

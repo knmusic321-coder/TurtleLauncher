@@ -274,13 +274,24 @@ class LaunchGame {
             }
 
             if (!AllSettings.fastBoot.getValue()) {
+                // The RAM warning is a dialog, so it needs this (the UI) thread.
+                checkMemory(activity)
                 JREUtils.redirectAndPrintJRELog()
             }
 
-            launch(activity, account, minecraftVersion, javaRuntime, customArgs)
-
-            //Note that we actually stall in the above function, even if the game crashes. But let's be safe.
-            GameService.setActive(false)
+            // This callback runs on the UI thread, while launch() stalls for the whole game
+            // session and its prep now waits for the app-kill pass before planning the heap.
+            // Do the blocking work on a background thread so the press never freezes the UI.
+            TaskExecutors.getDefault().execute {
+                try {
+                    launch(activity, account, minecraftVersion, javaRuntime, customArgs)
+                } catch (t: Throwable) {
+                    Logging.e("LaunchGame", "The launch failed", t)
+                    Tools.showErrorRemote(t)
+                } finally {
+                    GameService.setActive(false)
+                }
+            }
         }
 
         private fun getRuntime(activity: Activity, version: Version, targetJavaVersion: Int): String {
@@ -373,11 +384,6 @@ class LaunchGame {
         ) {
             androidx.tracing.Trace.beginSection("LaunchGame.launch")
             try {
-                // Fast Boot: skip the pre-launch RAM check dialog (saves a blocking UI step)
-                if (!AllSettings.fastBoot.getValue()) {
-                    checkMemory(activity)
-                }
-
                 // Fast Boot: skip the forced cache-bust and use whatever's already cached
                 // (the runtime's release file rarely changes between launches).
                 androidx.tracing.Trace.beginSection("LaunchGame.resolveRuntime")

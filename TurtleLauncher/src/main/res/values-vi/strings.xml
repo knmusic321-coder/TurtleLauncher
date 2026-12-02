@@ -1431,7 +1431,7 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v21</string>
+    <string name="whats_new_version">v22</string>
     <string name="whats_new_feature_1">🧹 Dọn RAM trước khi tính heap</string>
     <string name="whats_new_feature_1_desc">Các ứng dụng bạn chọn trong Cài đặt &gt; Shizuku giờ được dừng và chờ xong trước khi launcher đọc dung lượng bộ nhớ và tính heap cho JVM. Trước đây hai việc chạy song song nên game được cấp heap dựa trên phần RAM chưa kịp giải phóng.</string>
     <string name="whats_new_feature_2">⚡ Nút ADB trong game làm được nhiều hơn</string>
@@ -1456,8 +1456,8 @@
     <string name="game_notice_item_5_desc">Nút tăng ưu tiên tiến trình game giờ chờ tiến trình game xuất hiện sau khi chạy (mỗi 500 ms, tối đa 25 giây) rồi renice toàn bộ luồng của nó. Game không chạy thì ghi là bỏ qua, không ghi lỗi.</string>
     <string name="game_notice_item_6_title">Đã xoá Emote và Giới thiệu</string>
     <string name="game_notice_item_6_desc">Mục Emote và Giới thiệu trong Cài đặt, các nút emote trong menu trong game, cùng hai nút giới thiệu và chia sẻ log ở sảnh đã bị xoá kèm code.</string>
-    <string name="game_notice_item_7_title">Tên phiên bản: v21</string>
-    <string name="game_notice_item_7_desc">Mỗi bản có thay đổi lớn thì tên tăng một bậc. Bản bạn đang chạy là v21.</string>
+    <string name="game_notice_item_7_title">Tên phiên bản: v22</string>
+    <string name="game_notice_item_7_desc">Mỗi bản có thay đổi lớn thì tên tăng một bậc. Bản bạn đang chạy là v22.</string>
 
     <string name="whats_new_warning">🧩 Ứng dụng plugin trình kết xuất (ví dụ MobileGlues) hiện trong danh sách ngay sau khi bạn cài — không cần khởi động lại — và khoảng phiên bản Minecraft được hỗ trợ của nó được tôn trọng như mọi trình kết xuất tích hợp.</string>
     <string name="preset_pvp_title">Cấu hình PvP</string>

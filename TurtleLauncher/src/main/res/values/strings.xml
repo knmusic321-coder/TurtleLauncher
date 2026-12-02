@@ -1496,7 +1496,7 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v21</string>
+    <string name="whats_new_version">v22</string>
     <string name="whats_new_feature_1">🧹 RAM is freed before the heap is planned</string>
     <string name="whats_new_feature_1_desc">The apps you picked in Settings &gt; Shizuku are stopped and waited for before the launcher reads device memory and sizes the JVM heap. Before this, both ran side by side, so the game was sized from RAM that had not come back yet.</string>
     <string name="whats_new_feature_2">⚡ The in-game ADB button does more</string>
@@ -1521,8 +1521,8 @@
     <string name="game_notice_item_5_desc">Raise game process priority now looks for the game process after launch (every 500 ms, up to 25 seconds) and renames every one of its threads. A game that never started is recorded as skipped, not as an error.</string>
     <string name="game_notice_item_6_title">Emote and About removed</string>
     <string name="game_notice_item_6_desc">The Emote and About entries in Settings, the Emote actions in the in-game menu and the About and Share-logs buttons on the home rail are gone, with their code.</string>
-    <string name="game_notice_item_7_title">Version name: v21</string>
-    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v21.</string>
+    <string name="game_notice_item_7_title">Version name: v22</string>
+    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v22.</string>
 
     <string name="whats_new_warning">🧩 Renderer plugin apps (e.g. MobileGlues) show up in the renderer list right after you install them — no restart needed — and their supported Minecraft version range is honored like any built-in renderer.</string>
 
