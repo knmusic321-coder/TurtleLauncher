@@ -85,7 +85,7 @@
     <string name="option_stop_recording">Stop Recording</string>
     <string name="option_category_control">Control</string>
     <string name="option_category_hotbar">Hotbar Detection Type</string>
-    <string name="option_category_adb">ADB</string>
+    <string name="option_category_adb">Shizuku</string>
     <string name="option_adb_clean_ram">Free RAM now</string>
     <string name="option_adb_clean_ram_hint">Stops the apps picked in Settings &gt; Shizuku and clears Android\'s cached background apps, then reports the RAM it freed. The whitelist is always kept.</string>
     <string name="option_adb_clean_done">Stopped %1$d apps, freed %2$d MB</string>
@@ -93,8 +93,8 @@
     <string name="option_adb_clean_empty">No apps picked yet. Add them in Settings &gt; Shizuku.</string>
     <string name="option_adb_clean_failed">Cleanup failed: nothing was stopped</string>
     <string name="option_adb_clean_permission">Shizuku is running but has not authorized TurtleLauncher yet. Allow it in the Shizuku dialog, then press again.</string>
-    <string name="launch_adb_report_on">ADB: stopped %1$d/%2$d apps, freed %3$d MB</string>
-    <string name="launch_adb_report_off">ADB: not active</string>
+    <string name="launch_adb_report_on">Shizuku: stopped %1$d/%2$d apps, freed %3$d MB</string>
+    <string name="launch_adb_report_off">Shizuku: not active</string>
     <string name="option_force_close">Force Close</string>
     <string name="option_log_out">Live Logs</string>
     <string name="option_send_custom_key">Send Key Code</string>
@@ -1496,13 +1496,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v22</string>
+    <string name="whats_new_version">v23</string>
     <string name="whats_new_feature_1">🧹 RAM is freed before the heap is planned</string>
     <string name="whats_new_feature_1_desc">The apps you picked in Settings &gt; Shizuku are stopped and waited for before the launcher reads device memory and sizes the JVM heap. Before this, both ran side by side, so the game was sized from RAM that had not come back yet.</string>
-    <string name="whats_new_feature_2">⚡ The in-game ADB button does more</string>
-    <string name="whats_new_feature_2_desc">Free RAM now stops the picked apps AND clears the cached background apps kept by Android, then tells you how many apps it stopped and how many MB it freed. It also asks Shizuku for its state at press time instead of refusing with a stale not-ready message.</string>
-    <string name="whats_new_feature_3">🧩 Emote and About are gone</string>
-    <string name="whats_new_feature_3_desc">The Emote screen, the About screen and the two home-rail shortcuts for them (about, share logs) were removed together with their code. Nothing else changed on the home screen.</string>
+    <string name="whats_new_feature_2">⚡ The in-game Shizuku tab works now</string>
+    <string name="whats_new_feature_2_desc">The in-game menu runs in the game process, which never received Shizuku\'s binder, so every privileged action there answered "Shizuku is not ready" on a device where Shizuku was connected. The binder is now shared with that process: Free RAM now, the pre-launch app kill and the priority boost all run for real.</string>
+    <string name="whats_new_feature_3">🔗 Shizuku reaches every process</string>
+    <string name="whats_new_feature_3_desc">Shizuku hands its binder to one process only. The launcher now enables the multi-process hand-off at startup and asks the main process for it, so the settings screen, the game process and the launch path all see the same authorization.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1512,17 +1512,17 @@
     <string name="game_notice_item_1_title">Background apps are stopped before the heap is planned</string>
     <string name="game_notice_item_1_desc">Pressing Play now stops the picked apps, waits up to 2 seconds for the kill, reads /proc/meminfo and only then plans the heap, so the plan sees the RAM the kill actually returned.</string>
     <string name="game_notice_item_2_title">The play notice tells you what happened</string>
-    <string name="game_notice_item_2_desc">When the game starts, a notice reports whether ADB cleanup is active, how many of the picked apps were stopped and how many MB were freed.</string>
+    <string name="game_notice_item_2_desc">When the game starts, a notice reports whether Shizuku cleanup is active, how many of the picked apps were stopped and how many MB were freed.</string>
     <string name="game_notice_item_3_title">In-game Free RAM now clears cached apps too</string>
     <string name="game_notice_item_3_desc">Besides the apps you picked, the button now clears the cached background apps Android keeps around, and reports the MB it freed. Foreground apps are never touched.</string>
     <string name="game_notice_item_4_title">Shizuku is asked again on press</string>
-    <string name="game_notice_item_4_desc">The button used to answer from a cached state, so a running Shizuku could be reported as not ready. It now re-reads the state and, when the permission is missing, opens the Shizuku dialog.</string>
+    <string name="game_notice_item_4_desc">The button used to answer from a cached state, so a running Shizuku could be reported as not ready. It now re-reads the state and, when the permission is missing, opens the Shizuku dialog. The in-game process also shares Shizuku\'s binder with the main one, so it no longer sees a null binder.</string>
     <string name="game_notice_item_5_title">Game priority reaches every thread</string>
     <string name="game_notice_item_5_desc">Raise game process priority now looks for the game process after launch (every 500 ms, up to 25 seconds) and renames every one of its threads. A game that never started is recorded as skipped, not as an error.</string>
     <string name="game_notice_item_6_title">Emote and About removed</string>
     <string name="game_notice_item_6_desc">The Emote and About entries in Settings, the Emote actions in the in-game menu and the About and Share-logs buttons on the home rail are gone, with their code.</string>
-    <string name="game_notice_item_7_title">Version name: v22</string>
-    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v22.</string>
+    <string name="game_notice_item_7_title">Version name: v23</string>
+    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v23.</string>
 
     <string name="whats_new_warning">🧩 Renderer plugin apps (e.g. MobileGlues) show up in the renderer list right after you install them — no restart needed — and their supported Minecraft version range is honored like any built-in renderer.</string>
 
@@ -1660,7 +1660,7 @@
     <string name="shizuku_status_not_running">Not running</string>
     <string name="shizuku_status_permission_denied">Permission required</string>
     <string name="shizuku_status_ready_root">Ready (root)</string>
-    <string name="shizuku_status_ready_adb">Ready (ADB)</string>
+    <string name="shizuku_status_ready_adb">Ready (shell)</string>
     <string name="shizuku_status_version">Shizuku API v%d</string>
     <string name="shizuku_action_install">Get Shizuku</string>
     <string name="shizuku_action_open_shizuku">Open Shizuku</string>

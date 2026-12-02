@@ -34,7 +34,7 @@ object ShizukuActions {
      */
     @JvmOverloads
     fun dumpLogcat(maxLines: Int = 4000): String {
-        if (!ShizukuManager.isReady) return ""
+        if (!ShizukuManager.readyNow()) return ""
         val result = ShizukuShell.run("logcat -d -v threadtime -t $maxLines", timeoutSeconds = 20)
         if (!result.ran) return ""
         return result.stdout
@@ -140,7 +140,7 @@ object ShizukuActions {
         // installed) this returns without even creating a thread.
         if (!AllSettings.shizukuEnabled.getValue()) return
         if (!AllSettings.shizukuAutoPerformance.getValue()) return
-        if (!ShizukuManager.isReady) return
+        if (!ShizukuManager.readyNow()) return
 
         Thread({
             runCatching { applyPerformanceTweaks() }
@@ -187,7 +187,7 @@ object ShizukuActions {
     fun schedulePriorityBoost() {
         if (!AllSettings.shizukuEnabled.getValue()) return
         if (!AllSettings.shizukuAutoPerformance.getValue()) return
-        if (!ShizukuManager.isReady) return
+        if (!ShizukuManager.readyNow()) return
         Thread({
             runCatching { boostGameProcessPriority(waitMs = PRIORITY_WAIT_MS) }
                 .onSuccess { if (!it.ok) Logging.d(TAG, "Priority boost skipped: ${it.summary()}") }

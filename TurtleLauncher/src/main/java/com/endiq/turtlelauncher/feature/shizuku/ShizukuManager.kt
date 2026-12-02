@@ -70,6 +70,16 @@ object ShizukuManager {
         get() = status.state == ShizukuState.READY
 
     /**
+     * [isReady], but re-reads the state once when the cached one says no.
+     *
+     * The binder reaches this app's other processes asynchronously and the user can grant (or
+     * revoke) access in Shizuku at any time, both after this process cached a "not ready".
+     * Only the negative answer is re-read: a cached READY costs nothing to trust, and any
+     * command issued on a stale READY fails loudly by itself.
+     */
+    fun readyNow(): Boolean = isReady || refreshNow().state == ShizukuState.READY
+
+    /**
      * Re-reads the real state, right now.
      *
      * The cached [status] only changes on binder events and on our own permission request, so
@@ -135,7 +145,7 @@ object ShizukuManager {
                 version = runCatching { Shizuku.getVersion() }.getOrDefault(-1),
                 uid = uid,
                 detail = if (uid == 0) "Running with root privilege"
-                else "Running with ADB shell privilege"
+                else "Running with shell privilege"
             )
         }.getOrDefault(ShizukuStatus(detail = "Shizuku is not available on this device"))
     }

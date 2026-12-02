@@ -101,7 +101,7 @@ object BackgroundAppKiller {
     fun killOnLaunchIfEnabled(): Thread? {
         if (!AllSettings.shizukuEnabled.getValue()) return null
         if (!AllSettings.shizukuKillOnLaunch.getValue()) return null
-        if (!ShizukuManager.isReady) return null
+        if (!ShizukuManager.readyNow()) return null
         val targets = killTargets()
         if (targets.isEmpty()) return null
 

@@ -90,7 +90,7 @@
     <string name="option_stop_recording">Dừng ghi</string>
     <string name="option_category_control">Điều khiển</string>
     <string name="option_category_hotbar">Kiểu nhận diện thanh nhanh</string>
-    <string name="option_category_adb">ADB</string>
+    <string name="option_category_adb">Shizuku</string>
     <string name="option_adb_clean_ram">Dọn RAM ngay</string>
     <string name="option_adb_clean_ram_hint">Dừng các ứng dụng đã chọn trong Cài đặt &gt; Shizuku và dọn luôn app nền đang bị hệ thống giữ trong RAM, rồi báo dung lượng đã giải phóng. Danh sách miễn trừ luôn được giữ.</string>
     <string name="option_adb_clean_done">Đã dừng %1$d ứng dụng, giải phóng %2$d MB</string>
@@ -98,8 +98,8 @@
     <string name="option_adb_clean_empty">Chưa chọn ứng dụng nào. Thêm trong Cài đặt &gt; Shizuku.</string>
     <string name="option_adb_clean_failed">Dọn RAM thất bại: không dừng được ứng dụng nào</string>
     <string name="option_adb_clean_permission">Shizuku đang chạy nhưng chưa cấp quyền cho TurtleLauncher. Hãy đồng ý trong hộp thoại của Shizuku rồi ấn lại.</string>
-    <string name="launch_adb_report_on">ADB: đã dừng %1$d/%2$d ứng dụng, giải phóng %3$d MB</string>
-    <string name="launch_adb_report_off">ADB: chưa bật</string>
+    <string name="launch_adb_report_on">Shizuku: đã dừng %1$d/%2$d ứng dụng, giải phóng %3$d MB</string>
+    <string name="launch_adb_report_off">Shizuku: chưa bật</string>
     <string name="option_force_close">Buộc dừng</string>
     <string name="option_log_out">Nhật ký trực tiếp</string>
     <string name="option_send_custom_key">Gửi mã phím</string>
@@ -1431,13 +1431,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v22</string>
+    <string name="whats_new_version">v23</string>
     <string name="whats_new_feature_1">🧹 Dọn RAM trước khi tính heap</string>
     <string name="whats_new_feature_1_desc">Các ứng dụng bạn chọn trong Cài đặt &gt; Shizuku giờ được dừng và chờ xong trước khi launcher đọc dung lượng bộ nhớ và tính heap cho JVM. Trước đây hai việc chạy song song nên game được cấp heap dựa trên phần RAM chưa kịp giải phóng.</string>
-    <string name="whats_new_feature_2">⚡ Nút ADB trong game làm được nhiều hơn</string>
-    <string name="whats_new_feature_2_desc">Dọn RAM ngay giờ vừa dừng các app đã chọn vừa dọn các app nền đang bị Android giữ trong bộ nhớ, rồi báo đã dừng bao nhiêu app và giải phóng bao nhiêu MB. Nút cũng hỏi lại trạng thái Shizuku ngay lúc bấm thay vì báo chưa sẵn sàng bằng dữ liệu cũ.</string>
-    <string name="whats_new_feature_3">🧩 Đã bỏ Emote và Giới thiệu</string>
-    <string name="whats_new_feature_3_desc">Màn Emote, màn Giới thiệu và hai nút tương ứng ở sảnh (giới thiệu, chia sẻ log) đã được xoá cùng toàn bộ code liên quan. Các phần còn lại của sảnh giữ nguyên.</string>
+    <string name="whats_new_feature_2">⚡ Tab Shizuku trong game đã chạy được</string>
+    <string name="whats_new_feature_2_desc">Menu trong game chạy ở tiến trình game, mà tiến trình này không nhận được binder của Shizuku, nên mọi thao tác đặc quyền ở đó đều báo Shizuku chưa sẵn sàng dù Shizuku đã kết nối. Binder giờ được chia sẻ sang tiến trình đó: Dọn RAM ngay, dừng app trước khi vào game và tăng ưu tiên đều chạy thật.</string>
+    <string name="whats_new_feature_3">🔗 Shizuku dùng được ở mọi tiến trình</string>
+    <string name="whats_new_feature_3_desc">Shizuku chỉ đưa binder cho một tiến trình. Launcher giờ bật chia sẻ đa tiến trình ngay khi khởi động và hỏi tiến trình chính để lấy binder, nên màn Cài đặt, tiến trình game và luồng khởi động game thấy cùng một quyền.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1447,17 +1447,17 @@
     <string name="game_notice_item_1_title">App nền bị dừng trước khi tính heap</string>
     <string name="game_notice_item_1_desc">Khi bấm Chạy game, các app đã chọn bị dừng và được chờ tối đa 2 giây, sau đó mới đọc /proc/meminfo và tính heap, nên heap thấy đúng phần RAM vừa được giải phóng.</string>
     <string name="game_notice_item_2_title">Bảng thông báo cho biết đã làm gì</string>
-    <string name="game_notice_item_2_desc">Khi game khởi động, thông báo cho biết ADB có đang bật không, đã dừng bao nhiêu app trong danh sách và giải phóng bao nhiêu MB.</string>
+    <string name="game_notice_item_2_desc">Khi game khởi động, thông báo cho biết Shizuku có đang bật không, đã dừng bao nhiêu app trong danh sách và giải phóng bao nhiêu MB.</string>
     <string name="game_notice_item_3_title">Dọn RAM trong game dọn cả app nền</string>
     <string name="game_notice_item_3_desc">Ngoài các app bạn chọn, nút này còn dọn các app nền đang bị Android giữ trong bộ nhớ và báo số MB đã giải phóng. Ứng dụng đang mở không bị đụng tới.</string>
     <string name="game_notice_item_4_title">Bấm là hỏi lại Shizuku</string>
-    <string name="game_notice_item_4_desc">Trước đây nút trả lời bằng trạng thái đã lưu nên Shizuku đang chạy vẫn có thể bị báo chưa sẵn sàng. Giờ nút đọc lại trạng thái và mở hộp thoại xin quyền của Shizuku khi còn thiếu quyền.</string>
+    <string name="game_notice_item_4_desc">Trước đây nút trả lời bằng trạng thái đã lưu nên Shizuku đang chạy vẫn có thể bị báo chưa sẵn sàng. Giờ nút đọc lại trạng thái và mở hộp thoại xin quyền của Shizuku khi còn thiếu quyền. Tiến trình game cũng nhận được binder của Shizuku từ tiến trình chính nên không còn thấy binder rỗng.</string>
     <string name="game_notice_item_5_title">Ưu tiên game áp cho mọi luồng</string>
     <string name="game_notice_item_5_desc">Nút tăng ưu tiên tiến trình game giờ chờ tiến trình game xuất hiện sau khi chạy (mỗi 500 ms, tối đa 25 giây) rồi renice toàn bộ luồng của nó. Game không chạy thì ghi là bỏ qua, không ghi lỗi.</string>
     <string name="game_notice_item_6_title">Đã xoá Emote và Giới thiệu</string>
     <string name="game_notice_item_6_desc">Mục Emote và Giới thiệu trong Cài đặt, các nút emote trong menu trong game, cùng hai nút giới thiệu và chia sẻ log ở sảnh đã bị xoá kèm code.</string>
-    <string name="game_notice_item_7_title">Tên phiên bản: v22</string>
-    <string name="game_notice_item_7_desc">Mỗi bản có thay đổi lớn thì tên tăng một bậc. Bản bạn đang chạy là v22.</string>
+    <string name="game_notice_item_7_title">Tên phiên bản: v23</string>
+    <string name="game_notice_item_7_desc">Mỗi bản có thay đổi lớn thì tên tăng một bậc. Bản bạn đang chạy là v23.</string>
 
     <string name="whats_new_warning">🧩 Ứng dụng plugin trình kết xuất (ví dụ MobileGlues) hiện trong danh sách ngay sau khi bạn cài — không cần khởi động lại — và khoảng phiên bản Minecraft được hỗ trợ của nó được tôn trọng như mọi trình kết xuất tích hợp.</string>
     <string name="preset_pvp_title">Cấu hình PvP</string>
@@ -1589,7 +1589,7 @@
     <string name="shizuku_status_not_running">Chưa chạy</string>
     <string name="shizuku_status_permission_denied">Cần cấp quyền</string>
     <string name="shizuku_status_ready_root">Sẵn sàng (root)</string>
-    <string name="shizuku_status_ready_adb">Sẵn sàng (ADB)</string>
+    <string name="shizuku_status_ready_adb">Sẵn sàng (shell)</string>
     <string name="shizuku_status_version">Shizuku API v%d</string>
     <string name="shizuku_action_install">Tải Shizuku</string>
     <string name="shizuku_action_open_shizuku">Mở Shizuku</string>

@@ -29,7 +29,7 @@ object ShizukuShell {
 
     @JvmOverloads
     fun run(command: String, timeoutSeconds: Long = 15): Result {
-        if (!ShizukuManager.isReady) return UNAVAILABLE
+        if (!ShizukuManager.readyNow()) return UNAVAILABLE
 
         val process = newRemoteProcess(arrayOf("sh", "-c", command))
             ?: return Result("", "This Shizuku version does not expose a process API", -1, ran = false)

@@ -83,6 +83,9 @@ class ShizukuSettingsFragment : FragmentWithAnim(R.layout.settings_fragment_shiz
 
     override fun onStart() {
         super.onStart()
+        // Opening the screen is a moment where the real state matters: the user may have
+        // started Shizuku or granted access in its own app since this process cached a no.
+        ShizukuManager.refreshNow()
         unregisterStatusListener = ShizukuManager.addListener { applyStatus(it) }
     }
 
@@ -106,7 +109,7 @@ class ShizukuSettingsFragment : FragmentWithAnim(R.layout.settings_fragment_shiz
     }
 
     private fun onActionButtonClicked() {
-        when (ShizukuManager.status.state) {
+        when (ShizukuManager.refreshNow().state) {
             ShizukuState.NOT_INSTALLED,
             ShizukuState.NOT_RUNNING -> openDownloadPage()
             ShizukuState.PERMISSION_DENIED -> ShizukuManager.requestPermission()
@@ -259,7 +262,7 @@ class ShizukuSettingsFragment : FragmentWithAnim(R.layout.settings_fragment_shiz
      */
     private fun guardReady(): Boolean {
         if (!AllSettings.shizukuEnabled.getValue()) return false
-        if (!ShizukuManager.isReady) {
+        if (!ShizukuManager.readyNow()) {
             ShizukuManager.requestPermission()
             return false
         }
