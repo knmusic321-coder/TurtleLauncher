@@ -10,6 +10,7 @@ import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.setting.unit.StringSettingUnit
 import com.endiq.turtlelauncher.task.TaskExecutors
 import org.json.JSONArray
+import java.io.File
 
 /**
  * Force-stops the apps the user picked, right before a game launch, over Shizuku's shell.
@@ -26,6 +27,17 @@ object BackgroundAppKiller {
     private const val TAG = "BackgroundAppKiller"
 
     data class App(val packageName: String, val label: String)
+
+    /**
+     * What the pre-launch pass did, for the notice shown when the player presses play:
+     * whether privileged cleanup was usable, how many apps were stopped and how much RAM
+     * the system actually handed back.
+     */
+    data class LaunchReport(val adb: Boolean, val targets: Int, val stopped: Int, val freedMb: Long)
+
+    /** Written by the kill thread, read after [prepareLaunch] joined it. */
+    @Volatile
+    private var lastStopped = 0
 
     /** Launchable apps the user can pick from, sorted by label. */
     fun installedApps(context: Context): List<App> = runCatching {
@@ -56,23 +68,57 @@ object BackgroundAppKiller {
     fun storeWhitelist(packages: Collection<String>) = store(AllSettings.shizukuKillWhitelist, packages)
 
     /**
-     * Called from the launch path. Off the launch thread for the same reason as
-     * [ShizukuActions.applyBeforeLaunchIfEnabled]: a shell command must never delay starting
-     * the game, and nothing waits for the result.
+     * Stops the picked apps, waits for the kill, then reads /proc/meminfo.
+     *
+     * Called on the launch thread right before the heap is planned. The kill used to run
+     * fire-and-forget next to that plan, so the planner measured the RAM before the apps
+     * were gone and the game then started with the memory still taken.
+     *
+     * @return what happened, for the notice shown when the player presses play.
      */
     @JvmStatic
-    fun killOnLaunchIfEnabled() {
-        if (!AllSettings.shizukuEnabled.getValue()) return
-        if (!AllSettings.shizukuKillOnLaunch.getValue()) return
-        if (!ShizukuManager.isReady) return
-        val targets = killTargets()
-        if (targets.isEmpty()) return
+    fun prepareLaunch(): LaunchReport {
+        val freeBefore = freeRamMb()
+        killOnLaunchIfEnabled()?.join(2_000)
+        val freeAfter = freeRamMb()
+        val freed = if (freeBefore >= 0 && freeAfter >= 0) (freeAfter - freeBefore).coerceAtLeast(0) else 0
+        Logging.d(TAG, "Free RAM after the pre-launch cleanup: $freeAfter MB (was $freeBefore MB)")
+        return LaunchReport(
+            adb = AllSettings.shizukuEnabled.getValue() && ShizukuManager.isReady,
+            targets = killTargets().size,
+            stopped = lastStopped,
+            freedMb = freed
+        )
+    }
 
-        Thread({
+    /**
+     * Starts the launch kill pass.
+     *
+     * @return the kill thread so [prepareLaunch] can wait for it before the heap is planned,
+     * or null when there is nothing to do (Shizuku off, switch off, no picked apps).
+     */
+    @JvmStatic
+    fun killOnLaunchIfEnabled(): Thread? {
+        if (!AllSettings.shizukuEnabled.getValue()) return null
+        if (!AllSettings.shizukuKillOnLaunch.getValue()) return null
+        if (!ShizukuManager.isReady) return null
+        val targets = killTargets()
+        if (targets.isEmpty()) return null
+
+        return Thread({
             runCatching { kill(targets) }
+                .onSuccess { outcomes -> lastStopped = outcomes.count { it.ok } }
                 .onFailure { Logging.w(TAG, "Could not stop the picked apps before launch", it) }
         }, "turtle-shizuku-kill").apply { isDaemon = true; start() }
     }
+
+    /** MemAvailable from /proc/meminfo, in MB; -1 when it cannot be read. */
+    private fun freeRamMb(): Long = runCatching {
+        File("/proc/meminfo").useLines { lines ->
+            lines.firstOrNull { it.startsWith("MemAvailable:") }
+                ?.trim()?.split(Regex("\\s+"))?.getOrNull(1)?.toLongOrNull()?.div(1024)
+        }
+    }.getOrNull() ?: -1L
 
     /**
      * The in-game one-tap clean. Reports back with a toast, so the player never has to leave
@@ -109,6 +155,7 @@ object BackgroundAppKiller {
 
     /** Force-stops each package. The whitelist and this launcher are filtered out here too, so
      *  a stale selection can never take them down. */
+    @JvmStatic
     fun kill(packages: Collection<String>): List<ShizukuActions.ActionOutcome> {
         val protected = protectedPackages()
         return packages.distinct().filterNot { it in protected }.map { packageName ->

@@ -93,9 +93,13 @@
     <string name="option_category_adb">ADB</string>
     <string name="option_adb_clean_ram">Dọn RAM ngay</string>
     <string name="option_adb_clean_ram_hint">Buộc dừng các ứng dụng đã chọn trong Cài đặt &gt; Shizuku. Danh sách miễn trừ luôn được giữ.</string>
-    <string name="option_adb_clean_done">Đã dọn %1$d/%2$d ứng dụng</string>
+    <string name="option_adb_clean_done">Đã dừng %1$d ứng dụng, giải phóng %2$d MB</string>
     <string name="option_adb_clean_unavailable">Shizuku chưa sẵn sàng. Hãy bật trong Cài đặt &gt; Shizuku.</string>
     <string name="option_adb_clean_empty">Chưa chọn ứng dụng nào. Thêm trong Cài đặt &gt; Shizuku.</string>
+    <string name="option_adb_clean_failed">Dọn RAM thất bại: không dừng được ứng dụng nào</string>
+    <string name="option_adb_clean_permission">Shizuku đang chạy nhưng chưa cấp quyền cho TurtleLauncher. Hãy đồng ý trong hộp thoại của Shizuku rồi ấn lại.</string>
+    <string name="launch_adb_report_on">ADB: đã dừng %1$d/%2$d ứng dụng, giải phóng %3$d MB</string>
+    <string name="launch_adb_report_off">ADB: chưa bật</string>
     <string name="option_force_close">Buộc dừng</string>
     <string name="option_log_out">Nhật ký trực tiếp</string>
     <string name="option_send_custom_key">Gửi mã phím</string>

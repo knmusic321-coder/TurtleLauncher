@@ -62,10 +62,17 @@ if "isDaemon = true" not in on_launch:
 actions = read(main / "feature/shizuku/ShizukuActions.kt")
 launch_hook = actions.index("fun applyBeforeLaunchIfEnabled()")
 hook_body = actions[launch_hook:launch_hook + 800]
-if "BackgroundAppKiller.killOnLaunchIfEnabled()" not in hook_body:
+if "BackgroundAppKiller.killOnLaunchIfEnabled()" in hook_body:
+    errors.append(
+        "the kill pass must run in the launch path (prepareLaunch), not fire-and-forget "
+        "next to the heap plan"
+    )
+
+# The pass runs from the launch path even when the keep-alive tweaks are off, and it must be
+# waited for before the heap is planned - see tests/check_launch_order.py.
+jre = read(root / "TurtleLauncher/src/main/java/net/endiq/launcher/utils/JREUtils.java")
+if "BackgroundAppKiller.prepareLaunch()" not in jre:
     errors.append("the launch path no longer runs the app-kill pass")
-elif hook_body.index("BackgroundAppKiller.killOnLaunchIfEnabled()") > hook_body.index("shizukuAutoPerformance"):
-    errors.append("the kill pass must run before the keep-alive switch can skip it")
 
 layout = read(res / "layout/settings_fragment_shizuku.xml")
 for view_id in ("shizuku_kill_on_launch_layout", "shizuku_kill_apps_layout", "shizuku_whitelist_layout"):

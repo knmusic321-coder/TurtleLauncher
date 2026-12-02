@@ -88,9 +88,13 @@
     <string name="option_category_adb">ADB</string>
     <string name="option_adb_clean_ram">Free RAM now</string>
     <string name="option_adb_clean_ram_hint">Force-stops the apps picked in Settings &gt; Shizuku. The whitelist is always kept.</string>
-    <string name="option_adb_clean_done">Stopped %1$d of %2$d apps</string>
+    <string name="option_adb_clean_done">Stopped %1$d apps, freed %2$d MB</string>
     <string name="option_adb_clean_unavailable">Shizuku is not ready. Enable it in Settings &gt; Shizuku.</string>
     <string name="option_adb_clean_empty">No apps picked yet. Add them in Settings &gt; Shizuku.</string>
+    <string name="option_adb_clean_failed">Cleanup failed: nothing was stopped</string>
+    <string name="option_adb_clean_permission">Shizuku is running but has not authorized TurtleLauncher yet. Allow it in the Shizuku dialog, then press again.</string>
+    <string name="launch_adb_report_on">ADB: stopped %1$d/%2$d apps, freed %3$d MB</string>
+    <string name="launch_adb_report_off">ADB: not active</string>
     <string name="option_force_close">Force Close</string>
     <string name="option_log_out">Live Logs</string>
     <string name="option_send_custom_key">Send Key Code</string>

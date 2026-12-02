@@ -504,6 +504,12 @@ public final class JREUtils {
         final String collector = MemoryTuner.collectorFor(userArgsString, javaMajorVersion);
         final GcLearning.Summary learned = autoMemory
                 ? GcLearning.summaryFor(learnVersionName, collector) : null;
+        // Stop the picked background apps and wait for the kill (max 2s, still on this launch
+        // thread) BEFORE the heap is planned: the planner reads the device's free memory, and
+        // the kill used to run fire-and-forget next to it, so the game started with the RAM
+        // the user asked to free still taken. Nothing here touches the UI thread.
+        final com.endiq.turtlelauncher.feature.shizuku.BackgroundAppKiller.LaunchReport adbReport =
+                com.endiq.turtlelauncher.feature.shizuku.BackgroundAppKiller.prepareLaunch();
         final MemoryTuner.Plan plan = MemoryTuner.plan(
                 baseRamMb,
                 Tools.getTotalDeviceMemory(activity),
@@ -552,6 +558,11 @@ public final class JREUtils {
 
         userArgs.addAll(JVMArgs);
         activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg, plan.getXmxMb()), Toast.LENGTH_SHORT).show());
+        // What the pre-launch cleanup did, so "ADB is on" is visible and not a guess.
+        activity.runOnUiThread(() -> Toast.makeText(activity, adbReport.getAdb()
+                ? activity.getString(R.string.launch_adb_report_on,
+                        adbReport.getStopped(), adbReport.getTargets(), adbReport.getFreedMb())
+                : activity.getString(R.string.launch_adb_report_off), Toast.LENGTH_LONG).show());
         System.out.println(JVMArgs);
         for (int i = 0; i < userArgs.size(); i++) {
             String arg = userArgs.get(i);

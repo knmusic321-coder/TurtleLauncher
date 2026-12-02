@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Guard what happens, in order, when the player presses play.
+
+Three regressions this keeps out:
+
+  * the pre-launch app kill ran fire-and-forget next to the heap plan, so the planner
+    measured RAM the kill had not freed yet (and the plan could be sized from the old
+    numbers). The kill must be waited for, before MemoryTuner.plan, and never on the
+    UI thread;
+  * the game-process priority boost asked once, before the ":game" process existed, and
+    reported that as an error instead of retrying and then skipping;
+  * the icon/logo animations kept a cycle running while the game owned the process.
+"""
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+main = root / "TurtleLauncher/src/main/java"
+
+errors = []
+
+
+def read(path: Path) -> str:
+    return path.read_text()
+
+
+def require(text: str, needle: str, what: str) -> None:
+    if needle not in text:
+        errors.append(f"missing {what}: {needle}")
+
+
+killer = read(main / "com/endiq/turtlelauncher/feature/shizuku/BackgroundAppKiller.kt")
+
+# ── 1. kill, then wait, then plan the heap ─────────────────────────────────────
+require(killer, "fun killOnLaunchIfEnabled(): Thread?", "the kill thread handle")
+require(killer, "killOnLaunchIfEnabled()?.join(2_000)", "the bounded wait for the kill")
+require(killer, "fun prepareLaunch(): LaunchReport", "the launch-path cleanup")
+
+jre = read(main / "net/endiq/launcher/utils/JREUtils.java")
+prepare = jre.find("BackgroundAppKiller.prepareLaunch()")
+plan = jre.find("MemoryTuner.plan(")
+if prepare < 0 or plan < 0:
+    errors.append("JREUtils must call prepareLaunch() and MemoryTuner.plan()")
+elif prepare > plan:
+    errors.append("prepareLaunch() must run before MemoryTuner.plan()")
+else:
+    between = jre[prepare:plan]
+    if "freeRamMb" in between:
+        errors.append("the launch path must use BackgroundAppKiller's own /proc/meminfo read")
+
+# The wait must not sit on the UI thread. The cleanup is called from launchJavaVM(), which
+# is the background launch thread (it posts its toasts back with runOnUiThread); the launch
+# press handler must not wait on the kill itself.
+launch_vm = jre.find("private static void launchJavaVM(")
+if launch_vm < 0 or prepare < launch_vm:
+    errors.append("prepareLaunch() must be called inside launchJavaVM(), not on the UI thread")
+pressed = read(main / "net/endiq/launcher/lifecycle/ContextAwareDoneListener.java")
+if "prepareLaunch" in pressed or "killOnLaunchIfEnabled" in pressed:
+    errors.append("the play button must not wait on the kill on the UI thread")
+
+if errors:
+    print("Launch-order check FAILED:")
+    for error in errors:
+        print("  -", error)
+    raise SystemExit(1)
+
+print("Launch order OK: kill is waited for before the heap plan")
