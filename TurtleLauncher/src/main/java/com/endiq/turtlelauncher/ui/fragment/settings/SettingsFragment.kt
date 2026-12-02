@@ -12,9 +12,7 @@ import com.endiq.anim.animations.Animations
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.FragmentSettingsBinding
 import com.endiq.turtlelauncher.setting.Settings
-import com.endiq.turtlelauncher.ui.fragment.AboutFragment
 import com.endiq.turtlelauncher.ui.fragment.AccountFragment
-import com.endiq.turtlelauncher.ui.fragment.EmotesFragment
 import com.endiq.turtlelauncher.ui.fragment.FragmentWithAnim
 import com.endiq.turtlelauncher.utils.ZHTools
 import com.endiq.turtlelauncher.utils.anim.ZoomOpen
@@ -45,9 +43,7 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
             Triple(binding.phoneSettingsRow, binding.performanceSectionContainer, R.string.settings_row_phone_title),
             Triple(binding.accessibilitySettingsRow, binding.performanceSectionContainer, R.string.settings_row_accessibility_title),
             Triple(binding.recordingSettingsRow, binding.performanceSectionContainer, R.string.settings_row_recording_title),
-            Triple(binding.emotesSettingsRow, binding.otherSectionContainer, R.string.settings_row_emotes_title),
             Triple(binding.experimentalSettingsRow, binding.otherSectionContainer, R.string.settings_row_advanced_title),
-            Triple(binding.aboutSettingsRow, binding.otherSectionContainer, R.string.settings_row_about_title),
         )
     }
 
@@ -113,14 +109,8 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
         binding.recordingSettingsRow.setOnClickListener {
             ZoomOpen.open(this, it, RecordingSettingsFragment::class.java, RecordingSettingsFragment.TAG, null)
         }
-        binding.emotesSettingsRow.setOnClickListener {
-            ZoomOpen.open(this, it, EmotesFragment::class.java, EmotesFragment.TAG, null)
-        }
         binding.experimentalSettingsRow.setOnClickListener {
             ZoomOpen.open(this, it, ExperimentalSettingsFragment::class.java, ExperimentalSettingsFragment.TAG, null)
-        }
-        binding.aboutSettingsRow.setOnClickListener {
-            ZoomOpen.open(this, it, AboutFragment::class.java, AboutFragment.TAG, null)
         }
 
         binding.searchClearButton.setOnClickListener { binding.searchInput.text?.clear() }

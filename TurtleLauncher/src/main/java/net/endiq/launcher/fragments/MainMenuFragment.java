@@ -25,7 +25,6 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.endiq.anim.AnimPlayer;
 import com.endiq.anim.animations.Animations;
-import com.endiq.turtlelauncher.InfoCenter;
 import com.endiq.turtlelauncher.R;
 import com.endiq.turtlelauncher.databinding.FragmentLauncherBinding;
 import com.endiq.turtlelauncher.event.single.AccountUpdateEvent;
@@ -40,7 +39,6 @@ import com.endiq.turtlelauncher.feature.version.VersionsManager;
 import com.endiq.turtlelauncher.task.Task;
 import com.endiq.turtlelauncher.task.TaskExecutors;
 import com.endiq.turtlelauncher.feature.background.BackgroundManager;
-import com.endiq.turtlelauncher.ui.fragment.AboutFragment;
 import com.endiq.turtlelauncher.ui.fragment.ControlButtonFragment;
 import com.endiq.turtlelauncher.ui.fragment.FilesFragment;
 import com.endiq.turtlelauncher.ui.fragment.FragmentWithAnim;
@@ -109,8 +107,6 @@ public class MainMenuFragment extends FragmentWithAnim {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        binding.aboutText.setText(InfoCenter.replaceName(requireActivity(), R.string.about_tab));
-        binding.aboutButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, AboutFragment.class, AboutFragment.TAG, null));
         binding.customControlButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, ControlButtonFragment.class, ControlButtonFragment.TAG, null));
         binding.installJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
         binding.installJarButton.setOnLongClickListener(v -> {
@@ -120,7 +116,6 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.friendsButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
                 com.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment.class,
                 com.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment.TAG, null));
-        binding.shareLogsButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, com.endiq.turtlelauncher.ui.fragment.ShareLogsFragment.class, com.endiq.turtlelauncher.ui.fragment.ShareLogsFragment.TAG, null));
         binding.modpackImportButton.setOnClickListener(v -> {
             if (ProgressKeeper.getTaskCount() == 0) {
                 modpackImportLauncher.launch(null);

@@ -116,7 +116,6 @@ object TurtleAiActions {
             listOf("virtual mouse", "chuột ảo"), AllSettings.virtualMouseStart
         ),
         Toggle("gyro", "Gyroscope aiming", listOf("gyro", "con quay", "cảm biến xoay"), AllSettings.enableGyro),
-        Toggle("emotes", "Emotes", listOf("emote", "biểu cảm"), AllSettings.emotesEnabled),
         Toggle(
             "web_search", "AI web search",
             listOf("web search", "tìm kiếm web", "search internet", "tìm trên mạng"), AllSettings.aiWebSearchEnabled

@@ -70,6 +70,18 @@ object ShizukuManager {
         get() = status.state == ShizukuState.READY
 
     /**
+     * Re-reads the real state, right now.
+     *
+     * The cached [status] only changes on binder events and on our own permission request, so
+     * it can predate Shizuku starting or the user granting access in the Shizuku app. Buttons
+     * that act on a press ask again instead of refusing with a stale "not ready".
+     */
+    fun refreshNow(): ShizukuStatus {
+        refresh()
+        return status
+    }
+
+    /**
      * Asks Shizuku for authorization. The result arrives asynchronously through
      * [Shizuku.OnRequestPermissionResultListener]; listeners are notified when it lands.
      *

@@ -121,34 +121,58 @@ object BackgroundAppKiller {
     }.getOrNull() ?: -1L
 
     /**
-     * The in-game one-tap clean. Reports back with a toast, so the player never has to leave
-     * the game to free the RAM.
+     * The in-game one-tap clean: stops the picked apps, clears Android's cached background
+     * processes, then reports how much RAM came back.
      */
     @JvmStatic
     fun cleanNow(context: Context) {
         val appContext = context.applicationContext
-        if (!AllSettings.shizukuEnabled.getValue() || !ShizukuManager.isReady) {
+        if (!AllSettings.shizukuEnabled.getValue()) {
             Toast.makeText(appContext, R.string.option_adb_clean_unavailable, Toast.LENGTH_LONG).show()
             return
         }
-        val targets = killTargets()
-        if (targets.isEmpty()) {
-            Toast.makeText(appContext, R.string.option_adb_clean_empty, Toast.LENGTH_LONG).show()
+        // The cached status can be minutes old: Shizuku may have started, or the permission
+        // may have been granted, after this process initialised. A button that claims "not
+        // ready" for a running Shizuku is worse than a press that takes a moment longer.
+        val status = if (ShizukuManager.isReady) ShizukuManager.status else ShizukuManager.refreshNow()
+        if (!ShizukuManager.isReady) {
+            val asked = status.state == ShizukuState.PERMISSION_DENIED && ShizukuManager.requestPermission()
+            Toast.makeText(
+                appContext,
+                if (asked) R.string.option_adb_clean_permission else R.string.option_adb_clean_unavailable,
+                Toast.LENGTH_LONG
+            ).show()
             return
         }
 
         Thread({
-            val outcomes = runCatching { kill(targets) }.getOrElse { error ->
-                Logging.w(TAG, "Could not stop the picked apps from the in-game menu", error)
-                emptyList()
-            }
-            val stopped = outcomes.count { it.ok }
-            TaskExecutors.runInUIThread {
-                Toast.makeText(
-                    appContext,
-                    appContext.getString(R.string.option_adb_clean_done, stopped, outcomes.size),
-                    Toast.LENGTH_SHORT
-                ).show()
+            val freeBefore = freeRamMb()
+            val stopped = runCatching { kill(killTargets()).count { it.ok } }.getOrNull()
+            if (stopped == null) {
+                TaskExecutors.runInUIThread {
+                    Toast.makeText(appContext, R.string.option_adb_clean_failed, Toast.LENGTH_LONG).show()
+                }
+            } else {
+                // Cached/background processes are what Android drops first under memory
+                // pressure; this asks for it now. Foreground apps are never touched.
+                val cached = runCatching { ShizukuShell.run("am kill-all") }
+                    .onFailure { Logging.w(TAG, "Could not clear the cached background apps", it) }
+                    .getOrNull()
+                val freeAfter = freeRamMb()
+                val freed = if (freeBefore >= 0 && freeAfter >= 0)
+                    (freeAfter - freeBefore).coerceAtLeast(0) else 0
+                Logging.d(
+                    TAG,
+                    "In-game cleanup: $stopped apps stopped, cached=${cached?.summary()}, " +
+                        "free RAM $freeBefore -> $freeAfter MB"
+                )
+                TaskExecutors.runInUIThread {
+                    Toast.makeText(
+                        appContext,
+                        appContext.getString(R.string.option_adb_clean_done, stopped, freed),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }, "turtle-shizuku-kill-now").apply { isDaemon = true; start() }
     }

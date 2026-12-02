@@ -163,11 +163,6 @@ class AllSettings {
          *  keyboard only opens on explicit launcher request (keyboard button).
          *  Read by SdlBridge.getSdlImeAutoShowEnabled. */
         @JvmStatic val sdlAutoShowIme            = BooleanSettingUnit("sdlAutoShowIme", true)
-        /** TurtleLauncher Emotes: master toggle for the in-game menu's Emotes actions
-         *  ("Play emote" wheel button + emote-website shortcut). Wired in MainActivity's
-         *  MenuSettingsInitListener. */
-        @JvmStatic val emotesEnabled            = BooleanSettingUnit("emotesEnabled", true)
-        @JvmStatic val emoteWheelKeycode        = IntSettingUnit("emoteWheelKeycode", 66)
         /** Optional. CurseForge's v1 API requires a key (issued to registered apps by
          *  Overwolf/CurseForge Core) to resolve a mod's actual download URL from its
          *  project/file ID - there's no keyless path anymore, the old addons-ecs.forgesvc.net

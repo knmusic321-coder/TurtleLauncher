@@ -145,11 +145,10 @@ else:
     rail = launcher_text.index("@+id/quick_actions_rail")
     content = launcher_text.index("android:id=\"@+id/play_layout\"")
     friends = launcher_text.index("@+id/friends_button")
-    share = launcher_text.index("@+id/share_logs_button")
-    if not rail < friends < share < content:
+    if not rail < friends < content:
         errors.append(
-            "fragment_launcher.xml: friends_button belongs in the quick actions rail, "
-            "next to share_logs_button (the rail sits left of the play panel)"
+            "fragment_launcher.xml: friends_button belongs in the quick actions rail "
+            "(the rail sits left of the play panel)"
         )
 menu = (main / "java/net/endiq/launcher/fragments/MainMenuFragment.java").read_text()
 if "binding.friendsButton.setOnClickListener" not in menu:

@@ -87,7 +87,7 @@
     <string name="option_category_hotbar">Hotbar Detection Type</string>
     <string name="option_category_adb">ADB</string>
     <string name="option_adb_clean_ram">Free RAM now</string>
-    <string name="option_adb_clean_ram_hint">Force-stops the apps picked in Settings &gt; Shizuku. The whitelist is always kept.</string>
+    <string name="option_adb_clean_ram_hint">Stops the apps picked in Settings &gt; Shizuku and clears Android\'s cached background apps, then reports the RAM it freed. The whitelist is always kept.</string>
     <string name="option_adb_clean_done">Stopped %1$d apps, freed %2$d MB</string>
     <string name="option_adb_clean_unavailable">Shizuku is not ready. Enable it in Settings &gt; Shizuku.</string>
     <string name="option_adb_clean_empty">No apps picked yet. Add them in Settings &gt; Shizuku.</string>
@@ -1496,33 +1496,33 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v20</string>
-    <string name="whats_new_feature_1">🎬 Any video as your background</string>
-    <string name="whats_new_feature_1_desc">Video files in the background folder can now be tapped and picked for the main menu. Before this, only images could be chosen there and the Select button stayed greyed out for a clip. The still wallpaper stays underneath as a poster.</string>
-    <string name="whats_new_feature_2">⚡ ADB tab in the in-game menu</string>
-    <string name="whats_new_feature_2_desc">Open the in-game menu and tap ADB, then Free RAM now: the apps you picked in Settings &gt; Shizuku are force-stopped over Shizuku while the game keeps running. No restart, no leaving the game, whitelist always respected.</string>
-    <string name="whats_new_feature_3">🔒 Still nothing secret in the APK</string>
-    <string name="whats_new_feature_3_desc">The GitHub sync token stays out of the build, the Microsoft client token is a random UUID stored on the device, and Android backup stays disabled so account files cannot leave the phone.</string>
+    <string name="whats_new_version">v21</string>
+    <string name="whats_new_feature_1">🧹 RAM is freed before the heap is planned</string>
+    <string name="whats_new_feature_1_desc">The apps you picked in Settings &gt; Shizuku are stopped and waited for before the launcher reads device memory and sizes the JVM heap. Before this, both ran side by side, so the game was sized from RAM that had not come back yet.</string>
+    <string name="whats_new_feature_2">⚡ The in-game ADB button does more</string>
+    <string name="whats_new_feature_2_desc">Free RAM now stops the picked apps AND clears the cached background apps kept by Android, then tells you how many apps it stopped and how many MB it freed. It also asks Shizuku for its state at press time instead of refusing with a stale not-ready message.</string>
+    <string name="whats_new_feature_3">🧩 Emote and About are gone</string>
+    <string name="whats_new_feature_3_desc">The Emote screen, the About screen and the two home-rail shortcuts for them (about, share logs) were removed together with their code. Nothing else changed on the home screen.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
     <string name="game_notice_fixed_header">Fixed and changed</string>
     <string name="game_notice_new_header">New features and where to find them</string>
 
-    <string name="game_notice_item_1_title">Video backgrounds can be picked again</string>
-    <string name="game_notice_item_1_desc">In Settings &gt; Background, tapping a clip in the file list opened the file menu with Select greyed out, so only images could be chosen. A video file is now selectable on the main-menu tab and becomes the looping background.</string>
-    <string name="game_notice_item_2_title">The clip shows up immediately</string>
-    <string name="game_notice_item_2_desc">The picked clip replaces the previous one and starts playing at once, and the still wallpaper stays underneath as a poster in case the device cannot decode the file.</string>
-    <string name="game_notice_item_3_title">Nothing changes without Shizuku</string>
-    <string name="game_notice_item_3_desc">Without Shizuku, the in-game clean button says so in a toast instead of failing silently. The rest of the launcher works exactly as before.</string>
-    <string name="game_notice_item_4_title">No token in the APK, backup still off</string>
-    <string name="game_notice_item_4_desc">The build does not write the GitHub sync token into the app, the Microsoft client token is a random UUID kept on the device, and android:allowBackup is false.</string>
-    <string name="game_notice_item_5_title">ADB tab in the in-game menu</string>
-    <string name="game_notice_item_5_desc">The in-game menu has a fifth group, ADB. Open it while playing and tap Free RAM now: the picked apps are force-stopped over Shizuku right then, so their RAM goes back to the game.</string>
-    <string name="game_notice_item_6_title">It uses the lists you already made</string>
-    <string name="game_notice_item_6_desc">The button uses the same apps-to-close list and whitelist from Settings &gt; Shizuku. Nothing new to set up, and the launcher never stops itself.</string>
-    <string name="game_notice_item_7_title">Version name: v20</string>
-    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v20. Check it in Settings, About.</string>
+    <string name="game_notice_item_1_title">Background apps are stopped before the heap is planned</string>
+    <string name="game_notice_item_1_desc">Pressing Play now stops the picked apps, waits up to 2 seconds for the kill, reads /proc/meminfo and only then plans the heap, so the plan sees the RAM the kill actually returned.</string>
+    <string name="game_notice_item_2_title">The play notice tells you what happened</string>
+    <string name="game_notice_item_2_desc">When the game starts, a notice reports whether ADB cleanup is active, how many of the picked apps were stopped and how many MB were freed.</string>
+    <string name="game_notice_item_3_title">In-game Free RAM now clears cached apps too</string>
+    <string name="game_notice_item_3_desc">Besides the apps you picked, the button now clears the cached background apps Android keeps around, and reports the MB it freed. Foreground apps are never touched.</string>
+    <string name="game_notice_item_4_title">Shizuku is asked again on press</string>
+    <string name="game_notice_item_4_desc">The button used to answer from a cached state, so a running Shizuku could be reported as not ready. It now re-reads the state and, when the permission is missing, opens the Shizuku dialog.</string>
+    <string name="game_notice_item_5_title">Game priority reaches every thread</string>
+    <string name="game_notice_item_5_desc">Raise game process priority now looks for the game process after launch (every 500 ms, up to 25 seconds) and renames every one of its threads. A game that never started is recorded as skipped, not as an error.</string>
+    <string name="game_notice_item_6_title">Emote and About removed</string>
+    <string name="game_notice_item_6_desc">The Emote and About entries in Settings, the Emote actions in the in-game menu and the About and Share-logs buttons on the home rail are gone, with their code.</string>
+    <string name="game_notice_item_7_title">Version name: v21</string>
+    <string name="game_notice_item_7_desc">Every release with a big change bumps the name by one. The build you are running is v21.</string>
 
     <string name="whats_new_warning">🧩 Renderer plugin apps (e.g. MobileGlues) show up in the renderer list right after you install them — no restart needed — and their supported Minecraft version range is honored like any built-in renderer.</string>
 

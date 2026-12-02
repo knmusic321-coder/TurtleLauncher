@@ -92,7 +92,7 @@
     <string name="option_category_hotbar">Kiểu nhận diện thanh nhanh</string>
     <string name="option_category_adb">ADB</string>
     <string name="option_adb_clean_ram">Dọn RAM ngay</string>
-    <string name="option_adb_clean_ram_hint">Buộc dừng các ứng dụng đã chọn trong Cài đặt &gt; Shizuku. Danh sách miễn trừ luôn được giữ.</string>
+    <string name="option_adb_clean_ram_hint">Dừng các ứng dụng đã chọn trong Cài đặt &gt; Shizuku và dọn luôn app nền đang bị hệ thống giữ trong RAM, rồi báo dung lượng đã giải phóng. Danh sách miễn trừ luôn được giữ.</string>
     <string name="option_adb_clean_done">Đã dừng %1$d ứng dụng, giải phóng %2$d MB</string>
     <string name="option_adb_clean_unavailable">Shizuku chưa sẵn sàng. Hãy bật trong Cài đặt &gt; Shizuku.</string>
     <string name="option_adb_clean_empty">Chưa chọn ứng dụng nào. Thêm trong Cài đặt &gt; Shizuku.</string>
@@ -1431,33 +1431,33 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v20</string>
-    <string name="whats_new_feature_1">🎬 Video nào cũng làm được nền</string>
-    <string name="whats_new_feature_1_desc">Tệp video trong thư mục nền giờ có thể được chạm và chọn cho menu chính. Trước đây chỉ ảnh mới chọn được, còn với video thì nút Chọn bị mờ. Ảnh nền tĩnh vẫn nằm bên dưới làm poster.</string>
-    <string name="whats_new_feature_2">⚡ Mục ADB ngay trong game</string>
-    <string name="whats_new_feature_2_desc">Mở menu trong game, chọn ADB rồi nhấn Dọn RAM ngay: các app bạn đã chọn trong Cài đặt &gt; Shizuku sẽ bị force-stop qua Shizuku trong lúc game vẫn đang chạy. Không cần khởi động lại, không phải thoát game, danh sách miễn trừ luôn được tôn trọng.</string>
-    <string name="whats_new_feature_3">🔒 APK vẫn không chứa bí mật</string>
-    <string name="whats_new_feature_3_desc">Token GitHub vẫn không nằm trong bản build, client token Microsoft là UUID ngẫu nhiên lưu trên máy, và sao lưu Android vẫn tắt nên tập tin tài khoản không thể rời khỏi điện thoại.</string>
+    <string name="whats_new_version">v21</string>
+    <string name="whats_new_feature_1">🧹 Dọn RAM trước khi tính heap</string>
+    <string name="whats_new_feature_1_desc">Các ứng dụng bạn chọn trong Cài đặt &gt; Shizuku giờ được dừng và chờ xong trước khi launcher đọc dung lượng bộ nhớ và tính heap cho JVM. Trước đây hai việc chạy song song nên game được cấp heap dựa trên phần RAM chưa kịp giải phóng.</string>
+    <string name="whats_new_feature_2">⚡ Nút ADB trong game làm được nhiều hơn</string>
+    <string name="whats_new_feature_2_desc">Dọn RAM ngay giờ vừa dừng các app đã chọn vừa dọn các app nền đang bị Android giữ trong bộ nhớ, rồi báo đã dừng bao nhiêu app và giải phóng bao nhiêu MB. Nút cũng hỏi lại trạng thái Shizuku ngay lúc bấm thay vì báo chưa sẵn sàng bằng dữ liệu cũ.</string>
+    <string name="whats_new_feature_3">🧩 Đã bỏ Emote và Giới thiệu</string>
+    <string name="whats_new_feature_3_desc">Màn Emote, màn Giới thiệu và hai nút tương ứng ở sảnh (giới thiệu, chia sẻ log) đã được xoá cùng toàn bộ code liên quan. Các phần còn lại của sảnh giữ nguyên.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
     <string name="game_notice_fixed_header">Đã sửa và đã thay đổi</string>
     <string name="game_notice_new_header">Tính năng mới và nằm ở đâu</string>
 
-    <string name="game_notice_item_1_title">Đã chọn lại được video nền</string>
-    <string name="game_notice_item_1_desc">Trong Cài đặt &gt; Nền, chạm vào một video trong danh sách tệp thì mở bảng thao tác với nút Chọn bị mờ, nên chỉ ảnh mới chọn được. Giờ tệp video chọn được ở tab menu chính và trở thành nền lặp.</string>
-    <string name="game_notice_item_2_title">Video hiện ra ngay</string>
-    <string name="game_notice_item_2_desc">Video vừa chọn thay video cũ và phát ngay, còn ảnh nền tĩnh vẫn nằm bên dưới làm poster phòng khi máy không giải mã được tệp.</string>
-    <string name="game_notice_item_3_title">Không có Shizuku thì không sao</string>
-    <string name="game_notice_item_3_desc">Khi chưa có Shizuku, nút dọn RAM trong game sẽ báo bằng toast thay vì im lặng thất bại. Phần còn lại của launcher hoạt động y như trước.</string>
-    <string name="game_notice_item_4_title">APK không có token, sao lưu vẫn tắt</string>
-    <string name="game_notice_item_4_desc">Bản build không ghi token GitHub vào app, client token Microsoft là UUID ngẫu nhiên lưu trên máy, và android:allowBackup đặt false.</string>
-    <string name="game_notice_item_5_title">Mục ADB trong menu trong game</string>
-    <string name="game_notice_item_5_desc">Menu trong game có nhóm thứ năm là ADB. Mở khi đang chơi và nhấn Dọn RAM ngay: các app đã chọn bị force-stop qua Shizuku ngay lúc đó, RAM trả lại cho game.</string>
-    <string name="game_notice_item_6_title">Dùng đúng danh sách bạn đã lập</string>
-    <string name="game_notice_item_6_desc">Nút này dùng chung danh sách ứng dụng sẽ tắt và danh sách miễn trừ trong Cài đặt &gt; Shizuku. Không phải cấu hình lại, và launcher không bao giờ tự tắt chính nó.</string>
-    <string name="game_notice_item_7_title">Tên phiên bản: v20</string>
-    <string name="game_notice_item_7_desc">Mỗi bản có thay đổi lớn thì tên tăng một bậc. Bản bạn đang chạy là v20. Xem trong Cài đặt, Giới thiệu.</string>
+    <string name="game_notice_item_1_title">App nền bị dừng trước khi tính heap</string>
+    <string name="game_notice_item_1_desc">Khi bấm Chạy game, các app đã chọn bị dừng và được chờ tối đa 2 giây, sau đó mới đọc /proc/meminfo và tính heap, nên heap thấy đúng phần RAM vừa được giải phóng.</string>
+    <string name="game_notice_item_2_title">Bảng thông báo cho biết đã làm gì</string>
+    <string name="game_notice_item_2_desc">Khi game khởi động, thông báo cho biết ADB có đang bật không, đã dừng bao nhiêu app trong danh sách và giải phóng bao nhiêu MB.</string>
+    <string name="game_notice_item_3_title">Dọn RAM trong game dọn cả app nền</string>
+    <string name="game_notice_item_3_desc">Ngoài các app bạn chọn, nút này còn dọn các app nền đang bị Android giữ trong bộ nhớ và báo số MB đã giải phóng. Ứng dụng đang mở không bị đụng tới.</string>
+    <string name="game_notice_item_4_title">Bấm là hỏi lại Shizuku</string>
+    <string name="game_notice_item_4_desc">Trước đây nút trả lời bằng trạng thái đã lưu nên Shizuku đang chạy vẫn có thể bị báo chưa sẵn sàng. Giờ nút đọc lại trạng thái và mở hộp thoại xin quyền của Shizuku khi còn thiếu quyền.</string>
+    <string name="game_notice_item_5_title">Ưu tiên game áp cho mọi luồng</string>
+    <string name="game_notice_item_5_desc">Nút tăng ưu tiên tiến trình game giờ chờ tiến trình game xuất hiện sau khi chạy (mỗi 500 ms, tối đa 25 giây) rồi renice toàn bộ luồng của nó. Game không chạy thì ghi là bỏ qua, không ghi lỗi.</string>
+    <string name="game_notice_item_6_title">Đã xoá Emote và Giới thiệu</string>
+    <string name="game_notice_item_6_desc">Mục Emote và Giới thiệu trong Cài đặt, các nút emote trong menu trong game, cùng hai nút giới thiệu và chia sẻ log ở sảnh đã bị xoá kèm code.</string>
+    <string name="game_notice_item_7_title">Tên phiên bản: v21</string>
+    <string name="game_notice_item_7_desc">Mỗi bản có thay đổi lớn thì tên tăng một bậc. Bản bạn đang chạy là v21.</string>
 
     <string name="whats_new_warning">🧩 Ứng dụng plugin trình kết xuất (ví dụ MobileGlues) hiện trong danh sách ngay sau khi bạn cài — không cần khởi động lại — và khoảng phiên bản Minecraft được hỗ trợ của nó được tôn trọng như mọi trình kết xuất tích hợp.</string>
     <string name="preset_pvp_title">Cấu hình PvP</string>

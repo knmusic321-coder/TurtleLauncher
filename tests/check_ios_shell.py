@@ -83,7 +83,7 @@ expected_rows = [
     "video_settings_row", "game_settings_row", "java_settings_row", "hud_settings_row",
     "controls_settings_row", "mouse_keyboard_settings_row", "phone_settings_row",
     "accessibility_settings_row", "recording_settings_row", "optimization_settings_row",
-    "emotes_settings_row", "experimental_settings_row", "about_settings_row",
+    "experimental_settings_row",
 ]
 for row in expected_rows:
     assert f'@+id/{row}' in hub, f"settings hub lost the {row} row"
