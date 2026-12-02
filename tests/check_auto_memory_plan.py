@@ -100,10 +100,10 @@ for language, path in (("en", res / "values/strings.xml"), ("vi", res / "values-
                 "launch_plan_gc_learned", "launch_plan_resolution", "launch_plan_copy",
                 "launch_plan_copied"):
         assert f'name="{key}"' in body, f"{language} is missing {key}"
-    assert 'name="whats_new_version">v23<' in body, f"{language} notice is not v23"
+    assert 'name="whats_new_version">v24<' in body, f"{language} notice is not v24"
 
 props = read(root / "TurtleLauncher/gradle.properties")
-assert "launcher_version_code=2300000" in props and "launcher_version_name=v23" in props
+assert "launcher_version_code=2400000" in props and "launcher_version_name=v24" in props
 
 test = read(root / "TurtleLauncher/src/test/java/com/endiq/turtlelauncher/launch/MemoryTunerTest.kt")
 assert "MemoryTuner.plan(" in test and "GcLearning.parse(" in test, \

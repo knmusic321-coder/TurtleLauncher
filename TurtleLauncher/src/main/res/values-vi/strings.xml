@@ -937,7 +937,8 @@
     <string name="setting_fps_low_latency_title">Kết xuất độ trễ thấp</string>
     <string name="setting_fps_low_latency_desc">Bật khử trùng chuỗi JVM và tắt các tệp perfdata dùng chung. Khử trùng chuỗi đánh đổi công việc CPU lấy tiết kiệm bộ nhớ; tùy chọn này không bật kết xuất front-buffer.</string>
     <string name="setting_fps_frame_pacing_title">Nhịp khung hình</string>
-    <string name="setting_fps_frame_pacing_desc">Chạm trước vào các heap Java phù hợp để giảm lỗi trang ở lần truy cập đầu. Đây là tối ưu bộ nhớ, không phải bộ giới hạn khung hình của trình kết xuất; có thể làm tăng thời gian khởi động và lượng bộ nhớ cam kết.</string>
+    <string name="setting_fps_frame_pacing_desc">Giữ mỗi khung hình đúng nhịp của màn hình: bật vsync và chặn FPS theo tần số quét, nên khung hình đến đều thay vì nhanh chậm xen kẽ. FPS trung bình không đổi, chỉ cảm giác giật là mất.</string>
+    <string name="setting_fps_frame_pacing_target">Giữ mỗi khung hình đúng nhịp màn hình này: bật vsync, chặn FPS ở %1$d cho khớp tần số quét. FPS trung bình không đổi, cảm giác giật nhanh chậm xen kẽ biến mất. Giá trị trong options.txt được trả lại khi bạn tắt tính năng.</string>
     <string name="setting_fps_frame_skipping_title">Bỏ khung hình</string>
     <string name="setting_fps_frame_skipping_desc">Cho phép trình kết xuất bỏ khung hình khi quá tải thay vì xếp hàng. Giảm độ trễ đầu vào trên thiết bị yếu.</string>
     <string name="setting_fps_adaptive_title">Canh thời gian khung hình thích ứng</string>
@@ -1431,13 +1432,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v23</string>
-    <string name="whats_new_feature_1">🧹 Dọn RAM trước khi tính heap</string>
-    <string name="whats_new_feature_1_desc">Các ứng dụng bạn chọn trong Cài đặt &gt; Shizuku giờ được dừng và chờ xong trước khi launcher đọc dung lượng bộ nhớ và tính heap cho JVM. Trước đây hai việc chạy song song nên game được cấp heap dựa trên phần RAM chưa kịp giải phóng.</string>
-    <string name="whats_new_feature_2">⚡ Tab Shizuku trong game đã chạy được</string>
-    <string name="whats_new_feature_2_desc">Menu trong game chạy ở tiến trình game, mà tiến trình này không nhận được binder của Shizuku, nên mọi thao tác đặc quyền ở đó đều báo Shizuku chưa sẵn sàng dù Shizuku đã kết nối. Binder giờ được chia sẻ sang tiến trình đó: Dọn RAM ngay, dừng app trước khi vào game và tăng ưu tiên đều chạy thật.</string>
-    <string name="whats_new_feature_3">🔗 Shizuku dùng được ở mọi tiến trình</string>
-    <string name="whats_new_feature_3_desc">Shizuku chỉ đưa binder cho một tiến trình. Launcher giờ bật chia sẻ đa tiến trình ngay khi khởi động và hỏi tiến trình chính để lấy binder, nên màn Cài đặt, tiến trình game và luồng khởi động game thấy cùng một quyền.</string>
+    <string name="whats_new_version">v24</string>
+    <string name="whats_new_feature_1">🎞️ Nhịp khung hình trong Cài đặt điện thoại</string>
+    <string name="whats_new_feature_1_desc">Công tắc giờ giữ nhịp khung hình thật: khi vào game sẽ bật vsync và chặn FPS tối đa theo tần số quét màn hình, nên mỗi khung hình rơi đúng nhịp quét. FPS trung bình không đổi - cái mất đi là kiểu giật nhanh chậm xen kẽ. Tìm ở Cài đặt &gt; Cài đặt điện thoại.</string>
+    <string name="whats_new_feature_2">🫧 Giao diện kính lỏng có chuyển động</string>
+    <string name="whats_new_feature_2_desc">Một dải sáng mềm giờ trượt qua viên nang trên cùng của launcher và bảng menu trong game, thay vì mặt kính đứng yên. Icon, thao tác chạm và tay nắm kéo vẫn nguyên - chỉ ánh sáng di chuyển, và nó dừng khi bạn tắt Hiệu ứng kính mờ hoặc Hiệu ứng chuyển động.</string>
+    <string name="whats_new_feature_3">↩️ Cấu hình game vẫn là của bạn</string>
+    <string name="whats_new_feature_3_desc">Nhịp khung hình chỉ ghi enableVsync và maxFps vào options.txt một lần, ghi nhớ giá trị cũ và trả lại khi bạn tắt tính năng (hoặc khi bạn tự đổi trong game). Không để lại gì trong thư mục world hay config.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>

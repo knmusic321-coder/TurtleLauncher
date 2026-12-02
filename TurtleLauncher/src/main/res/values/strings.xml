@@ -977,7 +977,8 @@
     <string name="setting_fps_low_latency_title">Low Latency Rendering</string>
     <string name="setting_fps_low_latency_desc">Enables JVM string deduplication and disables shared perfdata files. String deduplication trades CPU work for memory savings; this does not enable front-buffer rendering.</string>
     <string name="setting_fps_frame_pacing_title">Frame Pacing</string>
-    <string name="setting_fps_frame_pacing_desc">Pre-touches eligible Java heaps to reduce first-access page faults. This is a memory optimization, not a renderer frame limiter; it can increase launch time and memory commitment.</string>
+    <string name="setting_fps_frame_pacing_desc">Holds every frame on the display\'s own rhythm: vsync on and max FPS capped to the panel refresh, so frames arrive evenly instead of fast-slow-fast. Average FPS does not change, the stutter does.</string>
+    <string name="setting_fps_frame_pacing_target">Holds every frame on this display\'s rhythm: vsync on, max FPS capped at %1$d to match the panel refresh. Average FPS stays the same, the fast-slow-fast stutter goes away. Your options.txt values are restored when you turn this off.</string>
     <string name="setting_fps_frame_skipping_title">Frame Skipping</string>
     <string name="setting_fps_frame_skipping_desc">Allows the renderer to drop frames when overloaded instead of queuing them. Reduces input lag on low-end devices.</string>
     <string name="setting_fps_adaptive_title">Adaptive Frame Timing</string>
@@ -1496,13 +1497,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v23</string>
-    <string name="whats_new_feature_1">🧹 RAM is freed before the heap is planned</string>
-    <string name="whats_new_feature_1_desc">The apps you picked in Settings &gt; Shizuku are stopped and waited for before the launcher reads device memory and sizes the JVM heap. Before this, both ran side by side, so the game was sized from RAM that had not come back yet.</string>
-    <string name="whats_new_feature_2">⚡ The in-game Shizuku tab works now</string>
-    <string name="whats_new_feature_2_desc">The in-game menu runs in the game process, which never received Shizuku\'s binder, so every privileged action there answered "Shizuku is not ready" on a device where Shizuku was connected. The binder is now shared with that process: Free RAM now, the pre-launch app kill and the priority boost all run for real.</string>
-    <string name="whats_new_feature_3">🔗 Shizuku reaches every process</string>
-    <string name="whats_new_feature_3_desc">Shizuku hands its binder to one process only. The launcher now enables the multi-process hand-off at startup and asks the main process for it, so the settings screen, the game process and the launch path all see the same authorization.</string>
+    <string name="whats_new_version">v24</string>
+    <string name="whats_new_feature_1">🎞️ Frame Pacing in Phone Settings</string>
+    <string name="whats_new_feature_1_desc">The switch now really paces frames: it turns vsync on and caps max FPS to your display\'s refresh rate at launch, so every frame lands on a refresh tick. Average FPS stays the same - the fast-slow-fast stutter is what goes away. Find it in Settings &gt; Phone Settings.</string>
+    <string name="whats_new_feature_2">🫧 Liquid glass that moves</string>
+    <string name="whats_new_feature_2_desc">A soft band of light now slides across the launcher\'s top capsule and the in-game menu panel instead of the glass sitting still. Icons, taps and the drag handle are untouched - only the light moves, and it stops when you turn off Frosted glass or Animations.</string>
+    <string name="whats_new_feature_3">↩️ Your game settings stay yours</string>
+    <string name="whats_new_feature_3_desc">Frame pacing writes enableVsync and maxFps into options.txt once, remembers the old values, and puts them back when you turn pacing off (or when you changed them yourself in game). Nothing is left behind in your world or config folders.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>

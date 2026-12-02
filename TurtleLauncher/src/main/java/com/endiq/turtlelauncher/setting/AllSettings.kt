@@ -389,7 +389,7 @@ class AllSettings {
         @JvmStatic val unlimitedFps             = BooleanSettingUnit("unlimitedFps", false)
         /** Low-latency rendering: JVM string/compile optimizations */
         @JvmStatic val lowLatencyRendering      = BooleanSettingUnit("lowLatencyRendering", false)
-        /** Opt-in heap pre-touch to reduce first-access page faults; not a swap-chain pacer. */
+        /** Vsync on + maxFps on the panel refresh at launch, so frames land on refresh ticks. */
         @JvmStatic val framePacing              = BooleanSettingUnit("framePacing", false)
         /** Drop frames when overloaded instead of queuing (reduces input lag) */
         @JvmStatic val frameSkipping            = BooleanSettingUnit("frameSkipping", false)

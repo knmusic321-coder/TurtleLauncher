@@ -186,6 +186,8 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.topBarTasksButton.setOnClickListener(v -> showRunningTasksDialog());
         updateTasksBadge(ProgressKeeper.getTaskCount());
         setupDynamicIsland();
+        // Liquid glass: light slides across the capsule instead of the surface sitting still.
+        com.endiq.turtlelauncher.utils.anim.LiquidSheen.attach(binding.homeTopBar, 32f);
 
         populateFeaturePlugins();
         refreshCurrentVersion();

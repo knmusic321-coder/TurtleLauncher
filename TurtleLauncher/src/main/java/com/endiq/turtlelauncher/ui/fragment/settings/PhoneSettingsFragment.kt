@@ -20,6 +20,7 @@ import com.endiq.turtlelauncher.feature.engine.HorizonEngineInstallFlow
 import com.endiq.turtlelauncher.feature.engine.HorizonEngineInstaller
 import com.endiq.turtlelauncher.ui.dialog.EditTextDialog
 import com.endiq.turtlelauncher.feature.version.VersionsManager
+import com.endiq.turtlelauncher.launch.FramePacing
 import com.endiq.turtlelauncher.databinding.SettingsFragmentPhoneBinding
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.task.TaskExecutors
@@ -106,6 +107,15 @@ class PhoneSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
                 MotionGovernor.refresh()
             }
 
+        // Frame pacing: vsync on and max FPS capped to the panel refresh when the game starts.
+        // Applied through options.txt at launch, so the row's value line shows the current target.
+        SwitchSettingsWrapper(context, AllSettings.framePacing, binding.framePacingLayout, binding.framePacing)
+            .setOnCheckedChangeListener { _, _, save ->
+                save.onSave()
+                updateFramePacingValue()
+            }
+        updateFramePacingValue()
+
         // ── Memory Optimizer ────────────────────────────────────────────────
         SwitchSettingsWrapper(context, AllSettings.autoRamCalculator, binding.autoRamCalculatorLayout, binding.autoRamCalculator)
             .setOnCheckedChangeListener { _, isChecked, save ->
@@ -181,6 +191,8 @@ class PhoneSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
         binding.bigCoreAffinity.isChecked = AllSettings.bigCoreAffinity.getValue()
         binding.schedulerTuning.isChecked = AllSettings.schedulerTuning.getValue()
         binding.uiThreadPriority.isChecked = AllSettings.uiThreadPriority.getValue()
+        binding.framePacing.isChecked = AllSettings.framePacing.getValue()
+        updateFramePacingValue()
         binding.autoRamCalculator.isChecked = AllSettings.autoRamCalculator.getValue()
         binding.equalHeapSizes.isChecked = AllSettings.equalHeapSizes.getValue()
         binding.memoryPressureMonitor.isChecked = AllSettings.memoryPressureMonitor.getValue()
@@ -430,6 +442,16 @@ class PhoneSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
                 formatFileSize(getTotalDeviceMemory(context)),
                 formatFileSize(getFreeDeviceMemory(context))
             )
+        }
+    }
+
+    /** Frame pacing's summary doubles as its value line: the cap it will write at launch. */
+    private fun updateFramePacingValue() {
+        if (!::binding.isInitialized || !isAdded) return
+        binding.framePacingSummary.text = if (AllSettings.framePacing.getValue()) {
+            getString(R.string.setting_fps_frame_pacing_target, FramePacing.targetFps(requireContext()))
+        } else {
+            getString(R.string.setting_fps_frame_pacing_desc)
         }
     }
 
