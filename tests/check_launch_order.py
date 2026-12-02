@@ -57,6 +57,24 @@ pressed = read(main / "net/endiq/launcher/lifecycle/ContextAwareDoneListener.jav
 if "prepareLaunch" in pressed or "killOnLaunchIfEnabled" in pressed:
     errors.append("the play button must not wait on the kill on the UI thread")
 
+# ── 2. the priority boost waits for the game process ─
+actions = read(main / "com/endiq/turtlelauncher/feature/shizuku/ShizukuActions.kt")
+require(actions, "fun boostGameProcessPriority(waitMs: Long = 0)", "the polling boost")
+require(actions, "Thread.sleep(500)", "the 500ms poll step")
+require(actions, "/proc/$pid/task", "renice every thread through /proc/<pid>/task")
+require(actions, "skipped: ", "the skip status")
+require(actions, "fun schedulePriorityBoost()", "the post-launch boost hook")
+if 'Result("", "The game process is not running right now"' in actions:
+    errors.append("a game that has not started yet must be a skip, not an error")
+if "PRIORITY_WAIT_MS = 25_000L" not in actions:
+    errors.append("the poll must give up after 20-30s")
+if actions.count("findPidsOf(gameProcessName())") < 2:
+    errors.append("the PID must be looked up again, never cached across launches")
+boost = jre.find("schedulePriorityBoost()")
+launch = jre.find("VMLauncher.launchJVM(")
+if boost < 0 or launch < 0 or boost > launch:
+    errors.append("schedulePriorityBoost() must run before the JVM is handed over")
+
 if errors:
     print("Launch-order check FAILED:")
     for error in errors:

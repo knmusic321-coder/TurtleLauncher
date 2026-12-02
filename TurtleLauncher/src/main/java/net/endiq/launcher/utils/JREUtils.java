@@ -586,6 +586,11 @@ public final class JREUtils {
 
         com.endiq.turtlelauncher.feature.log.GameOutputCapture.install();
 
+        // The game process exists from here on: let the priority boost find it and renice its
+        // threads. Its own daemon thread polls for up to 25s, so a slow start is not a failure
+        // and the launch below is never blocked.
+        com.endiq.turtlelauncher.feature.shizuku.ShizukuActions.schedulePriorityBoost();
+
         final int exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
         // Learn the heap this session really used, for the next launch of this version.
         if (logGc) {

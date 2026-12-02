@@ -7,6 +7,8 @@ import com.endiq.turtlelauncher.setting.AllSettings
 
 object ShizukuActions {
     private const val TAG = "ShizukuActions"
+    private const val GAME_NOT_RUNNING = "the game process has not started yet"
+    private const val PRIORITY_WAIT_MS = 25_000L
 
     /** One attempted action and what actually happened, for display in the settings screen. */
     data class ActionOutcome(
@@ -15,7 +17,9 @@ object ShizukuActions {
         val detail: String = ""
     )
 
-    /** The process name of the running game, as declared in AndroidManifest.xml. */
+    /** The process name of the running game. It must match AndroidManifest.xml exactly:
+     *  the game activity is declared with `android:process=":game"`, so `ps` reports
+     *  `<package>:game` and nothing else (no `:game:something` suffix in this app). */
     private fun gameProcessName() = "${BuildConfig.APPLICATION_ID}:game"
 
     /**
@@ -144,16 +148,51 @@ object ShizukuActions {
         }, "turtle-shizuku-boost").apply { isDaemon = true; start() }
     }
 
-    private fun boostGameProcessPriority(): ShizukuShell.Result {
-        val pids = findPidsOf(gameProcessName())
+    /**
+     * Renices every thread of the game process once it exists.
+     *
+     * The old version looked once, from the pre-launch pass, before the `:game` process had
+     * started, and reported "The game process is not running right now" as a failure. With a
+     * [waitMs] budget it polls (500ms steps, fresh PID lookup each time - never a cached one)
+     * and, if the process never shows up, records a skip instead of an error.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun boostGameProcessPriority(waitMs: Long = 0): ShizukuShell.Result {
+        val deadline = System.currentTimeMillis() + waitMs
+        var pids = findPidsOf(gameProcessName())
+        while (pids.isEmpty() && System.currentTimeMillis() < deadline) {
+            Thread.sleep(500)
+            pids = findPidsOf(gameProcessName())
+        }
         if (pids.isEmpty()) {
-            return ShizukuShell.Result("", "The game process is not running right now", -1, ran = true)
+            return ShizukuShell.Result("", "skipped: $GAME_NOT_RUNNING", -1, ran = true)
         }
         var last = ShizukuShell.Result("", "no renice attempted", -1, ran = true)
         for (pid in pids) {
-            last = ShizukuShell.run("renice -n -10 -p $pid")
+            // Every thread, not just the leader: the render thread and the JVM's GC helpers
+            // are what the CPU actually schedules.
+            last = ShizukuShell.run("renice -n -10 -p \$(ls /proc/$pid/task | tr '\\n' ' ')")
         }
         return last
+    }
+
+    /**
+     * Waits for the game process after the JVM has been handed over, then applies the renice.
+     *
+     * Runs on its own daemon thread so the launch path is never blocked, and polls for at
+     * most 25s: a slow first launch is not an error.
+     */
+    @JvmStatic
+    fun schedulePriorityBoost() {
+        if (!AllSettings.shizukuEnabled.getValue()) return
+        if (!AllSettings.shizukuAutoPerformance.getValue()) return
+        if (!ShizukuManager.isReady) return
+        Thread({
+            runCatching { boostGameProcessPriority(waitMs = PRIORITY_WAIT_MS) }
+                .onSuccess { if (!it.ok) Logging.d(TAG, "Priority boost skipped: ${it.summary()}") }
+                .onFailure { Logging.w(TAG, "Automatic priority boost failed", it) }
+        }, "turtle-shizuku-priority").apply { isDaemon = true; start() }
     }
 
     private fun findPidsOf(processName: String): List<Int> {
