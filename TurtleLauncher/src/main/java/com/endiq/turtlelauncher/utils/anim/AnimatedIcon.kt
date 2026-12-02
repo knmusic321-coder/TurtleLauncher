@@ -17,6 +17,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.task.TaskExecutors
 
 /**
  * Interaction animations for every vector icon in the launcher (the Tabler/Flowbite
@@ -549,7 +550,10 @@ object AnimatedIcon {
         }
 
         private fun startCycle() {
-            if (running || closed || !TurtleTransitions.isEnabled()) return
+            // No new motion while a game session owns the process: the launcher is covered by
+            // the game window, so an animator here would only take frame time from it.
+            if (running || closed || !TurtleTransitions.isEnabled() ||
+                TaskExecutors.isGameSessionActive) return
             when (style) {
                 // Hang from the top edge like a bell.
                 Style.SWING, Style.PENDULUM -> {
@@ -578,8 +582,10 @@ object AnimatedIcon {
                         running = false
                         animator = null
                         resetProps()
-                        // Hover/press/focus keeps looping; a finished tap rests.
-                        if (!closed && isInteracting()) startCycle() else finishing = false
+                        // Hover/press/focus keeps looping; a finished tap rests. A game
+                        // session that started meanwhile ends the loop here instead.
+                        if (!closed && isInteracting() && !TaskExecutors.isGameSessionActive) startCycle()
+                        else finishing = false
                     }
 
                     override fun onAnimationCancel(animation: Animator) {

@@ -20,6 +20,17 @@ abstract class FragmentWithAnim : BaseFragment, SlideAnimation {
         // longer fired automatically on every start.
     }
 
+    override fun onPause() {
+        super.onPause()
+        // Freeze mid-transition instead of finishing it behind the game window.
+        animPlayer.pause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        animPlayer.resume()
+    }
+
     fun slideIn() {
         playAnimation { slideIn(it) }
     }

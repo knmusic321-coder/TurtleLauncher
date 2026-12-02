@@ -217,6 +217,8 @@ object AnimatedLogo {
             if (closed || Build.VERSION.SDK_INT < 28) return
             val drawable = animated ?: return
             if (!TurtleTransitions.isEnabled()) { stopNow(); return }
+            // A game session owns the process: keep the poster frame, draw no frames.
+            if (TaskExecutors.isGameSessionActive) { stopNow(); return }
             finishing = false
             drawable.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE
             showAnimated()

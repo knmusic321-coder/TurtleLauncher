@@ -94,6 +94,18 @@ class AnimPlayer {
         }
     }
 
+    /**
+     * Freezes the running animation where it is (position, listener and end callback are
+     * untouched); [resume] continues from the same frame instead of restarting it.
+     */
+    fun pause() {
+        if (mAnimatorSet.isRunning && !mAnimatorSet.isPaused) mAnimatorSet.pause()
+    }
+
+    fun resume() {
+        if (mAnimatorSet.isPaused) mAnimatorSet.resume()
+    }
+
     fun stop() {
         if (mAnimatorSet.isRunning) {
             mAnimatorSet.cancel()

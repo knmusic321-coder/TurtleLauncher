@@ -75,6 +75,19 @@ launch = jre.find("VMLauncher.launchJVM(")
 if boost < 0 or launch < 0 or boost > launch:
     errors.append("schedulePriorityBoost() must run before the JVM is handed over")
 
+# ── 3. animation pauses during a game session ─
+player = read(main / "com/endiq/anim/AnimPlayer.kt")
+require(player, "fun pause()", "AnimPlayer.pause")
+require(player, "fun resume()", "AnimPlayer.resume")
+require(player, "mAnimatorSet.pause()", "pausing the animator set itself")
+require(player, "mAnimatorSet.resume()", "resuming the animator set itself")
+require(player, "setOnEnd", "the end callback must survive a pause")
+
+for name in ("AnimatedIcon", "AnimatedLogo"):
+    body = read(main / f"com/endiq/turtlelauncher/utils/anim/{name}.kt")
+    if "TaskExecutors.isGameSessionActive" not in body:
+        errors.append(f"{name} ignores an active game session")
+
 if errors:
     print("Launch-order check FAILED:")
     for error in errors:
