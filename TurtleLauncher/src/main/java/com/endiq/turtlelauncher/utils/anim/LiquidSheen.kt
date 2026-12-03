@@ -135,7 +135,8 @@ object LiquidSheen {
             // A hairline around the edges: the rim is what makes a sheet of glass visible
             // against a picture of the same brightness.
             rim.shader = LinearGradient(
-                bounds.left, bounds.top, bounds.right, bounds.bottom,
+                bounds.left.toFloat(), bounds.top.toFloat(),
+                bounds.right.toFloat(), bounds.bottom.toFloat(),
                 intArrayOf(0x38FFFFFF, 0x0DFFFFFF, 0x38FFFFFF),
                 floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
             )
