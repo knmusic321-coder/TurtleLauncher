@@ -156,7 +156,7 @@ object LiquidSheen {
             rim.shader = LinearGradient(
                 bounds.left.toFloat(), bounds.top.toFloat(),
                 bounds.right.toFloat(), bounds.bottom.toFloat(),
-                intArrayOf(0x8CFFFFFF, 0x26FFFFFF, 0x8CFFFFFF),
+                intArrayOf(0x8CFFFFFF.toInt(), 0x26FFFFFF, 0x8CFFFFFF.toInt()),
                 floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
             )
             sheen.shader = LinearGradient(-1f, 0f, 1f, 0f, bandColors, bandStops,
