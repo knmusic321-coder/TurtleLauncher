@@ -1497,11 +1497,11 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v25</string>
+    <string name="whats_new_version">v26</string>
     <string name="whats_new_feature_1">🎞️ Frame Pacing in Phone Settings</string>
     <string name="whats_new_feature_1_desc">The switch now really paces frames: it turns vsync on and caps max FPS to your display\'s refresh rate at launch, so every frame lands on a refresh tick. Average FPS stays the same - the fast-slow-fast stutter is what goes away. Find it in Settings &gt; Phone Settings.</string>
-    <string name="whats_new_feature_2">🫧 Liquid glass with depth</string>
-    <string name="whats_new_feature_2_desc">The top capsule, the Play button and the in-game menu panel now catch light: a bright top edge, a hairline rim and a soft shade along the bottom give the pane thickness, and a band of light glints across it every few seconds instead of sweeping non-stop. Icons, taps and the drag handle are untouched. Turning off Frosted glass removes the layer; turning off Animations keeps the still glass and only stops the glint.</string>
+    <string name="whats_new_feature_2">🫧 Liquid glass, on a switch</string>
+    <string name="whats_new_feature_2_desc">The top capsule, the launch panel, the Play button, the quick-action tiles and the in-game menu are now real glass: translucent panes the wallpaper reads through, with a bright rim, a top reflection, a shade under the bottom edge and a band of light glinting across. The switch in Settings &gt; Launcher cross-fades the whole interface between glass and the original flat surfaces in place, with no restart. Icons, taps and the drag handle are untouched; turning off Animations keeps the still glass and only stops the glint.</string>
     <string name="whats_new_feature_3">↩️ Your game settings stay yours</string>
     <string name="whats_new_feature_3_desc">Frame pacing writes enableVsync and maxFps into options.txt once, remembers the old values, and puts them back when you turn pacing off (or when you changed them yourself in game). Nothing is left behind in your world or config folders.</string>
     <!-- In-game change notice -->
@@ -1873,8 +1873,8 @@
     <string name="social_setting_saved">Saved.</string>
     <string name="social_redirect_hint">Must match, character for character, a redirect URI registered on the Discord application (Developer Portal → OAuth2 → Redirects). Leave blank to use the default.</string>
     <string name="social_scopes_hint">Space-separated OAuth2 scopes. Use only identify, guilds and relationships.read - bot, applications.* and webhook.incoming need a bot token and are dropped automatically. relationships.read also has to be granted to the application by Discord before the friends list can load. Leave blank to use the defaults.</string>
-    <string name="setting_glass_effect_title">Glass effect</string>
-    <string name="setting_glass_effect_desc">Adds a faint glass sheen over the wallpaper and video so cards read as panes. The backdrop is never blurred: turn this off to remove the sheen as well.</string>
+    <string name="setting_glass_effect_title">Liquid glass</string>
+    <string name="setting_glass_effect_desc">Turns the launcher and the in-game menu into liquid glass: translucent panes with a bright rim, a top reflection and a band of light sliding across. Turn it off to get the original flat interface back.</string>
     <string name="panel_media_pick_title">Panel picture or video</string>
     <string name="panel_media_pick_image">Choose a picture</string>
     <string name="panel_media_pick_video">Choose a video</string>

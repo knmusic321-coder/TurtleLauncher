@@ -186,11 +186,10 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.topBarTasksButton.setOnClickListener(v -> showRunningTasksDialog());
         updateTasksBadge(ProgressKeeper.getTaskCount());
         setupDynamicIsland();
-        // Liquid glass: light slides across the capsule instead of the surface sitting still.
-        com.endiq.turtlelauncher.utils.anim.        LiquidSheen.attach(binding.homeTopBar, 32f);
-        // The play button is the one surface a thumb presses every time, so its glass gets
-        // the same light and depth as the island above it.
-        com.endiq.turtlelauncher.utils.anim.LiquidSheen.attach(binding.playButton, 27f);
+        // Liquid glass: the island, the launch panel, the play button and the quick-action
+        // tiles turn into translucent panes that catch the light. Turning the switch in
+        // Settings -> Launcher off cross-fades every surface back to its original background.
+        com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
 
         populateFeaturePlugins();
         refreshCurrentVersion();
@@ -240,6 +239,8 @@ public class MainMenuFragment extends FragmentWithAnim {
         // The panel clip was paused when the user left the home screen; pick it up again
         // instead of restarting it from the first frame.
         binding.panelMediaVideo.resumePlayback();
+        // The glass switch may have been flipped while this screen was in the background.
+        com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
     }
 
     /**

@@ -338,9 +338,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
             // Menu
             mGameMenuBinding = ViewGameMenuBinding.inflate(getLayoutInflater());
-            // Liquid glass on the in-game menu panel: the sheen rides the overlay, so icons,
-            // taps and the drag handle keep working while only the light moves.
-            com.endiq.turtlelauncher.utils.anim.LiquidSheen.attach(mGameMenuBinding.getRoot(), 26f);
+            // Liquid glass on the in-game menu: the panel and the island become translucent
+            // panes and the sheen rides the overlay, so icons, taps and the drag handle keep
+            // working while only the light moves.
+            com.endiq.turtlelauncher.utils.anim.LiquidGlass.panel(mGameMenuBinding.getRoot());
             mMenuSettingsInitListener = new MenuSettingsInitListener(mGameMenuBinding);
 
             binding.mainNavigationView.removeAllViews();

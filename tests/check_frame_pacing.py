@@ -68,10 +68,18 @@ require(sheen, "AllSettings.animation.getValue()", "the animations gate")
 require(sheen, "addRoundRect", "the sheen staying inside the surface's corners")
 
 menu = read(main / "net/endiq/launcher/fragments/MainMenuFragment.java")
-require(menu, "LiquidSheen.attach(binding.homeTopBar, 32f)", "the launcher island sheen")
+require(menu, "LiquidGlass.refresh(binding.getRoot())", "the launcher glass surfaces")
 
 activity = read(main / "net/endiq/launcher/MainActivity.java")
-require(activity, "LiquidSheen.attach(mGameMenuBinding.getRoot(), 26f)", "the in-game menu sheen")
+require(activity, "LiquidGlass.panel(mGameMenuBinding.getRoot())",
+        "the in-game menu glass surfaces")
+
+# The surfaces themselves have to change, not only the light on top of them.
+glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
+require(glass, "TransitionDrawable", "the cross-fade between the original and the glass surface")
+require(glass, "AllSettings.glassEffect.getValue()", "the glass switch gating the surfaces")
+require(glass, "R.id.play_button", "the Play button turning into glass")
+require(glass, "startTransition(260)", "the in-place cross-fade")
 
 # ── 4. the description matches what the switch does ──────────────────────────
 english = read(res / "values/strings.xml")

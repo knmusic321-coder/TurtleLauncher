@@ -1432,11 +1432,11 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v25</string>
+    <string name="whats_new_version">v26</string>
     <string name="whats_new_feature_1">🎞️ Nhịp khung hình trong Cài đặt điện thoại</string>
     <string name="whats_new_feature_1_desc">Công tắc giờ giữ nhịp khung hình thật: khi vào game sẽ bật vsync và chặn FPS tối đa theo tần số quét màn hình, nên mỗi khung hình rơi đúng nhịp quét. FPS trung bình không đổi - cái mất đi là kiểu giật nhanh chậm xen kẽ. Tìm ở Cài đặt &gt; Cài đặt điện thoại.</string>
-    <string name="whats_new_feature_2">🫧 Kính lỏng có chiều sâu</string>
-    <string name="whats_new_feature_2_desc">Viên nang trên cùng, nút Chạy game và bảng menu trong game giờ bắt sáng: mép trên sáng, viền mảnh và một vệt tối dọc mép dưới làm tấm kính có độ dày, còn một dải sáng lướt qua vài giây một lần thay vì quét liên tục. Icon, thao tác chạm và tay nắm kéo vẫn nguyên. Tắt Hiệu ứng kính mờ là mất lớp này; tắt Hiệu ứng chuyển động thì kính vẫn còn, chỉ dừng vệt sáng.</string>
+    <string name="whats_new_feature_2">🫧 Kính lỏng, có công tắc</string>
+    <string name="whats_new_feature_2_desc">Viên nang trên cùng, bảng chạy game, nút Chạy game, các ô thao tác nhanh và menu trong game giờ là kính thật: mặt kính trong suốt cho ảnh nền xuyên qua, viền sáng, phản chiếu ở mép trên, vệt tối dọc mép dưới và một dải sáng lướt qua. Công tắc trong Cài đặt &gt; Launcher chuyển mượt cả giao diện giữa kính và mặt phẳng như cũ ngay tại chỗ, không cần khởi động lại. Icon, thao tác chạm và tay nắm kéo vẫn nguyên; tắt Hiệu ứng chuyển động thì kính vẫn còn, chỉ dừng vệt sáng.</string>
     <string name="whats_new_feature_3">↩️ Cấu hình game vẫn là của bạn</string>
     <string name="whats_new_feature_3_desc">Nhịp khung hình chỉ ghi enableVsync và maxFps vào options.txt một lần, ghi nhớ giá trị cũ và trả lại khi bạn tắt tính năng (hoặc khi bạn tự đổi trong game). Không để lại gì trong thư mục world hay config.</string>
     <!-- Thông báo tính năng khi vào game -->
@@ -1798,8 +1798,8 @@
     <string name="social_setting_saved">Đã lưu.</string>
     <string name="social_redirect_hint">Phải khớp từng ký tự với một URI chuyển hướng đã đăng ký trên ứng dụng Discord (Developer Portal → OAuth2 → Redirects). Để trống để dùng mặc định.</string>
     <string name="social_scopes_hint">Các phạm vi OAuth2 cách nhau bằng dấu cách. Chỉ dùng identify, guilds và relationships.read - bot, applications.* và webhook.incoming cần bot token và sẽ tự bị loại. relationships.read cũng phải được Discord cấp cho ứng dụng thì danh sách bạn bè mới tải được. Để trống để dùng mặc định.</string>
-    <string name="setting_glass_effect_title">Hiệu ứng kính mờ</string>
-    <string name="setting_glass_effect_desc">Phủ một lớp kính rất nhẹ lên ảnh nền và video để thẻ, bảng trông như mặt kính. Nền không bao giờ bị làm mờ nữa; tắt để bỏ luôn lớp kính này.</string>
+    <string name="setting_glass_effect_title">Kính lỏng</string>
+    <string name="setting_glass_effect_desc">Đổi launcher và menu trong game sang kính lỏng: mặt kính trong suốt, viền sáng, phản chiếu ở mép trên và dải sáng lướt qua. Tắt để trở về giao diện phẳng như cũ.</string>
     <string name="panel_media_pick_title">Ảnh hoặc video cho bảng</string>
     <string name="panel_media_pick_image">Chọn ảnh trong máy</string>
     <string name="panel_media_pick_video">Chọn video trong máy</string>

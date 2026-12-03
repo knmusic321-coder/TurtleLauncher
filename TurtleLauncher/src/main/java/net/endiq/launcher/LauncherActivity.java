@@ -712,6 +712,8 @@ public class LauncherActivity extends BaseActivity {
         if (backgroundVideo != null && backgroundVideo.getVisibility() == View.VISIBLE) {
             backgroundVideo.resumePlayback();
         }
+        // The glass switch may have been flipped while this screen was in the background.
+        applyGlassEffect();
         VersionsManager.INSTANCE.refresh("LauncherActivity:onResume", false);
         com.endiq.turtlelauncher.feature.turtle.AssetPrefetcher.prefetch(this);
         com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.warmStart(this);
@@ -880,6 +882,8 @@ public class LauncherActivity extends BaseActivity {
         if (binding == null) return;
         com.endiq.turtlelauncher.utils.anim.GlassEffect.apply(
                 binding.backgroundView, binding.backgroundVideo, binding.glassVeil);
+        // Every card on the home screen cross-fades to glass (or back) with the same switch.
+        com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
     }
 
     @Subscribe()
