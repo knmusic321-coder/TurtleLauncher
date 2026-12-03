@@ -1497,11 +1497,11 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v24</string>
+    <string name="whats_new_version">v25</string>
     <string name="whats_new_feature_1">🎞️ Frame Pacing in Phone Settings</string>
     <string name="whats_new_feature_1_desc">The switch now really paces frames: it turns vsync on and caps max FPS to your display\'s refresh rate at launch, so every frame lands on a refresh tick. Average FPS stays the same - the fast-slow-fast stutter is what goes away. Find it in Settings &gt; Phone Settings.</string>
-    <string name="whats_new_feature_2">🫧 Liquid glass that moves</string>
-    <string name="whats_new_feature_2_desc">A soft band of light now slides across the launcher\'s top capsule and the in-game menu panel instead of the glass sitting still. Icons, taps and the drag handle are untouched - only the light moves, and it stops when you turn off Frosted glass or Animations.</string>
+    <string name="whats_new_feature_2">🫧 Liquid glass with depth</string>
+    <string name="whats_new_feature_2_desc">The top capsule, the Play button and the in-game menu panel now catch light: a bright top edge, a hairline rim and a soft shade along the bottom give the pane thickness, and a band of light glints across it every few seconds instead of sweeping non-stop. Icons, taps and the drag handle are untouched. Turning off Frosted glass removes the layer; turning off Animations keeps the still glass and only stops the glint.</string>
     <string name="whats_new_feature_3">↩️ Your game settings stay yours</string>
     <string name="whats_new_feature_3_desc">Frame pacing writes enableVsync and maxFps into options.txt once, remembers the old values, and puts them back when you turn pacing off (or when you changed them yourself in game). Nothing is left behind in your world or config folders.</string>
     <!-- In-game change notice -->

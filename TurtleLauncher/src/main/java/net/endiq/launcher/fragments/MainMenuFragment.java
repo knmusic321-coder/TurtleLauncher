@@ -187,7 +187,10 @@ public class MainMenuFragment extends FragmentWithAnim {
         updateTasksBadge(ProgressKeeper.getTaskCount());
         setupDynamicIsland();
         // Liquid glass: light slides across the capsule instead of the surface sitting still.
-        com.endiq.turtlelauncher.utils.anim.LiquidSheen.attach(binding.homeTopBar, 32f);
+        com.endiq.turtlelauncher.utils.anim.        LiquidSheen.attach(binding.homeTopBar, 32f);
+        // The play button is the one surface a thumb presses every time, so its glass gets
+        // the same light and depth as the island above it.
+        LiquidSheen.attach(binding.playButton, 27f);
 
         populateFeaturePlugins();
         refreshCurrentVersion();

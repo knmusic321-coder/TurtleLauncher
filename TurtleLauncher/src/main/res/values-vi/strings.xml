@@ -1432,11 +1432,11 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v24</string>
+    <string name="whats_new_version">v25</string>
     <string name="whats_new_feature_1">🎞️ Nhịp khung hình trong Cài đặt điện thoại</string>
     <string name="whats_new_feature_1_desc">Công tắc giờ giữ nhịp khung hình thật: khi vào game sẽ bật vsync và chặn FPS tối đa theo tần số quét màn hình, nên mỗi khung hình rơi đúng nhịp quét. FPS trung bình không đổi - cái mất đi là kiểu giật nhanh chậm xen kẽ. Tìm ở Cài đặt &gt; Cài đặt điện thoại.</string>
-    <string name="whats_new_feature_2">🫧 Giao diện kính lỏng có chuyển động</string>
-    <string name="whats_new_feature_2_desc">Một dải sáng mềm giờ trượt qua viên nang trên cùng của launcher và bảng menu trong game, thay vì mặt kính đứng yên. Icon, thao tác chạm và tay nắm kéo vẫn nguyên - chỉ ánh sáng di chuyển, và nó dừng khi bạn tắt Hiệu ứng kính mờ hoặc Hiệu ứng chuyển động.</string>
+    <string name="whats_new_feature_2">🫧 Kính lỏng có chiều sâu</string>
+    <string name="whats_new_feature_2_desc">Viên nang trên cùng, nút Chạy game và bảng menu trong game giờ bắt sáng: mép trên sáng, viền mảnh và một vệt tối dọc mép dưới làm tấm kính có độ dày, còn một dải sáng lướt qua vài giây một lần thay vì quét liên tục. Icon, thao tác chạm và tay nắm kéo vẫn nguyên. Tắt Hiệu ứng kính mờ là mất lớp này; tắt Hiệu ứng chuyển động thì kính vẫn còn, chỉ dừng vệt sáng.</string>
     <string name="whats_new_feature_3">↩️ Cấu hình game vẫn là của bạn</string>
     <string name="whats_new_feature_3_desc">Nhịp khung hình chỉ ghi enableVsync và maxFps vào options.txt một lần, ghi nhớ giá trị cũ và trả lại khi bạn tắt tính năng (hoặc khi bạn tự đổi trong game). Không để lại gì trong thư mục world hay config.</string>
     <!-- Thông báo tính năng khi vào game -->
