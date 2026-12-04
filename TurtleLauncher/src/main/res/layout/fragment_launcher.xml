@@ -263,29 +263,38 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
-            <!-- Quick actions rail: small squares, scrollable, left-docked -->
-            <androidx.core.widget.NestedScrollView
+            <!-- Bottom glass dock (Lucent style): the four quick actions sit as icon
+                 tiles inside one rounded glass pill at the bottom of the screen, with the
+                 wallpaper reading through it, instead of a rail down the left edge.
+                 Same id as the old rail, so the wiring and the entry animations keep
+                 working - only the shape and the place changed. -->
+            <LinearLayout
                 android:id="@+id/quick_actions_rail"
-                android:layout_width="56dp"
-                android:layout_height="0dp"
-                android:scrollbars="none"
-                android:paddingTop="@dimen/space_s"
-                app:layout_constraintTop_toTopOf="parent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_s"
+                android:background="@drawable/background_home_dock"
+                android:elevation="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_s"
+                android:paddingEnd="@dimen/space_xs"
+                android:paddingVertical="@dimen/space_xs"
                 app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="@dimen/space_xs">
+                    android:orientation="horizontal">
 
                     <!-- Custom Controls -->
                     <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                         android:id="@+id/custom_control_button"
                         android:layout_width="46dp"
                         android:layout_height="46dp"
-                        android:layout_marginBottom="@dimen/space_s"
+                        android:layout_marginEnd="@dimen/space_xs"
                         android:background="@drawable/background_grid_card"
                         app:ripple_for_relative="true">
                         <com.endiq.turtlelauncher.ui.view.AnimatedIconView
@@ -310,7 +319,7 @@
                         android:id="@+id/install_jar_button"
                         android:layout_width="46dp"
                         android:layout_height="46dp"
-                        android:layout_marginBottom="@dimen/space_s"
+                        android:layout_marginEnd="@dimen/space_xs"
                         android:background="@drawable/background_grid_card"
                         app:ripple_for_relative="true">
                         <com.endiq.turtlelauncher.ui.view.AnimatedIconView
@@ -335,7 +344,7 @@
                         android:id="@+id/friends_button"
                         android:layout_width="46dp"
                         android:layout_height="46dp"
-                        android:layout_marginBottom="@dimen/space_s"
+                        android:layout_marginEnd="@dimen/space_xs"
                         android:background="@drawable/background_grid_card"
                         app:ripple_for_relative="true">
                         <com.endiq.turtlelauncher.ui.view.AnimatedIconView
@@ -361,7 +370,7 @@
                         android:id="@+id/modpack_import_button"
                         android:layout_width="46dp"
                         android:layout_height="46dp"
-                        android:layout_marginBottom="@dimen/space_s"
+                        android:layout_marginEnd="@dimen/space_xs"
                         android:background="@drawable/background_grid_card"
                         app:ripple_for_relative="true">
                         <com.endiq.turtlelauncher.ui.view.AnimatedIconView
@@ -383,16 +392,17 @@
 
                 </LinearLayout>
 
-            </androidx.core.widget.NestedScrollView>
+            </LinearLayout>
 
             <androidx.core.widget.NestedScrollView
                 android:id="@+id/launcher_menu"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
+                android:layout_marginBottom="@dimen/space_s"
                 android:scrollbars="none"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@id/quick_actions_rail"
+                app:layout_constraintBottom_toTopOf="@id/quick_actions_rail"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
 
                 <LinearLayout

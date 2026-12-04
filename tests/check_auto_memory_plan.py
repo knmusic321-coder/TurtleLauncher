@@ -81,7 +81,8 @@ assert 'android:fromXScale="0.86"' in read(res / "anim/nav_zoom_in.xml"), \
     "the page must grow in, not slide"
 
 hub = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/SettingsFragment.kt")
-assert hub.count("ZoomOpen.open(") >= 15, "not every settings row opens with the zoom"
+assert hub.count("ZoomOpen.open(") >= 14, "not every settings row opens with the zoom"
+assert "discordSettingsRow" not in hub, "the Discord card is still in the settings hub"
 assert "swapFragmentWithAnim(this" not in hub, "a hub row still uses the plain push"
 
 # ── The plan is on screen and copyable ──────────────────────────────────────────
@@ -100,10 +101,10 @@ for language, path in (("en", res / "values/strings.xml"), ("vi", res / "values-
                 "launch_plan_gc_learned", "launch_plan_resolution", "launch_plan_copy",
                 "launch_plan_copied"):
         assert f'name="{key}"' in body, f"{language} is missing {key}"
-    assert 'name="whats_new_version">v26<' in body, f"{language} notice is not v26"
+    assert 'name="whats_new_version">v27<' in body, f"{language} notice is not v27"
 
 props = read(root / "TurtleLauncher/gradle.properties")
-assert "launcher_version_code=2600000" in props and "launcher_version_name=v26" in props
+assert "launcher_version_code=2700000" in props and "launcher_version_name=v27" in props
 
 test = read(root / "TurtleLauncher/src/test/java/com/endiq/turtlelauncher/launch/MemoryTunerTest.kt")
 assert "MemoryTuner.plan(" in test and "GcLearning.parse(" in test, \

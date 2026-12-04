@@ -79,7 +79,7 @@ assert "@drawable/background_settings_row" in hub
 assert "@drawable/background_settings_search" in hub
 
 expected_rows = [
-    "launcher_settings_row", "account_settings_row", "shizuku_settings_row", "discord_settings_row",
+    "launcher_settings_row", "account_settings_row", "shizuku_settings_row",
     "video_settings_row", "game_settings_row", "java_settings_row", "hud_settings_row",
     "controls_settings_row", "mouse_keyboard_settings_row", "phone_settings_row",
     "accessibility_settings_row", "recording_settings_row", "optimization_settings_row",

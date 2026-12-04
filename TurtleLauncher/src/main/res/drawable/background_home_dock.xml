@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom dock surface (Lucent style): one wide rounded pill of tinted glass the
+     wallpaper reads through, a hairline rim, and a soft top light where the glass
+     catches the room. The four quick-action tiles sit on it, so the dock reads as a
+     single piece of hardware instead of four floating squares. The radius is half of
+     the pill's height (46dp tile + 4dp padding a side), which is what keeps it a
+     capsule rather than a card. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/glass_surface_raised" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/island_stroke_soft" />
+            <corners android:radius="27dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="#00000000"
+                android:startColor="#24FFFFFF" />
+            <corners android:radius="27dp" />
+        </shape>
+    </item>
+</layer-list>

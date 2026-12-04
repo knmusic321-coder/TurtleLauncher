@@ -38,6 +38,7 @@ object LiquidGlass {
         R.id.install_jar_button to 14f,
         R.id.friends_button to 14f,
         R.id.modpack_import_button to 14f,
+        R.id.quick_actions_rail to 27f,
         R.id.menu_island to 22f
     )
 
