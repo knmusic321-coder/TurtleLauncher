@@ -1497,13 +1497,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v27</string>
-    <string name="whats_new_feature_1">🧊 A glass dock at the bottom of the home screen</string>
-    <string name="whats_new_feature_1_desc">The four quick actions - Custom Controls, Install JAR, Friends and Modpacks - now sit as icon tiles inside one rounded glass pill at the bottom of the home screen, instead of a rail down the left edge. The wallpaper runs behind the dock, the tiles read as one piece of hardware, and the switch in Settings &gt; Launcher still cross-fades the pill between glass and the flat surface.</string>
-    <string name="whats_new_feature_2">👆 A Settings row opens on the tap</string>
-    <string name="whats_new_feature_2_desc">Every card in Settings now pushes its page on the same frame your finger goes down. The tile still lifts, but nothing waits for it any more, so you no longer have to hold a card to get in.</string>
-    <string name="whats_new_feature_3">🧹 Discord left the Settings hub</string>
-    <string name="whats_new_feature_3_desc">The Discord card is gone from Settings, so the hub only holds the launcher\'s own pages. Discord stays where it is used: the Friends screen (link, reconnect, unlink) and Rich Presence in Settings &gt; Launcher.</string>
+    <string name="whats_new_version">v28</string>
+    <string name="whats_new_feature_1">🎛 One switch for the custom interface</string>
+    <string name="whats_new_feature_1_desc">Settings &gt; Launcher now has Custom interface: theme packs, accent colour, icon shape, frosted glass and the theme effects behind one switch. Turning it off keeps the original dark launcher; flipping it reloads the launcher, so the whole interface comes back on the new value instead of half of the screens.</string>
+    <string name="whats_new_feature_2">🆕 New features are tagged</string>
+    <string name="whats_new_feature_2_desc">A feature added in a release now carries a NEW pill on its settings row. The tag clears itself the first time you open that row, so a row without a tag is one you already found.</string>
+    <string name="whats_new_feature_3">🧊 The glass dock rises in</string>
+    <string name="whats_new_feature_3_desc">With the custom interface on, the dock no longer just fades: it springs up with the island, so the home screen assembles the way the glass panels do.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1919,6 +1919,9 @@
     <!-- Advanced appearance: the layer under the theme packs (shape, spacing, type, surfaces, motion). -->
     <string name="setting_appearance_advanced_title">Advanced appearance</string>
     <string name="setting_appearance_advanced_desc">Shape, spacing, text size, surfaces, contrast and motion</string>
+    <string name="setting_custom_interface_title">Custom interface</string>
+    <string name="setting_custom_interface_desc">Theme packs, accent, icon shape, frosted glass and the theme effects in one switch. Off keeps the original dark launcher. Flipping it reloads the launcher, so every screen comes back with the new value instead of half of them.</string>
+    <string name="new_badge_label">NEW</string>
     <string name="appearance_title">Advanced appearance</string>
     <string name="appearance_subtitle">Shape, spacing, type, surfaces and motion — applied to every screen.</string>
     <string name="appearance_section_shape">Shape</string>

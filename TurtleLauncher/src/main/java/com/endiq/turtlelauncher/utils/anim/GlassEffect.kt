@@ -31,6 +31,8 @@ object GlassEffect {
             }
         }
 
-        veil?.visibility = if (AllSettings.glassEffect.getValue()) View.VISIBLE else View.GONE
+        val customInterface = com.endiq.turtlelauncher.feature.theme.CustomInterface.enabled()
+        veil?.visibility =
+            if (customInterface && AllSettings.glassEffect.getValue()) View.VISIBLE else View.GONE
     }
 }

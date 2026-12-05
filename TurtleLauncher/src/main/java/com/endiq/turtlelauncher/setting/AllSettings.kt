@@ -321,6 +321,11 @@ class AllSettings {
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
         /** Frosted-glass backdrop: blur the wallpaper and lay a faint veil over the video. */
         @JvmStatic val glassEffect              = BooleanSettingUnit("glassEffect", true)
+        /** Master switch for the custom skin: theme packs, accent, icon shape, frosted glass
+         *  and the theme effects. Read while the process attaches (see LocaleHelper ->
+         *  Settings.refreshSettings), so Settings -> Launcher applies it by reloading the
+         *  launcher, not by repainting half a screen. See feature/theme/CustomInterface. */
+        @JvmStatic val customInterface         = BooleanSettingUnit("customInterface", true)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)
@@ -446,6 +451,9 @@ class AllSettings {
 
         /** Version whose in-game change notice has already been shown. */
         @JvmStatic val inGameNoticeShownVersion = StringSettingUnit("inGameNoticeShownVersion", "")
+        /** New-feature tags the user already opened, stored as "<version>:<key>" (see
+         *  feature/update/NewFeatures). */
+        @JvmStatic val newFeaturesSeen          = StringSettingUnit("newFeaturesSeen", "")
 
         @JvmStatic val buttonSnapping           = BooleanSettingUnit("buttonSnapping", true)
         @JvmStatic val buttonSnappingDistance   = IntSettingUnit("buttonSnappingDistance", 8)

@@ -592,7 +592,11 @@ public class MainMenuFragment extends FragmentWithAnim {
                 java.util.Arrays.asList(binding.launcherMenu, binding.playLayout),
                 55L);
         addDelayed(animPlayer, binding.homeTopBar, Animations.BounceEnlarge, 0L);
-        addDelayed(animPlayer, binding.quickActionsRail, Animations.FadeIn, 55L);
+        // The dock belongs to the custom interface: with it on the glass falls into place with a
+        // spring like the panels, with it off it stays a plain fade like the rest of the chrome.
+        addDelayed(animPlayer, binding.quickActionsRail,
+                com.endiq.turtlelauncher.feature.theme.CustomInterface.enabled()
+                        ? Animations.BounceEnlarge : Animations.FadeIn, 55L);
         addDelayed(animPlayer, binding.launcherFooter, Animations.FadeIn, 165L);
         animPlayer.apply(new AnimPlayer.Entry(binding.playButtonsLayout, Animations.BounceEnlarge));
     }

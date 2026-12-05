@@ -21,7 +21,7 @@ object ThemeEffects {
             val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
             val existing = content.findViewWithTag<StarfieldView>(StarfieldView.TAG_VIEW)
 
-            if (!ThemeManager.pack().starfield) {
+            if (!CustomInterface.enabled() || !ThemeManager.pack().starfield) {
                 existing?.let { content.removeView(it) }
                 return
             }

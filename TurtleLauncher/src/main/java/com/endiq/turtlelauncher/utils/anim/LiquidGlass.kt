@@ -83,7 +83,10 @@ object LiquidGlass {
                 view.background = it
             }
         }
-        val on = AllSettings.glassEffect.getValue()
+        // The custom interface owns the glass layer: with it off every surface keeps its flat
+        // background, whatever the glass switch says.
+        val on = AllSettings.glassEffect.getValue() &&
+            com.endiq.turtlelauncher.feature.theme.CustomInterface.enabled()
         LiquidSheen.setEnabled(view, radiusDp, on)
         if (shown[view] == on) return
         shown[view] = on

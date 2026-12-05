@@ -10,6 +10,7 @@ import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentLauncherBinding
 import com.endiq.turtlelauncher.event.single.PageOpacityChangeEvent
 import com.endiq.turtlelauncher.feature.network.DualChannelNetwork
+import com.endiq.turtlelauncher.feature.update.NewFeatures
 import com.endiq.turtlelauncher.feature.update.UpdateUtils
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.dialog.AppearanceDialog
@@ -179,6 +180,22 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             }
         }
         binding.appearanceAdvancedValue.text = AppearanceDialog.summary(context)
+
+        // One switch for the whole custom skin. It is read while the process attaches, before a
+        // single screen inflates, so this reloads the launcher instead of leaving half the screens
+        // on the old palette - and that reload is also what clears the row's "NEW" tag, because
+        // the user has now seen what the switch does.
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.customInterface,
+            binding.customInterfaceLayout,
+            binding.customInterface
+        ).setOnCheckedChangeListener { _, _, save ->
+            save.onSave()
+            NewFeatures.markSeen("custom_interface")
+            binding.root.post { activity?.recreate() }
+        }
+        NewFeatures.bind(binding.customInterfaceBadge, "custom_interface")
 
         BaseSettingsWrapper(
             context,

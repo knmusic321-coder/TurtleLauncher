@@ -1432,13 +1432,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v27</string>
-    <string name="whats_new_feature_1">🧊 Dock kính ở đáy màn hình chính</string>
-    <string name="whats_new_feature_1_desc">Bốn thao tác nhanh - Điều khiển tùy biến, Cài JAR, Bạn bè và Modpack - giờ nằm thành các ô icon trong một viên kính bo tròn ở đáy màn hình chính, thay cho dải nút dọc mép trái. Ảnh nền chạy xuyên qua dock, các ô đọc như một khối liền, và công tắc trong Cài đặt &gt; Launcher vẫn chuyển mượt viên kính này giữa kính và mặt phẳng.</string>
-    <string name="whats_new_feature_2">👆 Chạm là vào Cài đặt</string>
-    <string name="whats_new_feature_2_desc">Mỗi card trong Cài đặt giờ mở trang của nó ngay khung hình bạn đặt ngón tay xuống. Ô vẫn nhô lên, nhưng không còn chờ nó nữa, nên không phải ấn giữ mới vào được.</string>
-    <string name="whats_new_feature_3">🧹 Discord đã rời khỏi Cài đặt</string>
-    <string name="whats_new_feature_3_desc">Card Discord không còn trong Cài đặt, nên mục này chỉ còn các trang của trình khởi chạy. Discord vẫn ở chỗ dùng nó: màn Bạn bè (liên kết, kết nối lại, hủy liên kết) và Rich Presence trong Cài đặt &gt; Launcher.</string>
+    <string name="whats_new_version">v28</string>
+    <string name="whats_new_feature_1">🎛 Một công tắc cho giao diện tùy chỉnh</string>
+    <string name="whats_new_feature_1_desc">Cài đặt &gt; Launcher giờ có mục Tùy chỉnh giao diện: gói màu, màu nhấn, hình dạng icon, kính mờ và hiệu ứng giao diện nằm sau một công tắc. Tắt là về giao diện tối gốc; bật tắt sẽ tải lại launcher, để cả giao diện đổi theo giá trị mới chứ không đổi nửa số màn hình.</string>
+    <string name="whats_new_feature_2">🆕 Tính năng mới có thẻ đánh dấu</string>
+    <string name="whats_new_feature_2_desc">Tính năng mới của bản phát hành giờ có thẻ MỚI trên dòng cài đặt của nó. Thẻ tự tắt lần đầu bạn mở đúng dòng đó, nên dòng không còn thẻ nghĩa là bạn đã xem rồi.</string>
+    <string name="whats_new_feature_3">🧊 Dock kính nhô lên khi mở</string>
+    <string name="whats_new_feature_3_desc">Khi bật tùy chỉnh giao diện, dock không chỉ mờ dần: nó nhô lên theo nhịp với island, để màn hình chính ráp vào giống các tấm kính.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1844,6 +1844,9 @@
     <!-- Giao diện nâng cao: lớp điều chỉnh nằm dưới các gói giao diện. -->
     <string name="setting_appearance_advanced_title">Giao diện nâng cao</string>
     <string name="setting_appearance_advanced_desc">Bo góc, khoảng cách, cỡ chữ, bề mặt, độ tương phản và chuyển động</string>
+    <string name="setting_custom_interface_title">Tùy chỉnh giao diện</string>
+    <string name="setting_custom_interface_desc">Gói màu, màu nhấn, hình dạng icon, kính mờ và hiệu ứng giao diện trong một công tắc. Tắt là về giao diện tối gốc. Bật tắt sẽ tải lại launcher, để cả giao diện đổi theo giá trị mới chứ không đổi nửa màn hình.</string>
+    <string name="new_badge_label">MỚI</string>
     <string name="appearance_title">Giao diện nâng cao</string>
     <string name="appearance_subtitle">Hình khối, khoảng cách, chữ, bề mặt và chuyển động — áp dụng cho mọi màn hình.</string>
     <string name="appearance_section_shape">Hình khối</string>
