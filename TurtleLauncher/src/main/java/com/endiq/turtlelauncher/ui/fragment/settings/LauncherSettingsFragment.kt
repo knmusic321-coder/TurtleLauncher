@@ -182,18 +182,22 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
         binding.appearanceAdvancedValue.text = AppearanceDialog.summary(context)
 
         // One switch for the whole custom skin. It is read while the process attaches, before a
-        // single screen inflates, so this reloads the launcher instead of leaving half the screens
-        // on the old palette - and that reload is also what clears the row's "NEW" tag, because
-        // the user has now seen what the switch does.
+        // single screen inflates, so recreating the Activity was not enough: the new screens still
+        // read the colour scheme the process resolved at startup. Saving it and closing the
+        // launcher (the reboot tip's confirm kills the process) is what makes the next start read
+        // the new value from the first frame - and flipping the switch is also what clears the
+        // row's "NEW" tag, because the user has now seen what it does.
         SwitchSettingsWrapper(
             context,
             AllSettings.customInterface,
             binding.customInterfaceLayout,
             binding.customInterface
-        ).setOnCheckedChangeListener { _, _, save ->
-            save.onSave()
-            NewFeatures.markSeen("custom_interface")
-            binding.root.post { activity?.recreate() }
+        ).apply {
+            setRequiresReboot()
+            setOnCheckedChangeListener { _, _, save ->
+                save.onSave()
+                NewFeatures.markSeen("custom_interface")
+            }
         }
         NewFeatures.bind(binding.customInterfaceBadge, "custom_interface")
 

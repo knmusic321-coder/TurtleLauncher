@@ -503,7 +503,7 @@
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
     
                 <!-- Master switch for the custom skin. It is read before the launcher inflates,
-                     so flipping it reloads the activity instead of repainting the screens that are
+                     so flipping it closes the launcher instead of repainting the screens that are
                      already built - see feature/theme/CustomInterface. -->
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/customInterface_layout"
@@ -522,13 +522,15 @@
                         android:text="@string/setting_custom_interface_title"
                         android:textColor="@color/turtle_primary_text" />
 
+                    <!-- Beside the title, not at the row's end: the switch sits at the end and,
+                         drawn after this, covered the pill completely. -->
                     <TextView
                         android:id="@+id/customInterface_badge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_alignTop="@+id/customInterface_title"
+                        android:layout_toEndOf="@+id/customInterface_title"
+                        android:layout_marginStart="6dp"
                         android:background="@drawable/background_new_badge"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -557,7 +559,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:checked="true"/>
+                        android:checked="false"/>
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout

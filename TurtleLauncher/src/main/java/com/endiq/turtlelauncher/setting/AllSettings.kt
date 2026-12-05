@@ -325,7 +325,9 @@ class AllSettings {
          *  and the theme effects. Read while the process attaches (see LocaleHelper ->
          *  Settings.refreshSettings), so Settings -> Launcher applies it by reloading the
          *  launcher, not by repainting half a screen. See feature/theme/CustomInterface. */
-        @JvmStatic val customInterface         = BooleanSettingUnit("customInterface", true)
+        /** Master switch for the custom skin (see feature/theme/CustomInterface). Off on a
+         *  fresh install, so the stock launcher is what a new user gets. */
+        @JvmStatic val customInterface         = BooleanSettingUnit("customInterface", false)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)

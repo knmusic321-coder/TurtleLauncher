@@ -1497,11 +1497,11 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v28</string>
+    <string name="whats_new_version">v29</string>
     <string name="whats_new_feature_1">🎛 One switch for the custom interface</string>
-    <string name="whats_new_feature_1_desc">Settings &gt; Launcher now has Custom interface: theme packs, accent colour, icon shape, frosted glass and the theme effects behind one switch. Turning it off keeps the original dark launcher; flipping it reloads the launcher, so the whole interface comes back on the new value instead of half of the screens.</string>
+    <string name="whats_new_feature_1_desc">Settings &gt; Launcher now has Custom interface: theme packs, accent colour, icon shape, frosted glass and the theme effects behind one switch. It is off on a fresh install; turning it on or off saves the value and closes the launcher, so the next start builds every screen with it from the first frame.</string>
     <string name="whats_new_feature_2">🆕 New features are tagged</string>
-    <string name="whats_new_feature_2_desc">A feature added in a release now carries a NEW pill on its settings row. The tag clears itself the first time you open that row, so a row without a tag is one you already found.</string>
+    <string name="whats_new_feature_2_desc">A feature added in a release now carries a NEW pill next to its title in Settings. The tag clears itself the first time you flip that feature\'s switch, so a row without a tag is one you already found.</string>
     <string name="whats_new_feature_3">🧊 The glass dock rises in</string>
     <string name="whats_new_feature_3_desc">With the custom interface on, the dock no longer just fades: it springs up with the island, so the home screen assembles the way the glass panels do.</string>
     <!-- In-game change notice -->
@@ -1920,7 +1920,7 @@
     <string name="setting_appearance_advanced_title">Advanced appearance</string>
     <string name="setting_appearance_advanced_desc">Shape, spacing, text size, surfaces, contrast and motion</string>
     <string name="setting_custom_interface_title">Custom interface</string>
-    <string name="setting_custom_interface_desc">Theme packs, accent, icon shape, frosted glass and the theme effects in one switch. Off keeps the original dark launcher. Flipping it reloads the launcher, so every screen comes back with the new value instead of half of them.</string>
+    <string name="setting_custom_interface_desc">Theme packs, accent, icon shape, frosted glass and the theme effects in one switch. Off (the default) keeps the original dark launcher. The switch is read at startup, so flipping it closes the launcher: open it again and every screen comes back on the new value.</string>
     <string name="new_badge_label">NEW</string>
     <string name="appearance_title">Advanced appearance</string>
     <string name="appearance_subtitle">Shape, spacing, type, surfaces and motion — applied to every screen.</string>

@@ -1432,11 +1432,11 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v28</string>
+    <string name="whats_new_version">v29</string>
     <string name="whats_new_feature_1">🎛 Một công tắc cho giao diện tùy chỉnh</string>
-    <string name="whats_new_feature_1_desc">Cài đặt &gt; Launcher giờ có mục Tùy chỉnh giao diện: gói màu, màu nhấn, hình dạng icon, kính mờ và hiệu ứng giao diện nằm sau một công tắc. Tắt là về giao diện tối gốc; bật tắt sẽ tải lại launcher, để cả giao diện đổi theo giá trị mới chứ không đổi nửa số màn hình.</string>
+    <string name="whats_new_feature_1_desc">Cài đặt &gt; Launcher giờ có mục Tùy chỉnh giao diện: gói màu, màu nhấn, hình dạng icon, kính mờ và hiệu ứng giao diện nằm sau một công tắc. Mặc định là tắt khi mới cài; bật hay tắt đều lưu lại rồi đóng hẳn launcher, nên lần mở sau dựng mọi màn hình theo giá trị mới ngay từ khung đầu.</string>
     <string name="whats_new_feature_2">🆕 Tính năng mới có thẻ đánh dấu</string>
-    <string name="whats_new_feature_2_desc">Tính năng mới của bản phát hành giờ có thẻ MỚI trên dòng cài đặt của nó. Thẻ tự tắt lần đầu bạn mở đúng dòng đó, nên dòng không còn thẻ nghĩa là bạn đã xem rồi.</string>
+    <string name="whats_new_feature_2_desc">Tính năng mới của bản phát hành giờ có thẻ MỚI ngay cạnh tiêu đề trong Cài đặt. Thẻ tự tắt lần đầu bạn gạt công tắc của tính năng đó, nên dòng không còn thẻ nghĩa là bạn đã xem rồi.</string>
     <string name="whats_new_feature_3">🧊 Dock kính nhô lên khi mở</string>
     <string name="whats_new_feature_3_desc">Khi bật tùy chỉnh giao diện, dock không chỉ mờ dần: nó nhô lên theo nhịp với island, để màn hình chính ráp vào giống các tấm kính.</string>
     <!-- Thông báo tính năng khi vào game -->
@@ -1845,7 +1845,7 @@
     <string name="setting_appearance_advanced_title">Giao diện nâng cao</string>
     <string name="setting_appearance_advanced_desc">Bo góc, khoảng cách, cỡ chữ, bề mặt, độ tương phản và chuyển động</string>
     <string name="setting_custom_interface_title">Tùy chỉnh giao diện</string>
-    <string name="setting_custom_interface_desc">Gói màu, màu nhấn, hình dạng icon, kính mờ và hiệu ứng giao diện trong một công tắc. Tắt là về giao diện tối gốc. Bật tắt sẽ tải lại launcher, để cả giao diện đổi theo giá trị mới chứ không đổi nửa màn hình.</string>
+    <string name="setting_custom_interface_desc">Gói màu, màu nhấn, hình dạng icon, kính mờ và hiệu ứng giao diện trong một công tắc. Tắt (mặc định) là giao diện tối gốc. Công tắc chỉ được đọc lúc khởi động, nên bật hay tắt đều đóng hẳn launcher: mở lại là cả giao diện theo giá trị mới.</string>
     <string name="new_badge_label">MỚI</string>
     <string name="appearance_title">Giao diện nâng cao</string>
     <string name="appearance_subtitle">Hình khối, khoảng cách, chữ, bề mặt và chuyển động — áp dụng cho mọi màn hình.</string>
