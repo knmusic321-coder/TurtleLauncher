@@ -753,8 +753,6 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // The glass page holds a WebView: drop it with the activity instead of leaking it.
-        com.endiq.turtlelauncher.utils.anim.LiquidGlassWeb.detach();
         binding.progressLayout.cleanUpObservers();
         ProgressKeeper.removeTaskCountListener(binding.progressLayout);
         ProgressKeeper.removeTaskCountListener(mProgressServiceKeeper);
@@ -884,11 +882,8 @@ public class LauncherActivity extends BaseActivity {
         if (binding == null) return;
         com.endiq.turtlelauncher.utils.anim.GlassEffect.apply(
                 binding.backgroundView, binding.backgroundVideo, binding.glassVeil);
-        // Every card on the home screen is a pane of glass.
+        // Every card on the home screen is a pane of glass, unless Settings -> Liquid glass is off.
         com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
-        // Optional WebGL panes under the launcher's screens: Settings -> Liquid glass.
-        com.endiq.turtlelauncher.utils.anim.LiquidGlassWeb.apply(
-                this, binding.getRoot(), binding.backgroundView);
     }
 
     @Subscribe()

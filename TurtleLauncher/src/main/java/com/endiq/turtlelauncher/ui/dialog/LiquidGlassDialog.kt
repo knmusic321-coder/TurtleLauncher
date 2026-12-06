@@ -15,16 +15,14 @@ import com.endiq.turtlelauncher.setting.Settings
 import com.endiq.turtlelauncher.setting.unit.FloatSettingUnit
 import com.endiq.turtlelauncher.ui.miuix.MiuixSlider
 import com.endiq.turtlelauncher.ui.miuix.MiuixTheme
-import com.endiq.turtlelauncher.utils.anim.LiquidGlassWeb
 import java.util.Locale
 
 /**
- * Advanced parameters of the liquid glass drawn by the WebGL library.
+ * Advanced parameters of the liquid glass the launcher draws.
  *
- * The library exposes ten shader uniforms (edge, rim and base refraction, their falloff
- * distances, the corner boost, the ripple, the blur and the tint). They are persisted as
- * float settings and handed to the page as `window.glassControls`, which is exactly the
- * object the library reads while it renders - so a slider changes the pane on the spot.
+ * Nine values drive the pane (edge bend, rim and base shade, their falloff, the corner light,
+ * the blur and the tint). They are persisted as float settings; the launcher reads them on its
+ * next refresh, so the panes come back with the new numbers instead of needing a restart.
  */
 object LiquidGlassDialog {
 
@@ -43,7 +41,6 @@ object LiquidGlassDialog {
         Spec(AllSettings.liquidGlassRimDistance, R.string.liquid_glass_rim_distance, 0.1f, 2f),
         Spec(AllSettings.liquidGlassBaseDistance, R.string.liquid_glass_base_distance, 0.05f, 0.3f),
         Spec(AllSettings.liquidGlassCornerBoost, R.string.liquid_glass_corner_boost, 0f, 0.1f),
-        Spec(AllSettings.liquidGlassRipple, R.string.liquid_glass_ripple, 0f, 0.5f),
         Spec(AllSettings.liquidGlassBlurRadius, R.string.liquid_glass_blur_radius, 1f, 15f),
         Spec(AllSettings.liquidGlassTintOpacity, R.string.liquid_glass_tint_opacity, 0f, 1f)
     )
@@ -119,20 +116,18 @@ object LiquidGlassDialog {
             .show()
     }
 
-    /** One write for the whole decision, then the page reads the new values on the spot. */
+    /** One write for the whole decision; the launcher rebuilds its panes on the next refresh. */
     private fun save(knobs: List<Knob>) {
         val first = knobs.first()
         var batch = first.spec.unit.put(first.draft)
         knobs.drop(1).forEach { batch = batch.put(it.spec.unit, it.draft) }
         batch.save()
-        LiquidGlassWeb.refreshParams()
     }
 
-    /** Puts every parameter back to the library's own default. */
+    /** Puts every parameter back to its default. */
     @JvmStatic
     fun reset() {
         SPECS.forEach { it.unit.reset() }
-        LiquidGlassWeb.refreshParams()
     }
 
     /** Short value line for the settings row, so the sheet is not a mystery door. */

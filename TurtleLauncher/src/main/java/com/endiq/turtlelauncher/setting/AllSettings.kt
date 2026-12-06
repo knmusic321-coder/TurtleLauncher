@@ -321,12 +321,11 @@ class AllSettings {
         @JvmStatic val animationExit            = StringSettingUnit("animationExit", "slide_up")
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
         // ── Liquid glass (Settings -> Liquid glass) ─────────────────────────────
-        /** Draws the launcher's glass panes with the WebGL library in assets/liquid_glass
-         *  instead of the flat native gradient. Read while the process attaches, so turning it
-         *  on or off closes the launcher and the next start builds the page. */
+        /** Draws the launcher's cards as panes of glass (utils/anim/GlassPaneDrawable). Read on
+         *  every refresh of the home screen, so turning it on or off never closes the launcher. */
         @JvmStatic val liquidGlass              = BooleanSettingUnit("liquidGlass", false)
-        /** Shader parameters, handed to the page as window.glassControls - see
-         *  utils/anim/LiquidGlassWeb and ui/dialog/LiquidGlassDialog. */
+        /** Shape of the pane - see utils/anim/GlassPaneDrawable and
+         *  ui/dialog/LiquidGlassDialog. */
         @JvmStatic val liquidGlassEdgeIntensity  = FloatSettingUnit("liquidGlassEdgeIntensity", 0.02f)
         @JvmStatic val liquidGlassRimIntensity   = FloatSettingUnit("liquidGlassRimIntensity", 0.08f)
         @JvmStatic val liquidGlassBaseIntensity  = FloatSettingUnit("liquidGlassBaseIntensity", 0.02f)
@@ -334,7 +333,6 @@ class AllSettings {
         @JvmStatic val liquidGlassRimDistance     = FloatSettingUnit("liquidGlassRimDistance", 0.8f)
         @JvmStatic val liquidGlassBaseDistance   = FloatSettingUnit("liquidGlassBaseDistance", 0.15f)
         @JvmStatic val liquidGlassCornerBoost    = FloatSettingUnit("liquidGlassCornerBoost", 0.05f)
-        @JvmStatic val liquidGlassRipple         = FloatSettingUnit("liquidGlassRipple", 0.1f)
         @JvmStatic val liquidGlassBlurRadius     = FloatSettingUnit("liquidGlassBlurRadius", 7f)
         @JvmStatic val liquidGlassTintOpacity    = FloatSettingUnit("liquidGlassTintOpacity", 0.3f)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)

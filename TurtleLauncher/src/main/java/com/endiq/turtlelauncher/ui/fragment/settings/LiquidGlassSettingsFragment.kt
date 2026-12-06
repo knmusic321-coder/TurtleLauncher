@@ -15,12 +15,11 @@ import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.SwitchSettingsWrapp
 import com.endiq.turtlelauncher.utils.ZHTools
 
 /**
- * Liquid glass: the WebGL pane from `assets/liquid_glass` and its shader parameters.
+ * Liquid glass: the panes the launcher draws natively, and their parameters.
  *
- * The switch is read while the process attaches, like the rest of the home chrome, so turning it
- * on or off closes the launcher (the reboot tip's confirm) and the next start builds the page.
- * The parameters are live: the sheet hands them to the running page, so a slider moves the glass
- * without a restart.
+ * The switch is read when the home screen is refreshed, so it takes effect without closing the
+ * launcher - no reboot tip, no kill. The parameters are read the same way, so the panes are
+ * rebuilt with the new values the next time the screen is shown.
  */
 class LiquidGlassSettingsFragment : AbstractSettingsFragment(
     R.layout.settings_fragment_liquid_glass, SettingCategory.LIQUID_GLASS
@@ -52,7 +51,6 @@ class LiquidGlassSettingsFragment : AbstractSettingsFragment(
             binding.liquidGlassLayout,
             binding.liquidGlass
         ).apply {
-            setRequiresReboot()
             setOnCheckedChangeListener { _, _, save ->
                 save.onSave()
                 NewFeatures.markSeen("liquid_glass")

@@ -1438,9 +1438,9 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v31</string>
+    <string name="whats_new_version">v32</string>
     <string name="whats_new_feature_1">🧊 Kính lỏng vẽ bằng WebGL</string>
-    <string name="whats_new_feature_1_desc">Cài đặt có nhóm mới Liquid glass: vẽ các tấm kính của launcher bằng thư viện WebGL trong assets/liquid_glass, nên mép kính khúc xạ ảnh nền thật và 10 thông số shader chỉnh được trong Thông số nâng cao. Mặc định tắt khi mới cài; công tắc chỉ đọc lúc khởi động, nên bật hay tắt đều đóng hẳn launcher.</string>
+    <string name="whats_new_feature_1_desc">Liquid glass giờ được vẽ ngay trên máy: mỗi thẻ tự làm mờ ảnh nền phía sau và bẻ cong ở mép, không còn WebView ở giữa. Công tắc có hiệu lực mà không phải khởi động lại launcher, các giá trị trong Thông số nâng cao được lưu và áp lên tấm kính.</string>
     <string name="whats_new_feature_2">🔈 Ảnh nền và video trong bảng có âm lượng riêng</string>
     <string name="whats_new_feature_2_desc">Ảnh nền trình khởi chạy tùy chỉnh giờ có thanh âm lượng cho video nền và một video riêng cho bảng, kèm âm lượng, tắt tiếng và nhấn giữ để xoá, nên bảng phát video tách khỏi ảnh nền.</string>
     <string name="whats_new_feature_3">🧭 Một giao diện, dock dời lên trên</string>
@@ -1850,16 +1850,16 @@
     <string name="setting_appearance_advanced_desc">Bo góc, khoảng cách, cỡ chữ, bề mặt, độ tương phản và chuyển động</string>
     <string name="new_badge_label">MỚI</string>
 
-    <!-- Liquid glass: thư viện WebGL trong assets/liquid_glass. -->
+    <!-- Liquid glass: các tấm kính vẽ ngay trên máy, xem utils/anim/GlassPaneDrawable. -->
     <string name="settings_row_liquid_glass_title">Liquid glass</string>
-    <string name="settings_row_liquid_glass_desc">Kính WebGL, thông số shader</string>
+    <string name="settings_row_liquid_glass_desc">Kính bẻ cong ảnh nền, chỉnh trực tiếp</string>
     <string name="setting_category_liquid_glass">Liquid glass</string>
-    <string name="setting_liquid_glass_title">Tấm kính WebGL</string>
-    <string name="setting_liquid_glass_desc">Vẽ kính của launcher bằng thư viện WebGL trong assets/liquid_glass: mép kính khúc xạ thật, viền sáng, góc sáng và gợn sóng thay cho dải màu phẳng. Tắt (mặc định) là dùng tấm kính gốc. Công tắc chỉ đọc lúc khởi động, nên bật hay tắt đều đóng hẳn launcher.</string>
+    <string name="setting_liquid_glass_title">Tấm kính</string>
+    <string name="setting_liquid_glass_desc">Vẽ các thẻ của launcher thành tấm kính: ảnh nền phía sau mỗi tấm được làm mờ và bẻ cong ở mép, rồi phủ lớp màu để chữ vẫn đọc được. Công tắc có hiệu lực ngay lần sau khi mở lại màn hình chính, không phải khởi động lại.</string>
     <string name="setting_liquid_glass_advanced_title">Thông số nâng cao</string>
-    <string name="setting_liquid_glass_advanced_desc">Mười giá trị shader: khúc xạ ở mép, viền và đáy, độ loang của chúng, góc sáng, gợn sóng, độ mờ và độ phủ màu.</string>
+    <string name="setting_liquid_glass_advanced_desc">Chín giá trị: độ bẻ cong ở mép, viền và đáy, độ loang của chúng, sáng ở góc, độ mờ và độ phủ màu.</string>
     <string name="setting_liquid_glass_reset_title">Đặt lại thông số</string>
-    <string name="setting_liquid_glass_reset_desc">Đưa cả mười giá trị shader về mặc định của thư viện.</string>
+    <string name="setting_liquid_glass_reset_desc">Đưa cả chín giá trị về mặc định.</string>
     <string name="liquid_glass_summary">Mép %1$s · Mờ %2$s · Màu %3$s</string>
     <string name="liquid_glass_edge_intensity">Cường độ mép</string>
     <string name="liquid_glass_rim_intensity">Cường độ viền</string>
@@ -1868,7 +1868,6 @@
     <string name="liquid_glass_rim_distance">Khoảng loang ở viền</string>
     <string name="liquid_glass_base_distance">Khoảng loang ở đáy</string>
     <string name="liquid_glass_corner_boost">Sáng ở góc</string>
-    <string name="liquid_glass_ripple">Gợn sóng</string>
     <string name="liquid_glass_blur_radius">Bán kính mờ</string>
     <string name="liquid_glass_tint_opacity">Độ phủ màu</string>
     <string name="appearance_title">Giao diện nâng cao</string>

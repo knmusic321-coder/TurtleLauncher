@@ -76,7 +76,8 @@ require(activity, "LiquidGlass.panel(mGameMenuBinding.getRoot())",
 # The surfaces themselves have to change, not only the light on top of them.
 glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
 require(glass, "TransitionDrawable", "the cross-fade between the original and the glass surface")
-require(glass, "LiquidSheen.setEnabled(view, radiusDp, true)", "the glass panes staying on")
+require(glass, "LiquidSheen.setEnabled(view, radiusDp, on)", "the sheen following the switch")
+require(glass, "GlassPaneDrawable", "the panes sampling the wallpaper")
 require(glass, "R.id.play_button", "the Play button turning into glass")
 require(glass, "startTransition(260)", "the in-place cross-fade")
 
