@@ -1438,7 +1438,7 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v30</string>
+    <string name="whats_new_version">v31</string>
     <string name="whats_new_feature_1">🧊 Kính lỏng vẽ bằng WebGL</string>
     <string name="whats_new_feature_1_desc">Cài đặt có nhóm mới Liquid glass: vẽ các tấm kính của launcher bằng thư viện WebGL trong assets/liquid_glass, nên mép kính khúc xạ ảnh nền thật và 10 thông số shader chỉnh được trong Thông số nâng cao. Mặc định tắt khi mới cài; công tắc chỉ đọc lúc khởi động, nên bật hay tắt đều đóng hẳn launcher.</string>
     <string name="whats_new_feature_2">🔈 Ảnh nền và video trong bảng có âm lượng riêng</string>

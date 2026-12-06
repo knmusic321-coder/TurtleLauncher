@@ -263,16 +263,17 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
-            <!-- Glass dock at the top of the left panel: the four quick actions sit as
-                 icon tiles inside one rounded glass pill, right under the island, with the
-                 wallpaper reading through it, instead of a rail down an edge.
+            <!-- Glass dock at the bottom of the left panel, just above the footer: the four
+                 quick actions sit as icon tiles inside one rounded glass pill. It used to
+                 float across the top of the panel, right over the wallpaper art; the bottom
+                 row keeps the picture clear and the buttons inside thumb reach.
                  Same id as the old rail, so the wiring and the entry animations keep
                  working - only the shape and the place changed. -->
             <LinearLayout
                 android:id="@+id/quick_actions_rail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
+                android:layout_marginBottom="@dimen/space_xs"
                 android:background="@drawable/background_home_dock"
                 android:elevation="12dp"
                 android:gravity="center_vertical"
@@ -280,9 +281,9 @@
                 android:paddingStart="@dimen/space_s"
                 android:paddingEnd="@dimen/space_xs"
                 android:paddingVertical="@dimen/space_xs"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                app:layout_constraintStart_toStartOf="parent">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -400,8 +401,8 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="@dimen/space_s"
                 android:scrollbars="none"
-                app:layout_constraintBottom_toTopOf="@id/launcher_footer"
-                app:layout_constraintTop_toBottomOf="@id/quick_actions_rail"
+                app:layout_constraintBottom_toTopOf="@id/quick_actions_rail"
+                app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
 

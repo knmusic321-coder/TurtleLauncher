@@ -146,9 +146,12 @@
                         android:text="@string/setting_liquid_glass_advanced_title"
                         android:textColor="@color/turtle_primary_text" />
 
+                    <!-- Full width: a 0dp child of a RelativeLayout with only
+                         alignParentStart collapses to nothing, which hid both the
+                         description and the live values of the ten shader parameters. -->
                     <TextView
                         android:id="@+id/liquidGlassAdvanced_summary"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/liquidGlassAdvanced_title"
                         android:layout_alignParentStart="true"
@@ -157,7 +160,7 @@
 
                     <TextView
                         android:id="@+id/liquidGlassAdvanced_value"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/liquidGlassAdvanced_summary"
                         android:layout_alignParentStart="true"

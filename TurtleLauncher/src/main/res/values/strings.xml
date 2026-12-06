@@ -1503,7 +1503,7 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v30</string>
+    <string name="whats_new_version">v31</string>
     <string name="whats_new_feature_1">🧊 Liquid glass, drawn by WebGL</string>
     <string name="whats_new_feature_1_desc">Settings has a new group, Liquid glass: it draws the launcher panes with the WebGL library in assets/liquid_glass, so the edges really refract the wallpaper and ten shader values can be tuned in Advanced parameters. It is off on a fresh install; the switch is read at startup, so flipping it closes the launcher.</string>
     <string name="whats_new_feature_2">🔈 Wallpaper and panel clips with their own volume</string>

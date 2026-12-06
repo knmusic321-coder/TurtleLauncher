@@ -7,6 +7,8 @@ import android.graphics.drawable.TransitionDrawable
 import android.view.View
 import android.view.ViewGroup
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.feature.background.BackgroundManager
+import com.endiq.turtlelauncher.feature.background.BackgroundType
 import com.endiq.turtlelauncher.setting.AllSettings
 import java.util.WeakHashMap
 
@@ -50,7 +52,7 @@ object LiquidGlass {
     @JvmStatic
     fun refresh(root: View?) {
         if (root == null) return
-        walk(root)
+        walk(root, webGlPanes())
     }
 
     /**
@@ -60,24 +62,28 @@ object LiquidGlass {
     @JvmStatic
     fun panel(root: View?) {
         if (root == null) return
-        apply(root, 26f)
-        walk(root)
+        apply(root, 26f, false)
+        walk(root, false)
     }
 
-    private fun walk(view: View) {
+    /** True while the WebGL page owns the panes: only with the switch on and no background clip. */
+    private fun webGlPanes(): Boolean = AllSettings.liquidGlass.getValue() &&
+        !BackgroundManager.hasBackgroundVideo(BackgroundType.MAIN_MENU)
+
+    private fun walk(view: View, lighter: Boolean) {
         val radius = surfaces[view.id]
-        if (radius != null) apply(view, radius)
+        if (radius != null) apply(view, radius, lighter)
         if (view is ViewGroup) {
-            for (index in 0 until view.childCount) walk(view.getChildAt(index))
+            for (index in 0 until view.childCount) walk(view.getChildAt(index), lighter)
         }
     }
 
-    private fun apply(view: View, radiusDp: Float) {
+    private fun apply(view: View, radiusDp: Float, lighter: Boolean) {
         val radius = radiusDp * view.resources.displayMetrics.density
         val accent = view.id == R.id.play_button
         val transition = layered.getOrPut(view) {
             val original = view.background ?: ColorDrawable(Color.TRANSPARENT)
-            val glass = pane(radius, accent)
+            val glass = if (lighter && !accent) paneOverWeb(radius) else pane(radius, accent)
             TransitionDrawable(arrayOf(original, glass)).also {
                 it.isCrossFadeEnabled = true
                 view.background = it
@@ -90,6 +96,22 @@ object LiquidGlass {
         shown[view] = true
         transition.startTransition(260)
     }
+
+    /**
+     * The wash the surface keeps while the WebGL pane is drawn right underneath it.
+     *
+     * The page paints the refracted wallpaper and the rim light; this layer is only the
+     * darkening that keeps the white labels readable, so it stays thin enough for the
+     * refraction to read through instead of covering it like the solid pane did.
+     */
+    private fun paneOverWeb(radius: Float): GradientDrawable =
+        GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x4D0C110C, 0x730C110C)
+        ).apply {
+            cornerRadius = radius
+            setStroke((radius * 0.05f).coerceAtLeast(2f).toInt(), 0x8CFFFFFF.toInt())
+        }
 
     /**
      * The glass layer: a translucent milky fill that lets the wallpaper through, with a bright

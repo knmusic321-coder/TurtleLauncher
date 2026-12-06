@@ -58,6 +58,8 @@ object LiquidGlassWeb {
     private var pageLoaded = false
     /** The scene already drawn: a resume with the same wallpaper and layout re-sends nothing. */
     private var lastScene: String? = null
+    /** Wallpaper not decoded yet: the scene is retried for a few seconds, then left alone. */
+    private var sceneAttempts = 0
 
     /**
      * Applies the current setting to [root]: attaches the page, refreshes it, or removes it.
@@ -99,6 +101,7 @@ object LiquidGlassWeb {
         host = null
         wallpaperView = null
         lastScene = null
+        sceneAttempts = 0
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -109,6 +112,7 @@ object LiquidGlassWeb {
         wallpaperView = wallpaper
         pageLoaded = false
         lastScene = null
+        sceneAttempts = 0
 
         page.setBackgroundColor(Color.TRANSPARENT)
         page.setLayerType(View.LAYER_TYPE_HARDWARE, null)
@@ -160,9 +164,18 @@ object LiquidGlassWeb {
         if (!pageLoaded) return
         root.post {
             if (web !== page) return@post
-            val paper = wallpaperView
-            val bitmap = paper?.let { ImageUtils.getBitmapFromImageView(it) }
-            if (paper == null || bitmap == null) return@post
+            val paper = wallpaperView ?: return@post
+            val bitmap = ImageUtils.getBitmapFromImageView(paper)
+            if (bitmap == null) {
+                // Glide loads the wallpaper asynchronously with a cross-fade, so the first
+                // attempt usually runs before the drawable exists. Keep asking for a few
+                // seconds instead of leaving the native panes up until the next resume.
+                if (sceneAttempts++ < 20) {
+                    root.postDelayed({ if (web === page) sendScene() }, 250L)
+                }
+                return@post
+            }
+            sceneAttempts = 0
 
             val panels = panelsJson(root)
             val scene = System.identityHashCode(bitmap).toString() + "|" + panels
