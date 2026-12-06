@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -52,12 +54,14 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
     private var openDocumentLauncher: ActivityResultLauncher<Array<String>>? = null
     private var backgroundType: BackgroundType = BackgroundType.MAIN_MENU
     private var videoPicker: ActivityResultLauncher<String>? = null
+    private var panelVideoPicker: ActivityResultLauncher<String>? = null
     /** Guards the loop switch while its value is being loaded from storage. */
     private var updatingVideoUi = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         registerVideoPicker()
+        registerPanelVideoPicker()
         openDocumentLauncher = registerForActivityResult<Array<String>, Uri>(ActivityResultContracts.OpenDocument()) { result: Uri? ->
             result?.let { uri ->
                 val dialog = ZHTools.showTaskRunningDialog(requireContext())
@@ -81,6 +85,12 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
     private fun registerVideoPicker() {
         videoPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             uri?.let { importVideo(it) }
+        }
+    }
+
+    private fun registerPanelVideoPicker() {
+        panelVideoPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            uri?.let { importPanelVideo(it) }
         }
     }
 
@@ -211,6 +221,27 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                 }
             }
 
+            // Volume, not only mute: both clips can be turned down without silencing them.
+            videoVolumeSeek.setOnSeekBarChangeListener(
+                volumeWatcher(videoVolumeValue) { volume ->
+                    BackgroundManager.setVideoVolume(BackgroundType.MAIN_MENU, volume)
+                })
+            panelVolumeSeek.setOnSeekBarChangeListener(
+                volumeWatcher(panelVolumeValue) { volume ->
+                    BackgroundManager.setPanelMediaVolume(volume)
+                })
+
+            // The panel clip is its own background video: separate file, own sound, own mute.
+            panelVideoButton.setOnClickListener { panelVideoPicker?.launch("video/*") }
+            panelVideoButton.setOnLongClickListener {
+                if (BackgroundManager.getPanelMediaType() == BackgroundManager.PANEL_MEDIA_VIDEO) {
+                    BackgroundManager.setPanelMedia(null, null)
+                    EventBus.getDefault().post(MainBackgroundChangeEvent())
+                    refreshPanelMediaText()
+                }
+                true
+            }
+
             actionBar.apply {
                 pasteButton.setOnClickListener { _: View? ->
                     backgroundMap[backgroundType] = NULL
@@ -325,6 +356,67 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
         }.execute()
     }
 
+    /**
+     * The seek listener shared by both clips: it shows the level in [value], stores it and
+     * lets the playing player pick it up without restarting the clip.
+     */
+    private fun volumeWatcher(
+        value: TextView,
+        save: (Int) -> Unit
+    ): SeekBar.OnSeekBarChangeListener = object : SeekBar.OnSeekBarChangeListener {
+        override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+            if (!fromUser || updatingVideoUi) return
+            value.text = "$progress%"
+            save(progress)
+            EventBus.getDefault().post(
+                com.endiq.turtlelauncher.event.value.VideoSoundChangeEvent()
+            )
+        }
+
+        override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+        override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+    }
+
+    /** Copies the picked clip and makes it the launch panel's own background video. */
+    private fun importPanelVideo(uri: Uri) {
+        val context = requireContext()
+        val appContext = context.applicationContext
+        val dialog = ZHTools.showTaskRunningDialog(context)
+        Task.runTask {
+            BackgroundManager.importPanelMedia(appContext, uri, true)
+        }.ended(TaskExecutors.getAndroidUI()) {
+            if (!isAdded) return@ended
+            EventBus.getDefault().post(MainBackgroundChangeEvent())
+            EventBus.getDefault().post(com.endiq.turtlelauncher.event.value.VideoSoundChangeEvent())
+            refreshPanelMediaText()
+            Toast.makeText(
+                requireActivity(),
+                getString(R.string.custom_background_panel_video_selected,
+                    BackgroundManager.getPanelMedia()?.name ?: ""),
+                Toast.LENGTH_LONG
+            ).show()
+        }.onThrowable { error ->
+            if (!isAdded) return@onThrowable
+            Toast.makeText(
+                requireActivity(),
+                getString(R.string.custom_background_video_failed, error.message ?: ""),
+                Toast.LENGTH_LONG
+            ).show()
+        }.finallyTask(TaskExecutors.getAndroidUI()) {
+            dialog.dismiss()
+        }.execute()
+    }
+
+    /** Says which clip the launch panel is playing right now. */
+    private fun refreshPanelMediaText() {
+        val media = BackgroundManager.getPanelMedia()
+        binding.panelMediaStatusText.text = if (media != null) {
+            getString(R.string.custom_background_panel_selected, media.name)
+        } else {
+            getString(R.string.custom_background_panel_none)
+        }
+    }
+
     private fun removeVideo() {
         val hadVideo = BackgroundManager.hasBackgroundVideo(BackgroundType.MAIN_MENU)
         BackgroundManager.setBackgroundVideo(BackgroundType.MAIN_MENU, null)
@@ -340,7 +432,11 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
         binding.videoBackgroundButton.visibility = visibility
         binding.videoLoopRow.visibility = visibility
         binding.videoMuteRow.visibility = visibility
+        binding.videoVolumeRow.visibility = visibility
         binding.panelMediaMuteRow.visibility = visibility
+        binding.panelVolumeRow.visibility = visibility
+        binding.panelVideoButton.visibility = visibility
+        binding.panelMediaStatusText.visibility = visibility
         binding.videoStatusText.visibility = visibility
         if (!isMainMenu) return
 
@@ -349,7 +445,14 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
         binding.videoLoopSwitch.isChecked = BackgroundManager.isVideoLoopEnabled(BackgroundType.MAIN_MENU)
         binding.videoMuteSwitch.isChecked = BackgroundManager.isVideoMuted(BackgroundType.MAIN_MENU)
         binding.panelMediaMuteSwitch.isChecked = BackgroundManager.isPanelMediaMuted()
+        val wallpaperVolume = BackgroundManager.getVideoVolume(BackgroundType.MAIN_MENU)
+        binding.videoVolumeSeek.progress = wallpaperVolume
+        binding.videoVolumeValue.text = "$wallpaperVolume%"
+        val panelVolume = BackgroundManager.getPanelMediaVolume()
+        binding.panelVolumeSeek.progress = panelVolume
+        binding.panelVolumeValue.text = "$panelVolume%"
         updatingVideoUi = false
+        refreshPanelMediaText()
         binding.videoStatusText.text = if (video != null) {
             getString(R.string.custom_background_video_selected, video.name)
         } else {

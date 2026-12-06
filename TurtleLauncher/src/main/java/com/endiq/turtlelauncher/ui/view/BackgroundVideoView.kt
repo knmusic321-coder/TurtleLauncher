@@ -33,6 +33,7 @@ class BackgroundVideoView @JvmOverloads constructor(
     private var pendingFile: File? = null
     private var pendingLoop = true
     private var muted = false
+    private var volumePercent = 100
     private var videoWidth = 0
     private var videoHeight = 0
 
@@ -73,8 +74,8 @@ class BackgroundVideoView @JvmOverloads constructor(
             mediaPlayer.setDataSource(file.absolutePath)
             mediaPlayer.setSurface(surface ?: return@runCatching)
             mediaPlayer.isLooping = loop
-            val volume = if (muted) 0f else 1f
-            mediaPlayer.setVolume(volume, volume)
+            val level = level()
+            mediaPlayer.setVolume(level, level)
             mediaPlayer.setOnVideoSizeChangedListener { _, width, height ->
                 updateCoverTransform(width, height)
             }
@@ -88,16 +89,33 @@ class BackgroundVideoView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * The clip's own soundtrack level, 0-100. Each clip keeps its own value, so the
+     * wallpaper clip and the launch-panel clip are turned up or down independently.
+     */
+    fun setVolumePercent(percent: Int) {
+        volumePercent = percent.coerceIn(0, 100)
+        applyLevel()
+    }
+
+    fun getVolumePercent(): Int = volumePercent
+
     /** Turns this view's soundtrack off (or back on) without restarting the clip. */
     fun setMuted(muted: Boolean) {
         this.muted = muted
-        runCatching {
-            val volume = if (muted) 0f else 1f
-            player?.setVolume(volume, volume)
-        }
+        applyLevel()
     }
 
     fun isMuted(): Boolean = muted
+
+    private fun level(): Float = if (muted) 0f else volumePercent / 100f
+
+    private fun applyLevel() {
+        runCatching {
+            val level = level()
+            player?.setVolume(level, level)
+        }
+    }
 
     fun pausePlayback() {
         runCatching {

@@ -26,6 +26,8 @@ object BackgroundManager {
     private const val VIDEO_SUFFIX = "_VIDEO"
     private const val VIDEO_LOOP_SUFFIX = "_VIDEO_LOOP"
     private const val VIDEO_MUTED_SUFFIX = "_VIDEO_MUTED"
+    private const val VIDEO_VOLUME_SUFFIX = "_VIDEO_VOLUME"
+    private const val PANEL_MEDIA_VOLUME = "PANEL_MEDIA_VOLUME"
     private val VIDEO_EXTENSIONS = listOf("mp4", "webm", "mkv", "m4v", "3gp", "mov")
 
     private val defaultProperties: Properties
@@ -36,6 +38,7 @@ object BackgroundManager {
                 properties.setProperty(type.name + VIDEO_SUFFIX, NULL)
                 properties.setProperty(type.name + VIDEO_LOOP_SUFFIX, "true")
                 properties.setProperty(type.name + VIDEO_MUTED_SUFFIX, "false")
+                properties.setProperty(type.name + VIDEO_VOLUME_SUFFIX, "100")
             }
             return properties
         }
@@ -156,6 +159,22 @@ object BackgroundManager {
         saveProperties(props)
     }
 
+    /**
+     * The clip's own soundtrack level (0-100), independent of its mute flag. Each surface
+     * keeps its value, so turning the wallpaper clip down never touches the panel clip.
+     */
+    @JvmStatic
+    fun getVideoVolume(backgroundType: BackgroundType): Int =
+        properties.getProperty(backgroundType.name + VIDEO_VOLUME_SUFFIX)
+            ?.toIntOrNull()?.coerceIn(0, 100) ?: 100
+
+    @JvmStatic
+    fun setVideoVolume(backgroundType: BackgroundType, volume: Int) {
+        val props = properties
+        props.setProperty(backgroundType.name + VIDEO_VOLUME_SUFFIX, volume.coerceIn(0, 100).toString())
+        saveProperties(props)
+    }
+
     /** Pass `null` (or a blank name) to remove the video background of [backgroundType]. */
     @JvmStatic
     fun setBackgroundVideo(backgroundType: BackgroundType, fileName: String?) {
@@ -199,6 +218,18 @@ object BackgroundManager {
         if (media.parentFile?.canonicalFile != PathManager.DIR_BACKGROUND.canonicalFile) return null
         if (!media.isFile) return null
         return if (type == PANEL_MEDIA_VIDEO) media.takeIf { isVideo(it) } else media
+    }
+
+    /** The panel clip's own soundtrack level (0-100), independent of the wallpaper clip. */
+    @JvmStatic
+    fun getPanelMediaVolume(): Int =
+        properties.getProperty(PANEL_MEDIA_VOLUME)?.toIntOrNull()?.coerceIn(0, 100) ?: 100
+
+    @JvmStatic
+    fun setPanelMediaVolume(volume: Int) {
+        val props = properties
+        props.setProperty(PANEL_MEDIA_VOLUME, volume.coerceIn(0, 100).toString())
+        saveProperties(props)
     }
 
     /** Sound of the launch panel's clip, independent of the main-menu clip's sound. */

@@ -2,6 +2,7 @@ package com.endiq.turtlelauncher.setting
 
 import com.endiq.turtlelauncher.context.ContextExecutor
 import com.endiq.turtlelauncher.setting.unit.BooleanSettingUnit
+import com.endiq.turtlelauncher.setting.unit.FloatSettingUnit
 import com.endiq.turtlelauncher.setting.unit.IntSettingUnit
 import com.endiq.turtlelauncher.setting.unit.LongSettingUnit
 import com.endiq.turtlelauncher.setting.unit.StringSettingUnit
@@ -319,15 +320,23 @@ class AllSettings {
         /** Screen exit animation - see com.endiq.turtlelauncher.utils.anim.ExitTransition. */
         @JvmStatic val animationExit            = StringSettingUnit("animationExit", "slide_up")
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
-        /** Frosted-glass backdrop: blur the wallpaper and lay a faint veil over the video. */
-        @JvmStatic val glassEffect              = BooleanSettingUnit("glassEffect", true)
-        /** Master switch for the custom skin: theme packs, accent, icon shape, frosted glass
-         *  and the theme effects. Read while the process attaches (see LocaleHelper ->
-         *  Settings.refreshSettings), so Settings -> Launcher applies it by reloading the
-         *  launcher, not by repainting half a screen. See feature/theme/CustomInterface. */
-        /** Master switch for the custom skin (see feature/theme/CustomInterface). Off on a
-         *  fresh install, so the stock launcher is what a new user gets. */
-        @JvmStatic val customInterface         = BooleanSettingUnit("customInterface", false)
+        // ── Liquid glass (Settings -> Liquid glass) ─────────────────────────────
+        /** Draws the launcher's glass panes with the WebGL library in assets/liquid_glass
+         *  instead of the flat native gradient. Read while the process attaches, so turning it
+         *  on or off closes the launcher and the next start builds the page. */
+        @JvmStatic val liquidGlass              = BooleanSettingUnit("liquidGlass", false)
+        /** Shader parameters, handed to the page as window.glassControls - see
+         *  utils/anim/LiquidGlassWeb and ui/dialog/LiquidGlassDialog. */
+        @JvmStatic val liquidGlassEdgeIntensity  = FloatSettingUnit("liquidGlassEdgeIntensity", 0.02f)
+        @JvmStatic val liquidGlassRimIntensity   = FloatSettingUnit("liquidGlassRimIntensity", 0.08f)
+        @JvmStatic val liquidGlassBaseIntensity  = FloatSettingUnit("liquidGlassBaseIntensity", 0.02f)
+        @JvmStatic val liquidGlassEdgeDistance   = FloatSettingUnit("liquidGlassEdgeDistance", 0.2f)
+        @JvmStatic val liquidGlassRimDistance     = FloatSettingUnit("liquidGlassRimDistance", 0.8f)
+        @JvmStatic val liquidGlassBaseDistance   = FloatSettingUnit("liquidGlassBaseDistance", 0.15f)
+        @JvmStatic val liquidGlassCornerBoost    = FloatSettingUnit("liquidGlassCornerBoost", 0.05f)
+        @JvmStatic val liquidGlassRipple         = FloatSettingUnit("liquidGlassRipple", 0.1f)
+        @JvmStatic val liquidGlassBlurRadius     = FloatSettingUnit("liquidGlassBlurRadius", 7f)
+        @JvmStatic val liquidGlassTintOpacity    = FloatSettingUnit("liquidGlassTintOpacity", 0.3f)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)

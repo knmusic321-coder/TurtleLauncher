@@ -326,6 +326,8 @@ public class MainMenuFragment extends FragmentWithAnim {
             binding.panelMediaVideo.setVisibility(View.VISIBLE);
             // The panel clip has its own mute flag: muting the wallpaper clip leaves this one alone.
             binding.panelMediaVideo.setMuted(BackgroundManager.isPanelMediaMuted());
+            // The panel clip keeps its own soundtrack level, set in Custom background.
+            binding.panelMediaVideo.setVolumePercent(BackgroundManager.getPanelMediaVolume());
             binding.panelMediaVideo.play(media, true);
         } else {
             binding.panelMediaImage.setVisibility(View.VISIBLE);
@@ -424,6 +426,7 @@ public class MainMenuFragment extends FragmentWithAnim {
     public void event(com.endiq.turtlelauncher.event.value.VideoSoundChangeEvent event) {
         if (binding == null) return;
         binding.panelMediaVideo.setMuted(BackgroundManager.isPanelMediaMuted());
+        binding.panelMediaVideo.setVolumePercent(BackgroundManager.getPanelMediaVolume());
     }
 
     /**
@@ -592,11 +595,8 @@ public class MainMenuFragment extends FragmentWithAnim {
                 java.util.Arrays.asList(binding.launcherMenu, binding.playLayout),
                 55L);
         addDelayed(animPlayer, binding.homeTopBar, Animations.BounceEnlarge, 0L);
-        // The dock belongs to the custom interface: with it on the glass falls into place with a
-        // spring like the panels, with it off it stays a plain fade like the rest of the chrome.
-        addDelayed(animPlayer, binding.quickActionsRail,
-                com.endiq.turtlelauncher.feature.theme.CustomInterface.enabled()
-                        ? Animations.BounceEnlarge : Animations.FadeIn, 55L);
+        // The dock is a glass surface like the panels, so it falls into place with a spring.
+        addDelayed(animPlayer, binding.quickActionsRail, Animations.BounceEnlarge, 55L);
         addDelayed(animPlayer, binding.launcherFooter, Animations.FadeIn, 165L);
         animPlayer.apply(new AnimPlayer.Entry(binding.playButtonsLayout, Animations.BounceEnlarge));
     }

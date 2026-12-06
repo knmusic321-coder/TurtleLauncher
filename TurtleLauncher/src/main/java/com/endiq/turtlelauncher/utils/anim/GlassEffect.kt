@@ -2,7 +2,6 @@ package com.endiq.turtlelauncher.utils.anim
 
 import android.os.Build
 import android.view.View
-import com.endiq.turtlelauncher.setting.AllSettings
 
 /**
  * Frosted glass for the launcher's backdrop.
@@ -13,8 +12,8 @@ import com.endiq.turtlelauncher.setting.AllSettings
  * faint sheen is laid on top of it. The "glass" look comes from the translucent card and
  * panel surfaces themselves, not from touching the wallpaper.
  *
- * The switch in Settings -> Launcher still applies immediately: turning it off removes the
- * sheen entirely.
+ * There is no switch any more: the sheen is part of the launcher's interface, and the
+ * WebGL layer (Settings -> Liquid glass) only changes how the panes are drawn.
  */
 object GlassEffect {
     /**
@@ -31,8 +30,6 @@ object GlassEffect {
             }
         }
 
-        val customInterface = com.endiq.turtlelauncher.feature.theme.CustomInterface.enabled()
-        veil?.visibility =
-            if (customInterface && AllSettings.glassEffect.getValue()) View.VISIBLE else View.GONE
+        veil?.visibility = View.VISIBLE
     }
 }

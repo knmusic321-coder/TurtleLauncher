@@ -262,6 +262,99 @@
 
                     </LinearLayout>
 
+                    <!-- The clip's own level: muting is a separate switch, so a quiet wallpaper
+                         clip can still be heard while the panel clip stays loud. -->
+                    <LinearLayout
+                        android:id="@+id/video_volume_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginTop="@dimen/_6sdp"
+                        android:background="@drawable/background_item"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:paddingVertical="@dimen/_4sdp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/_8sdp"
+                            android:text="@string/custom_background_video_volume"
+                            android:textColor="@color/turtle_primary_text" />
+
+                        <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
+                            android:id="@+id/video_volume_seek"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:max="100"
+                            android:min="0" />
+
+                        <TextView
+                            android:id="@+id/video_volume_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_8sdp"
+                            android:textColor="@color/turtle_text_secondary"
+                            tools:text="100%" />
+                    </LinearLayout>
+
+                    <!-- The launch panel keeps its own clip, separate from the wallpaper: its own
+                         file, its own volume and its own mute. Long-press removes it. -->
+                    <com.endiq.turtlelauncher.ui.view.AnimButton
+                        android:id="@+id/panel_video_button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:text="@string/custom_background_panel_video" />
+
+                    <LinearLayout
+                        android:id="@+id/panel_volume_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginTop="@dimen/_6sdp"
+                        android:background="@drawable/background_item"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:paddingVertical="@dimen/_4sdp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/_8sdp"
+                            android:text="@string/custom_background_panel_volume"
+                            android:textColor="@color/turtle_primary_text" />
+
+                        <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
+                            android:id="@+id/panel_volume_seek"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:max="100"
+                            android:min="0" />
+
+                        <TextView
+                            android:id="@+id/panel_volume_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_8sdp"
+                            android:textColor="@color/turtle_text_secondary"
+                            tools:text="100%" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/panel_media_status_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:text="@string/custom_background_panel_none"
+                        android:textColor="@color/turtle_text_secondary" />
+
                     <TextView
                         android:id="@+id/video_status_text"
                         android:layout_width="match_parent"

@@ -63,7 +63,6 @@ require(phone, "binding.framePacing.isChecked = AllSettings.framePacing.getValue
 sheen = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidSheen.kt")
 require(sheen, "ValueAnimator.INFINITE", "the looping sheen")
 require(sheen, "view.overlay.add(sheen)", "the sheen drawn above the surface's children")
-require(sheen, "AllSettings.glassEffect.getValue()", "the frosted-glass gate")
 require(sheen, "AllSettings.animation.getValue()", "the animations gate")
 require(sheen, "addRoundRect", "the sheen staying inside the surface's corners")
 
@@ -77,7 +76,7 @@ require(activity, "LiquidGlass.panel(mGameMenuBinding.getRoot())",
 # The surfaces themselves have to change, not only the light on top of them.
 glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
 require(glass, "TransitionDrawable", "the cross-fade between the original and the glass surface")
-require(glass, "AllSettings.glassEffect.getValue()", "the glass switch gating the surfaces")
+require(glass, "LiquidSheen.setEnabled(view, radiusDp, true)", "the glass panes staying on")
 require(glass, "R.id.play_button", "the Play button turning into glass")
 require(glass, "startTransition(260)", "the in-place cross-fade")
 

@@ -16,7 +16,7 @@ import com.endiq.turtlelauncher.setting.AllSettings
  */
 object NewFeatures {
     /** Features shipped in this version, keyed by the settings row that opens them. */
-    private val CURRENT = setOf("custom_interface")
+    private val CURRENT = setOf("liquid_glass")
 
     @JvmStatic
     fun isNew(key: String): Boolean {

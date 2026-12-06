@@ -538,6 +538,12 @@
     <string name="custom_background_loop_video">Loop video</string>
     <string name="custom_background_mute_video">Mute main-menu video</string>
     <string name="custom_background_mute_panel_video">Mute panel video</string>
+    <string name="custom_background_video_volume">Wallpaper clip volume</string>
+    <string name="custom_background_panel_video">Add panel video</string>
+    <string name="custom_background_panel_video_selected">Panel video set: %1$s</string>
+    <string name="custom_background_panel_selected">Panel media: %1$s</string>
+    <string name="custom_background_panel_none">No panel clip yet (long-press the button to remove one)</string>
+    <string name="custom_background_panel_volume">Panel clip volume</string>
     <string name="custom_background_video_none">No background video yet (long-press the button to remove one)</string>
     <string name="custom_background_video_selected">Background video set: %1$s\nLong-press the button to remove it</string>
     <string name="custom_background_video_removed">Background video removed</string>
@@ -1497,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v29</string>
-    <string name="whats_new_feature_1">🎛 One switch for the custom interface</string>
-    <string name="whats_new_feature_1_desc">Settings &gt; Launcher now has Custom interface: theme packs, accent colour, icon shape, frosted glass and the theme effects behind one switch. It is off on a fresh install; turning it on or off saves the value and closes the launcher, so the next start builds every screen with it from the first frame.</string>
-    <string name="whats_new_feature_2">🆕 New features are tagged</string>
-    <string name="whats_new_feature_2_desc">A feature added in a release now carries a NEW pill next to its title in Settings. The tag clears itself the first time you flip that feature\'s switch, so a row without a tag is one you already found.</string>
-    <string name="whats_new_feature_3">🧊 The glass dock rises in</string>
-    <string name="whats_new_feature_3_desc">With the custom interface on, the dock no longer just fades: it springs up with the island, so the home screen assembles the way the glass panels do.</string>
+    <string name="whats_new_version">v30</string>
+    <string name="whats_new_feature_1">🧊 Liquid glass, drawn by WebGL</string>
+    <string name="whats_new_feature_1_desc">Settings has a new group, Liquid glass: it draws the launcher panes with the WebGL library in assets/liquid_glass, so the edges really refract the wallpaper and ten shader values can be tuned in Advanced parameters. It is off on a fresh install; the switch is read at startup, so flipping it closes the launcher.</string>
+    <string name="whats_new_feature_2">🔈 Wallpaper and panel clips with their own volume</string>
+    <string name="whats_new_feature_2_desc">Custom background now has a volume slider for the wallpaper clip and its own clip for the launch panel, with volume, mute and long-press removal, so the panel plays a video separate from the wallpaper.</string>
+    <string name="whats_new_feature_3">🧭 One interface, and the dock moved up</string>
+    <string name="whats_new_feature_3_desc">The Custom interface and Liquid glass switches are gone: the glass is the launcher interface now. The four quick actions sit as a glass dock at the top-left, right under the island, instead of at the bottom.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1873,8 +1879,6 @@
     <string name="social_setting_saved">Saved.</string>
     <string name="social_redirect_hint">Must match, character for character, a redirect URI registered on the Discord application (Developer Portal → OAuth2 → Redirects). Leave blank to use the default.</string>
     <string name="social_scopes_hint">Space-separated OAuth2 scopes. Use only identify, guilds and relationships.read - bot, applications.* and webhook.incoming need a bot token and are dropped automatically. relationships.read also has to be granted to the application by Discord before the friends list can load. Leave blank to use the defaults.</string>
-    <string name="setting_glass_effect_title">Liquid glass</string>
-    <string name="setting_glass_effect_desc">Turns the launcher and the in-game menu into liquid glass: translucent panes with a bright rim, a top reflection and a band of light sliding across. Turn it off to get the original flat interface back.</string>
     <string name="panel_media_pick_title">Panel picture or video</string>
     <string name="panel_media_pick_image">Choose a picture</string>
     <string name="panel_media_pick_video">Choose a video</string>
@@ -1919,9 +1923,29 @@
     <!-- Advanced appearance: the layer under the theme packs (shape, spacing, type, surfaces, motion). -->
     <string name="setting_appearance_advanced_title">Advanced appearance</string>
     <string name="setting_appearance_advanced_desc">Shape, spacing, text size, surfaces, contrast and motion</string>
-    <string name="setting_custom_interface_title">Custom interface</string>
-    <string name="setting_custom_interface_desc">Theme packs, accent, icon shape, frosted glass and the theme effects in one switch. Off (the default) keeps the original dark launcher. The switch is read at startup, so flipping it closes the launcher: open it again and every screen comes back on the new value.</string>
     <string name="new_badge_label">NEW</string>
+
+    <!-- Liquid glass: the WebGL library in assets/liquid_glass. -->
+    <string name="settings_row_liquid_glass_title">Liquid glass</string>
+    <string name="settings_row_liquid_glass_desc">WebGL panes, shader parameters</string>
+    <string name="setting_category_liquid_glass">Liquid glass</string>
+    <string name="setting_liquid_glass_title">Liquid glass panes</string>
+    <string name="setting_liquid_glass_desc">Draws the launcher glass with the WebGL library in assets/liquid_glass: real refraction at the edges, rim light, corner boost and ripple instead of a flat gradient. Off (the default) keeps the native panes. Read at startup, so flipping it closes the launcher.</string>
+    <string name="setting_liquid_glass_advanced_title">Advanced parameters</string>
+    <string name="setting_liquid_glass_advanced_desc">Ten shader values: edge, rim and base refraction, their falloff, corner boost, ripple, blur and tint.</string>
+    <string name="setting_liquid_glass_reset_title">Reset parameters</string>
+    <string name="setting_liquid_glass_reset_desc">Puts all ten shader values back to the defaults of the library.</string>
+    <string name="liquid_glass_summary">Edge %1$s · Blur %2$s · Tint %3$s</string>
+    <string name="liquid_glass_edge_intensity">Edge intensity</string>
+    <string name="liquid_glass_rim_intensity">Rim intensity</string>
+    <string name="liquid_glass_base_intensity">Base intensity</string>
+    <string name="liquid_glass_edge_distance">Edge distance</string>
+    <string name="liquid_glass_rim_distance">Rim distance</string>
+    <string name="liquid_glass_base_distance">Base distance</string>
+    <string name="liquid_glass_corner_boost">Corner boost</string>
+    <string name="liquid_glass_ripple">Ripple</string>
+    <string name="liquid_glass_blur_radius">Blur radius</string>
+    <string name="liquid_glass_tint_opacity">Tint opacity</string>
     <string name="appearance_title">Advanced appearance</string>
     <string name="appearance_subtitle">Shape, spacing, type, surfaces and motion — applied to every screen.</string>
     <string name="appearance_section_shape">Shape</string>

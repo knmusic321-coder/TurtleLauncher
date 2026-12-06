@@ -528,6 +528,12 @@
     <string name="custom_background_loop_video">Lặp video</string>
     <string name="custom_background_mute_video">Tắt âm video sảnh</string>
     <string name="custom_background_mute_panel_video">Tắt âm video nhỏ trong bảng</string>
+    <string name="custom_background_video_volume">Âm lượng video nền</string>
+    <string name="custom_background_panel_video">Thêm video cho bảng</string>
+    <string name="custom_background_panel_video_selected">Đã đặt video cho bảng: %1$s</string>
+    <string name="custom_background_panel_selected">Nội dung trong bảng: %1$s</string>
+    <string name="custom_background_panel_none">Chưa có video cho bảng (nhấn giữ nút để xoá)</string>
+    <string name="custom_background_panel_volume">Âm lượng video trong bảng</string>
     <string name="custom_background_video_none">Chưa có video nền (nhấn giữ nút để xoá video)</string>
     <string name="custom_background_video_selected">Đã đặt video nền: %1$s\nNhấn giữ nút để xoá video</string>
     <string name="custom_background_video_removed">Đã xoá video nền</string>
@@ -1432,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v29</string>
-    <string name="whats_new_feature_1">🎛 Một công tắc cho giao diện tùy chỉnh</string>
-    <string name="whats_new_feature_1_desc">Cài đặt &gt; Launcher giờ có mục Tùy chỉnh giao diện: gói màu, màu nhấn, hình dạng icon, kính mờ và hiệu ứng giao diện nằm sau một công tắc. Mặc định là tắt khi mới cài; bật hay tắt đều lưu lại rồi đóng hẳn launcher, nên lần mở sau dựng mọi màn hình theo giá trị mới ngay từ khung đầu.</string>
-    <string name="whats_new_feature_2">🆕 Tính năng mới có thẻ đánh dấu</string>
-    <string name="whats_new_feature_2_desc">Tính năng mới của bản phát hành giờ có thẻ MỚI ngay cạnh tiêu đề trong Cài đặt. Thẻ tự tắt lần đầu bạn gạt công tắc của tính năng đó, nên dòng không còn thẻ nghĩa là bạn đã xem rồi.</string>
-    <string name="whats_new_feature_3">🧊 Dock kính nhô lên khi mở</string>
-    <string name="whats_new_feature_3_desc">Khi bật tùy chỉnh giao diện, dock không chỉ mờ dần: nó nhô lên theo nhịp với island, để màn hình chính ráp vào giống các tấm kính.</string>
+    <string name="whats_new_version">v30</string>
+    <string name="whats_new_feature_1">🧊 Kính lỏng vẽ bằng WebGL</string>
+    <string name="whats_new_feature_1_desc">Cài đặt có nhóm mới Liquid glass: vẽ các tấm kính của launcher bằng thư viện WebGL trong assets/liquid_glass, nên mép kính khúc xạ ảnh nền thật và 10 thông số shader chỉnh được trong Thông số nâng cao. Mặc định tắt khi mới cài; công tắc chỉ đọc lúc khởi động, nên bật hay tắt đều đóng hẳn launcher.</string>
+    <string name="whats_new_feature_2">🔈 Ảnh nền và video trong bảng có âm lượng riêng</string>
+    <string name="whats_new_feature_2_desc">Ảnh nền trình khởi chạy tùy chỉnh giờ có thanh âm lượng cho video nền và một video riêng cho bảng, kèm âm lượng, tắt tiếng và nhấn giữ để xoá, nên bảng phát video tách khỏi ảnh nền.</string>
+    <string name="whats_new_feature_3">🧭 Một giao diện, dock dời lên trên</string>
+    <string name="whats_new_feature_3_desc">Không còn công tắc Tùy chỉnh giao diện và Kính lỏng: kính là giao diện của launcher. Bốn thao tác nhanh nằm trong dock kính ở góc trên bên trái, ngay dưới island, thay vì ở dưới cùng.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1798,8 +1804,6 @@
     <string name="social_setting_saved">Đã lưu.</string>
     <string name="social_redirect_hint">Phải khớp từng ký tự với một URI chuyển hướng đã đăng ký trên ứng dụng Discord (Developer Portal → OAuth2 → Redirects). Để trống để dùng mặc định.</string>
     <string name="social_scopes_hint">Các phạm vi OAuth2 cách nhau bằng dấu cách. Chỉ dùng identify, guilds và relationships.read - bot, applications.* và webhook.incoming cần bot token và sẽ tự bị loại. relationships.read cũng phải được Discord cấp cho ứng dụng thì danh sách bạn bè mới tải được. Để trống để dùng mặc định.</string>
-    <string name="setting_glass_effect_title">Kính lỏng</string>
-    <string name="setting_glass_effect_desc">Đổi launcher và menu trong game sang kính lỏng: mặt kính trong suốt, viền sáng, phản chiếu ở mép trên và dải sáng lướt qua. Tắt để trở về giao diện phẳng như cũ.</string>
     <string name="panel_media_pick_title">Ảnh hoặc video cho bảng</string>
     <string name="panel_media_pick_image">Chọn ảnh trong máy</string>
     <string name="panel_media_pick_video">Chọn video trong máy</string>
@@ -1844,9 +1848,29 @@
     <!-- Giao diện nâng cao: lớp điều chỉnh nằm dưới các gói giao diện. -->
     <string name="setting_appearance_advanced_title">Giao diện nâng cao</string>
     <string name="setting_appearance_advanced_desc">Bo góc, khoảng cách, cỡ chữ, bề mặt, độ tương phản và chuyển động</string>
-    <string name="setting_custom_interface_title">Tùy chỉnh giao diện</string>
-    <string name="setting_custom_interface_desc">Gói màu, màu nhấn, hình dạng icon, kính mờ và hiệu ứng giao diện trong một công tắc. Tắt (mặc định) là giao diện tối gốc. Công tắc chỉ được đọc lúc khởi động, nên bật hay tắt đều đóng hẳn launcher: mở lại là cả giao diện theo giá trị mới.</string>
     <string name="new_badge_label">MỚI</string>
+
+    <!-- Liquid glass: thư viện WebGL trong assets/liquid_glass. -->
+    <string name="settings_row_liquid_glass_title">Liquid glass</string>
+    <string name="settings_row_liquid_glass_desc">Kính WebGL, thông số shader</string>
+    <string name="setting_category_liquid_glass">Liquid glass</string>
+    <string name="setting_liquid_glass_title">Tấm kính WebGL</string>
+    <string name="setting_liquid_glass_desc">Vẽ kính của launcher bằng thư viện WebGL trong assets/liquid_glass: mép kính khúc xạ thật, viền sáng, góc sáng và gợn sóng thay cho dải màu phẳng. Tắt (mặc định) là dùng tấm kính gốc. Công tắc chỉ đọc lúc khởi động, nên bật hay tắt đều đóng hẳn launcher.</string>
+    <string name="setting_liquid_glass_advanced_title">Thông số nâng cao</string>
+    <string name="setting_liquid_glass_advanced_desc">Mười giá trị shader: khúc xạ ở mép, viền và đáy, độ loang của chúng, góc sáng, gợn sóng, độ mờ và độ phủ màu.</string>
+    <string name="setting_liquid_glass_reset_title">Đặt lại thông số</string>
+    <string name="setting_liquid_glass_reset_desc">Đưa cả mười giá trị shader về mặc định của thư viện.</string>
+    <string name="liquid_glass_summary">Mép %1$s · Mờ %2$s · Màu %3$s</string>
+    <string name="liquid_glass_edge_intensity">Cường độ mép</string>
+    <string name="liquid_glass_rim_intensity">Cường độ viền</string>
+    <string name="liquid_glass_base_intensity">Cường độ đáy</string>
+    <string name="liquid_glass_edge_distance">Khoảng loang ở mép</string>
+    <string name="liquid_glass_rim_distance">Khoảng loang ở viền</string>
+    <string name="liquid_glass_base_distance">Khoảng loang ở đáy</string>
+    <string name="liquid_glass_corner_boost">Sáng ở góc</string>
+    <string name="liquid_glass_ripple">Gợn sóng</string>
+    <string name="liquid_glass_blur_radius">Bán kính mờ</string>
+    <string name="liquid_glass_tint_opacity">Độ phủ màu</string>
     <string name="appearance_title">Giao diện nâng cao</string>
     <string name="appearance_subtitle">Hình khối, khoảng cách, chữ, bề mặt và chuyển động — áp dụng cho mọi màn hình.</string>
     <string name="appearance_section_shape">Hình khối</string>

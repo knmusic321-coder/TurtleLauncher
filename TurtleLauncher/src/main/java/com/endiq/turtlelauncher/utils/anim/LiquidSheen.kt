@@ -106,7 +106,6 @@ object LiquidSheen {
         private val bandStops = floatArrayOf(0f, 0.5f, 1f)
 
         override fun draw(canvas: Canvas) {
-            if (!AllSettings.glassEffect.getValue()) return
             val bounds = bounds
             val width = bounds.width()
             val height = bounds.height()

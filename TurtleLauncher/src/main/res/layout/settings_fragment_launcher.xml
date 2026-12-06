@@ -502,66 +502,6 @@
                         android:text="@string/generic_default" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
     
-                <!-- Master switch for the custom skin. It is read before the launcher inflates,
-                     so flipping it closes the launcher instead of repainting the screens that are
-                     already built - see feature/theme/CustomInterface. -->
-                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/customInterface_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
-
-                    <TextView
-                        android:id="@+id/customInterface_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:layout_toStartOf="@+id/customInterface"
-                        android:text="@string/setting_custom_interface_title"
-                        android:textColor="@color/turtle_primary_text" />
-
-                    <!-- Beside the title, not at the row's end: the switch sits at the end and,
-                         drawn after this, covered the pill completely. -->
-                    <TextView
-                        android:id="@+id/customInterface_badge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignTop="@+id/customInterface_title"
-                        android:layout_toEndOf="@+id/customInterface_title"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/background_new_badge"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:minWidth="30dp"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="1dp"
-                        android:textColor="@color/turtle_text_on_accent"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:visibility="gone"
-                        tools:text="NEW" />
-
-                    <TextView
-                        android:id="@+id/customInterface_summary"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/customInterface_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:layout_toStartOf="@+id/customInterface"
-                        android:text="@string/setting_custom_interface_desc" />
-
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
-                        android:id="@+id/customInterface"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:checked="false"/>
-                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/custom_background_layout"
                     android:layout_width="match_parent"
@@ -794,41 +734,6 @@
                         tools:text="0" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
-                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/glassEffect_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
-
-                    <TextView
-                        android:id="@+id/glassEffect_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:layout_toStartOf="@+id/glassEffect"
-                        android:text="@string/setting_glass_effect_title"
-                        android:textColor="@color/turtle_primary_text" />
-
-                    <TextView
-                        android:id="@+id/glassEffect_summary"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/glassEffect_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:layout_toStartOf="@+id/glassEffect"
-                        android:text="@string/setting_glass_effect_desc" />
-
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
-                        android:id="@+id/glassEffect"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true" />
-                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-    
             </androidx.appcompat.widget.LinearLayoutCompat>
     
             <androidx.appcompat.widget.LinearLayoutCompat

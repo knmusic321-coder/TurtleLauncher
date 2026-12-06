@@ -10,7 +10,6 @@ import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentLauncherBinding
 import com.endiq.turtlelauncher.event.single.PageOpacityChangeEvent
 import com.endiq.turtlelauncher.feature.network.DualChannelNetwork
-import com.endiq.turtlelauncher.feature.update.NewFeatures
 import com.endiq.turtlelauncher.feature.update.UpdateUtils
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.dialog.AppearanceDialog
@@ -181,26 +180,6 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
         }
         binding.appearanceAdvancedValue.text = AppearanceDialog.summary(context)
 
-        // One switch for the whole custom skin. It is read while the process attaches, before a
-        // single screen inflates, so recreating the Activity was not enough: the new screens still
-        // read the colour scheme the process resolved at startup. Saving it and closing the
-        // launcher (the reboot tip's confirm kills the process) is what makes the next start read
-        // the new value from the first frame - and flipping the switch is also what clears the
-        // row's "NEW" tag, because the user has now seen what it does.
-        SwitchSettingsWrapper(
-            context,
-            AllSettings.customInterface,
-            binding.customInterfaceLayout,
-            binding.customInterface
-        ).apply {
-            setRequiresReboot()
-            setOnCheckedChangeListener { _, _, save ->
-                save.onSave()
-                NewFeatures.markSeen("custom_interface")
-            }
-        }
-        NewFeatures.bind(binding.customInterfaceBadge, "custom_interface")
-
         BaseSettingsWrapper(
             context,
             binding.customBackgroundLayout
@@ -260,19 +239,6 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             "%"
         ).setOnSeekBarProgressChangeListener {
             EventBus.getDefault().post(PageOpacityChangeEvent(it))
-        }
-
-        // Frosted glass: applies live, no application restart needed.
-        SwitchSettingsWrapper(
-            context,
-            AllSettings.glassEffect,
-            binding.glassEffectLayout,
-            binding.glassEffect
-        ).setOnCheckedChangeListener { _, _, save ->
-            save.onSave()
-            EventBus.getDefault().post(
-                com.endiq.turtlelauncher.event.value.GlassEffectChangeEvent()
-            )
         }
 
         SwitchSettingsWrapper(

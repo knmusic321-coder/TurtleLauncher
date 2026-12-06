@@ -97,8 +97,6 @@ object ThemeManager {
      */
     @JvmStatic
     fun isDark(context: Context?): Boolean {
-        // Stock interface: dark, the way the launcher was before theme packs existed.
-        if (!CustomInterface.enabled()) return true
         val pack = pack()
         return when (mode()) {
             ThemeMode.LIGHT -> pack.lightBackground.luminance() < 0.45f
@@ -113,11 +111,6 @@ object ThemeManager {
 
     @JvmStatic
     fun scheme(context: Context?): MiuixColorScheme {
-        // The custom interface *is* the pack layer, so with the switch off every screen keeps
-        // the launcher's original dark palette instead of a pack's colours.
-        if (!CustomInterface.enabled()) {
-            return com.endiq.turtlelauncher.ui.miuix.MiuixTheme.DarkColorScheme
-        }
         val pack = pack()
         val explicitAccent = accentOverride()
         val accent = explicitAccent ?: pack.accent
@@ -182,8 +175,6 @@ object ThemeManager {
      */
     @JvmStatic
     fun cornerDp(context: Context, baseDp: Float): Float {
-        // Stock interface: the plain Miuix ladder, without a pack or icon-pack multiplier.
-        if (!CustomInterface.enabled()) return baseDp
         return (baseDp * pack().cornerScale * iconPack().cornerScale * Appearance.cornerScale())
             .coerceIn(baseDp * 0.1f, baseDp * 2.4f)
     }

@@ -83,14 +83,12 @@ object LiquidGlass {
                 view.background = it
             }
         }
-        // The custom interface owns the glass layer: with it off every surface keeps its flat
-        // background, whatever the glass switch says.
-        val on = AllSettings.glassEffect.getValue() &&
-            com.endiq.turtlelauncher.feature.theme.CustomInterface.enabled()
-        LiquidSheen.setEnabled(view, radiusDp, on)
-        if (shown[view] == on) return
-        shown[view] = on
-        if (on) transition.startTransition(260) else transition.reverseTransition(260)
+        // The glass is the launcher's interface now: the panes are always translucent. The
+        // WebGL layer (Settings -> Liquid glass) only replaces how they are drawn.
+        LiquidSheen.setEnabled(view, radiusDp, true)
+        if (shown[view] == true) return
+        shown[view] = true
+        transition.startTransition(260)
     }
 
     /**

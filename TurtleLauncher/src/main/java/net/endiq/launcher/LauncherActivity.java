@@ -753,6 +753,8 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // The glass page holds a WebView: drop it with the activity instead of leaking it.
+        com.endiq.turtlelauncher.utils.anim.LiquidGlassWeb.detach();
         binding.progressLayout.cleanUpObservers();
         ProgressKeeper.removeTaskCountListener(binding.progressLayout);
         ProgressKeeper.removeTaskCountListener(mProgressServiceKeeper);
@@ -882,8 +884,11 @@ public class LauncherActivity extends BaseActivity {
         if (binding == null) return;
         com.endiq.turtlelauncher.utils.anim.GlassEffect.apply(
                 binding.backgroundView, binding.backgroundVideo, binding.glassVeil);
-        // Every card on the home screen cross-fades to glass (or back) with the same switch.
+        // Every card on the home screen is a pane of glass.
         com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
+        // Optional WebGL panes under the launcher's screens: Settings -> Liquid glass.
+        com.endiq.turtlelauncher.utils.anim.LiquidGlassWeb.apply(
+                this, binding.getRoot(), binding.backgroundView);
     }
 
     @Subscribe()
@@ -913,6 +918,8 @@ public class LauncherActivity extends BaseActivity {
 
         view.setVisibility(View.VISIBLE);
         view.setMuted(BackgroundManager.isVideoMuted(BackgroundType.MAIN_MENU));
+        // Its own soundtrack level, set in Settings -> Launcher -> Custom background.
+        view.setVolumePercent(BackgroundManager.getVideoVolume(BackgroundType.MAIN_MENU));
         view.play(video, BackgroundManager.isVideoLoopEnabled(BackgroundType.MAIN_MENU));
         // Full strength: only the launcher's own surfaces may dim the clip, and those follow
         // the page-opacity slider. A hard-coded 30% alpha here made the video look dark even
@@ -926,6 +933,7 @@ public class LauncherActivity extends BaseActivity {
         com.endiq.turtlelauncher.ui.view.BackgroundVideoView view = binding.backgroundVideo;
         if (view != null) {
             view.setMuted(BackgroundManager.isVideoMuted(BackgroundType.MAIN_MENU));
+            view.setVolumePercent(BackgroundManager.getVideoVolume(BackgroundType.MAIN_MENU));
         }
     }
 
