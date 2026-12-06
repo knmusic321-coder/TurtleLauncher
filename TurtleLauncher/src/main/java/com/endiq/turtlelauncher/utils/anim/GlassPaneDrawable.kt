@@ -118,7 +118,7 @@ class GlassPaneDrawable(
         val wash = 0.3f + opacity * 0.45f
         tint.shader = LinearGradient(
             0f, 0f, 0f, height.toFloat(),
-            intArrayOf(black(wash * 0.85f), black(wash)), Shader.TileMode.CLAMP
+            intArrayOf(black(wash * 0.85f), black(wash)), null, Shader.TileMode.CLAMP
         )
         canvas.drawRect(rect, tint)
 
@@ -127,7 +127,7 @@ class GlassPaneDrawable(
         val baseSpan = AllSettings.liquidGlassBaseDistance.getValue().coerceIn(0.05f, 1f)
         shade.shader = LinearGradient(
             0f, height * (1f - baseSpan), 0f, height.toFloat(),
-            intArrayOf(0, black(base * 4f)), Shader.TileMode.CLAMP
+            intArrayOf(0, black(base * 4f)), null, Shader.TileMode.CLAMP
         )
         canvas.drawRect(rect, shade)
 
@@ -184,6 +184,5 @@ class GlassPaneDrawable(
         invalidateSelf()
     }
 
-    @Deprecated("Deprecated in the platform since API 29, kept for older hosts")
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }

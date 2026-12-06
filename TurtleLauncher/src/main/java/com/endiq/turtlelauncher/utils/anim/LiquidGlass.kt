@@ -148,12 +148,8 @@ object LiquidGlass {
         val bitmap = ImageUtils.getBitmapFromImageView(view) ?: return null
         val blur = AllSettings.liquidGlassBlurRadius.getValue()
         val key = System.identityHashCode(bitmap).toString() + ':' + blur
-        var shrunk = soft
-        if (shrunk == null || key != softKey) {
-            shrunk = blurred(bitmap, blur)
-            soft = shrunk
-            softKey = key
-        }
+        val shrunk = soft?.takeIf { key == softKey }
+            ?: blurred(bitmap, blur).also { soft = it; softKey = key }
         return Paper(view, bitmap, shrunk, key)
     }
 
