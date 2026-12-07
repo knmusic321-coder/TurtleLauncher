@@ -335,6 +335,28 @@ class AllSettings {
         @JvmStatic val liquidGlassCornerBoost    = FloatSettingUnit("liquidGlassCornerBoost", 0.05f)
         @JvmStatic val liquidGlassBlurRadius     = FloatSettingUnit("liquidGlassBlurRadius", 7f)
         @JvmStatic val liquidGlassTintOpacity    = FloatSettingUnit("liquidGlassTintOpacity", 0.3f)
+        /** Inverse-power falloff of the refraction band: 0 = a square bevel, 2 = the gravity
+         *  lens profile the lens shader uses (most of the bend sits on the last few pixels). */
+        @JvmStatic val liquidGlassFalloff        = FloatSettingUnit("liquidGlassFalloff", 2f)
+        /** Chromatic dispersion at the rim: 0 = none, 0.25+ reads as a rainbow instead of glass. */
+        @JvmStatic val liquidGlassDispersion     = FloatSettingUnit("liquidGlassDispersion", 0.12f)
+        /** Strength of the normal-lit highlight that runs around the bevel. */
+        @JvmStatic val liquidGlassSpecular       = FloatSettingUnit("liquidGlassSpecular", 0.55f)
+        /** Brightness of the gloss band reflected off the front face. */
+        @JvmStatic val liquidGlassGloss          = FloatSettingUnit("liquidGlassGloss", 0.35f)
+        // ── Layout tuning (Settings -> Layout tuning, group 16) ─────────────────
+        /** Scale of the launch panel and its version card. */
+        @JvmStatic val layoutHomePanelScale      = FloatSettingUnit("layoutHomePanelScale", 1f)
+        /** Scale of the dynamic island capsule at the top of the home screen. */
+        @JvmStatic val layoutIslandScale         = FloatSettingUnit("layoutIslandScale", 1f)
+        /** Vertical nudge of the quick-action dock, in dp (negative moves it up). */
+        @JvmStatic val layoutRailShift           = FloatSettingUnit("layoutRailShift", 0f)
+        /** Scale of the in-game menu drawer. */
+        @JvmStatic val layoutGameMenuScale       = FloatSettingUnit("layoutGameMenuScale", 1f)
+        /** Vertical nudge of the in-game menu drawer, in dp. */
+        @JvmStatic val layoutGameMenuShiftY      = FloatSettingUnit("layoutGameMenuShiftY", 0f)
+        /** Opacity of the in-game menu drawer, 0.3-1. */
+        @JvmStatic val layoutGameMenuAlpha       = FloatSettingUnit("layoutGameMenuAlpha", 1f)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)

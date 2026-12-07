@@ -2,6 +2,12 @@ package com.endiq.turtlelauncher.ui.dialog
 
 import android.app.AlertDialog
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -14,15 +20,22 @@ import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.setting.Settings
 import com.endiq.turtlelauncher.setting.unit.FloatSettingUnit
 import com.endiq.turtlelauncher.ui.miuix.MiuixSlider
+import com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
 import com.endiq.turtlelauncher.ui.miuix.MiuixTheme
+import com.endiq.turtlelauncher.utils.anim.GlassPaneDrawable
+import com.endiq.turtlelauncher.utils.anim.GlassSpec
 import java.util.Locale
 
 /**
- * Advanced parameters of the liquid glass the launcher draws.
+ * Advanced parameters of the liquid glass the launcher draws, with a pane drawn live at the top.
  *
- * Nine values drive the pane (edge bend, rim and base shade, their falloff, the corner light,
- * the blur and the tint). They are persisted as float settings; the launcher reads them on its
- * next refresh, so the panes come back with the new numbers instead of needing a restart.
+ * The preview is the real [GlassPaneDrawable] - the same SDF refraction, dispersion and rim the
+ * home screen gets - rendered over a small test picture from the draft values. Dragging a
+ * slider re-renders it on the spot, so every parameter can be judged before it is confirmed.
+ *
+ * Thirteen values drive the pane; they are persisted as float settings and the launcher reads
+ * them on its next refresh, so the panes come back with the new numbers. The switch at the top
+ * is the same setting as Settings -> Liquid glass -> Glass panes.
  */
 object LiquidGlassDialog {
 
@@ -30,26 +43,31 @@ object LiquidGlassDialog {
         val unit: FloatSettingUnit,
         val labelRes: Int,
         val min: Float,
-        val max: Float
+        val max: Float,
+        val decimals: Int = 2
     )
 
     private val SPECS = listOf(
         Spec(AllSettings.liquidGlassEdgeIntensity, R.string.liquid_glass_edge_intensity, 0f, 0.1f),
-        Spec(AllSettings.liquidGlassRimIntensity, R.string.liquid_glass_rim_intensity, 0f, 0.2f),
-        Spec(AllSettings.liquidGlassBaseIntensity, R.string.liquid_glass_base_intensity, 0f, 0.05f),
         Spec(AllSettings.liquidGlassEdgeDistance, R.string.liquid_glass_edge_distance, 0.05f, 0.5f),
+        Spec(AllSettings.liquidGlassFalloff, R.string.liquid_glass_falloff, 0f, 6f, 1),
+        Spec(AllSettings.liquidGlassRimIntensity, R.string.liquid_glass_rim_intensity, 0f, 0.2f),
         Spec(AllSettings.liquidGlassRimDistance, R.string.liquid_glass_rim_distance, 0.1f, 2f),
-        Spec(AllSettings.liquidGlassBaseDistance, R.string.liquid_glass_base_distance, 0.05f, 0.3f),
         Spec(AllSettings.liquidGlassCornerBoost, R.string.liquid_glass_corner_boost, 0f, 0.1f),
-        Spec(AllSettings.liquidGlassBlurRadius, R.string.liquid_glass_blur_radius, 1f, 15f),
+        Spec(AllSettings.liquidGlassBaseIntensity, R.string.liquid_glass_base_intensity, 0f, 0.05f),
+        Spec(AllSettings.liquidGlassBaseDistance, R.string.liquid_glass_base_distance, 0.05f, 0.3f),
+        Spec(AllSettings.liquidGlassGloss, R.string.liquid_glass_gloss, 0f, 1f),
+        Spec(AllSettings.liquidGlassSpecular, R.string.liquid_glass_specular, 0f, 1f),
+        Spec(AllSettings.liquidGlassDispersion, R.string.liquid_glass_dispersion, 0f, 0.5f),
+        Spec(AllSettings.liquidGlassBlurRadius, R.string.liquid_glass_blur_radius, 1f, 15f, 1),
         Spec(AllSettings.liquidGlassTintOpacity, R.string.liquid_glass_tint_opacity, 0f, 1f)
-    )
+    ).filter { it.max > it.min }
 
     /** Draft value of one row: nothing is written back until the sheet is confirmed. */
     private class Knob(val spec: Spec) {
         var draft: Float = runCatching { spec.unit.getValue() }.getOrDefault(spec.min)
 
-        fun text(): String = String.format(Locale.US, "%.2f", draft)
+        fun text(): String = String.format(Locale.US, "%.${spec.decimals}f", draft)
 
         fun fraction(): Int =
             (((draft - spec.min) / (spec.max - spec.min)) * 100f).toInt().coerceIn(0, 100)
@@ -58,6 +76,7 @@ object LiquidGlassDialog {
     @JvmStatic
     fun show(activity: FragmentActivity) {
         val knobs = SPECS.map { Knob(it) }
+        var enabled = AllSettings.liquidGlass.getValue()
         val colors = MiuixTheme.colors(activity)
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -68,6 +87,45 @@ object LiquidGlassDialog {
             colors.onSurface, MiuixTheme.TypeScale.TITLE.sizeSp, true))
         root.addView(text(activity, activity.getString(R.string.setting_liquid_glass_advanced_desc),
             colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false))
+
+        // ── The switch, at the top of the same sheet: on draws the panes, off puts the plain
+        // cards back everywhere the launcher shows them.
+        val toggle = MiuixSwitch(activity).apply { isChecked = enabled }
+        val toggleRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(activity, 10), 0, dp(activity, 4))
+        }
+        toggleRow.addView(
+            text(activity, activity.getString(R.string.setting_liquid_glass_title),
+                colors.onSurface, MiuixTheme.TypeScale.BODY.sizeSp, true),
+            LinearLayout.LayoutParams(0, WRAP, 1f)
+        )
+        toggleRow.addView(toggle)
+        toggle.setOnCheckedChangeListener { _, checked -> enabled = checked }
+        toggleRow.setOnClickListener { toggle.isChecked = !toggle.isChecked }
+        root.addView(toggleRow)
+
+        // ── The live pane.
+        root.addView(text(activity, activity.getString(R.string.liquid_glass_preview),
+            colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false))
+        val demo = demo(activity)
+        val slice = RectF(0f, 0f, demo.width.toFloat(), demo.height.toFloat())
+        val preview = View(activity).apply {
+            background = GlassPaneDrawable(
+                demo, slice, GlassPaneDrawable.spec(dp(activity, 60).toFloat(), dp(activity, 24).toFloat())
+            )
+        }
+        root.addView(preview, LinearLayout.LayoutParams(MATCH, dp(activity, 96)).apply {
+            topMargin = dp(activity, 8)
+            bottomMargin = dp(activity, 12)
+        })
+        val previewRadius = dp(activity, 24).toFloat()
+        val repaint = {
+            val side = minOf(preview.width.takeIf { it > 0 } ?: dp(activity, 280), preview.height.takeIf { it > 0 } ?: dp(activity, 96))
+            preview.background = GlassPaneDrawable(demo, slice, spec(knobs, side.toFloat(), previewRadius))
+        }
+        repaint()
 
         knobs.forEach { knob ->
             val row = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
@@ -91,6 +149,8 @@ object LiquidGlassDialog {
                     knob.draft = knob.spec.min +
                         (knob.spec.max - knob.spec.min) * (progress / 100f)
                     value.text = knob.text()
+                    // The pane at the top is re-rendered from the draft right away.
+                    repaint()
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
@@ -111,17 +171,17 @@ object LiquidGlassDialog {
 
         AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme)
             .setView(sheet)
-            .setPositiveButton(android.R.string.ok) { _, _ -> save(knobs) }
+            .setPositiveButton(android.R.string.ok) { _, _ -> save(knobs, enabled) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
     /** One write for the whole decision; the launcher rebuilds its panes on the next refresh. */
-    private fun save(knobs: List<Knob>) {
+    private fun save(knobs: List<Knob>, enabled: Boolean) {
         val first = knobs.first()
         var batch = first.spec.unit.put(first.draft)
         knobs.drop(1).forEach { batch = batch.put(it.spec.unit, it.draft) }
-        batch.save()
+        batch.put(AllSettings.liquidGlass, enabled).save()
     }
 
     /** Puts every parameter back to its default. */
@@ -143,6 +203,57 @@ object LiquidGlassDialog {
             String.format(Locale.US, "%.2f", tint)
         )
     }.getOrDefault("")
+
+    /** The pane's parameters from the sheet's drafts, so the preview matches what will be saved. */
+    private fun spec(knobs: List<Knob>, minSide: Float, radius: Float): GlassSpec {
+        fun v(unit: FloatSettingUnit): Float = knobs.first { it.spec.unit === unit }.draft
+        return GlassPaneDrawable.spec(
+            minSide,
+            radius,
+            edge = v(AllSettings.liquidGlassEdgeIntensity),
+            span = v(AllSettings.liquidGlassEdgeDistance),
+            rim = v(AllSettings.liquidGlassRimIntensity),
+            base = v(AllSettings.liquidGlassBaseIntensity),
+            thickness = v(AllSettings.liquidGlassRimDistance),
+            falloff = v(AllSettings.liquidGlassFalloff),
+            dispersion = v(AllSettings.liquidGlassDispersion),
+            gloss = v(AllSettings.liquidGlassGloss),
+            specular = v(AllSettings.liquidGlassSpecular),
+            tint = v(AllSettings.liquidGlassTintOpacity),
+            baseSpan = v(AllSettings.liquidGlassBaseDistance),
+            corner = v(AllSettings.liquidGlassCornerBoost)
+        )
+    }
+
+    /**
+     * The picture the preview refracts: bright bands and dots, because a flat colour would show
+     * nothing of the bend. Generated once per sheet.
+     */
+    private fun demo(context: Context): Bitmap {
+        val width = 240
+        val height = 160
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.shader = LinearGradient(
+            0f, 0f, width.toFloat(), height.toFloat(),
+            intArrayOf(
+                0xFFF6C453.toInt(), 0xFFE4763E.toInt(),
+                0xFF3E7C8C.toInt(), 0xFF1B2430.toInt()
+            ), null, Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+        paint.shader = null
+        paint.color = 0xE6FFFFFF.toInt()
+        for (index in 0 until 5) {
+            canvas.drawCircle(24f + index * 48f, 30f + (index % 2) * 96f, 13f, paint)
+        }
+        paint.color = 0x66101418
+        for (index in 0 until 4) {
+            canvas.drawRect(0f, 28f + index * 34f, width.toFloat(), 36f + index * 34f, paint)
+        }
+        return bitmap
+    }
 
     private fun text(
         context: Context,

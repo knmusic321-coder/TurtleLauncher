@@ -273,7 +273,7 @@
                 android:id="@+id/quick_actions_rail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_xs"
+                android:layout_marginBottom="@dimen/space_m"
                 android:background="@drawable/background_home_dock"
                 android:elevation="12dp"
                 android:gravity="center_vertical"
@@ -429,11 +429,13 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <!-- Footer -->
+        <!-- Footer. Collapsed to no height: the dock now sits on the play panel's bottom line,
+             which is exactly where this caption used to be, and the launcher name is already
+             in the island header. The view, its ids and its entry animation stay as they are. -->
         <LinearLayout
             android:id="@+id/launcher_footer"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingHorizontal="@dimen/space_l"

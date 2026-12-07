@@ -78,8 +78,12 @@ glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
 require(glass, "TransitionDrawable", "the cross-fade between the original and the glass surface")
 require(glass, "LiquidSheen.setEnabled(view, radiusDp, false)", "the sheen removed with the glass")
 require(glass, "LiquidSheen.setEnabled(view, radiusDp, true)", "the sheen added with the glass")
-require(glass, "GlassPaneDrawable(paper?.blurred, slice, radius)",
+require(glass, "GlassPaneDrawable(paper?.blurred, slice, GlassPaneDrawable.spec(side, radius))",
         "the pane taking the wallpaper when there is one")
+require(glass, "private fun want(view: View): Float?", "every rounded card on a screen turning to glass")
+require(glass, "is StateListDrawable -> cornerOf(drawable.current)",
+        "selector backgrounds being measured for their corner radius")
+require(glass, "fun panel(root: View?)", "the in-game menu going through the same path")
 require(glass, "fadeOut(view)", "the switch taking the glass off the surface again")
 require(glass, "R.id.play_button", "the Play button turning into glass")
 require(glass, "startTransition(260)", "the in-place cross-fade")
@@ -89,11 +93,32 @@ require(glass, "liquidGlassBlurRadius", "the blur slider reaching the sampled wa
 # sampled, and every advanced value driving one of its layers.
 pane = read(main / "com/endiq/turtlelauncher/utils/anim/GlassPaneDrawable.kt")
 require(pane, "private val wallpaper: Bitmap?", "a pane that still draws without a wallpaper")
-require(pane, "private fun magnify", "the face bending at the rim")
+require(pane, "private fun sdf", "the rounded-rect SDF the lens is built on")
+require(pane, "private fun channel", "bilinear sampling of the wallpaper under the rim")
+require(pane, "pow(-falloff)", "the inverse-power refraction profile")
+require(pane, "dispersion * slope", "the chromatic fringe at the rim")
 for knob in ("liquidGlassEdgeIntensity", "liquidGlassEdgeDistance", "liquidGlassRimIntensity",
              "liquidGlassRimDistance", "liquidGlassBaseIntensity", "liquidGlassBaseDistance",
-             "liquidGlassCornerBoost", "liquidGlassTintOpacity"):
+             "liquidGlassCornerBoost", "liquidGlassTintOpacity", "liquidGlassFalloff",
+             "liquidGlassDispersion", "liquidGlassGloss", "liquidGlassSpecular"):
     require(pane, knob, f"the {knob} slider reaching the pane")
+
+# The sheet has to show the pane it is editing, from the drafts, while a slider moves.
+dialog = read(main / "com/endiq/turtlelauncher/ui/dialog/LiquidGlassDialog.kt")
+require(dialog, "preview.background = GlassPaneDrawable(demo, slice, spec(knobs",
+        "the live preview redrawn from the draft values")
+require(dialog, "repaint()", "the preview following the slider")
+require(dialog, "MiuixSwitch", "the on/off switch inside the advanced sheet")
+
+# Group 16: both layouts are adjustable, and the values reach the views.
+tuning = read(main / "com/endiq/turtlelauncher/utils/anim/LayoutTuning.kt")
+require(tuning, "R.id.play_layout", "the launch panel scale")
+require(tuning, "R.id.quick_actions_rail", "the dock nudge")
+require(tuning, "layoutGameMenuScale", "the in-game menu scale")
+require(read(res / "layout/settings_fragment_layout_tuning.xml"),
+        '@+id/layoutTuningGame_layout', "the in-game layout row")
+require(read(root / "TurtleLauncher/src/main/java/net/endiq/launcher/MainActivity.java"), "LayoutTuning",
+        "the in-game menu applying the layout values")
 
 # ── 4. the description matches what the switch does ──────────────────────────
 english = read(res / "values/strings.xml")

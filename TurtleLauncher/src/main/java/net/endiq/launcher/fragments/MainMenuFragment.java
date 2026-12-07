@@ -192,8 +192,12 @@ public class MainMenuFragment extends FragmentWithAnim {
         com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
         // The panels only get their size a frame after they are created, and a pane can only
         // sample the wallpaper behind its real bounds: ask once more when the layout is done.
-        binding.getRoot().post(() ->
-                com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot()));
+        binding.getRoot().post(() -> {
+            com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
+            // Settings -> Layout tuning (group 16): scale, dock nudge and island size, applied
+            // as transforms once the folded layout knows its own bounds.
+            com.endiq.turtlelauncher.utils.anim.LayoutTuning.launcher(binding.getRoot());
+        });
 
         populateFeaturePlugins();
         refreshCurrentVersion();
@@ -245,6 +249,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.panelMediaVideo.resumePlayback();
         // The glass switch may have been flipped while this screen was in the background.
         com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
+        com.endiq.turtlelauncher.utils.anim.LayoutTuning.launcher(binding.getRoot());
     }
 
     /**

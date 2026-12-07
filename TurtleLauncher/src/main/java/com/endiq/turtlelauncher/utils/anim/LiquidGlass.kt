@@ -6,10 +6,16 @@ import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.StateListDrawable
 import android.graphics.drawable.TransitionDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.ImageView
+import android.widget.ProgressBar
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.feature.background.BackgroundManager
 import com.endiq.turtlelauncher.feature.background.BackgroundType
@@ -17,21 +23,27 @@ import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.image.ImageUtils
 import java.util.WeakHashMap
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Liquid glass: the launcher's cards become panes of glass.
  *
- * With Settings -> Liquid glass on, each surface is drawn by [GlassPaneDrawable]: it samples and
- * blurs the wallpaper behind it, bends it at the rim and tints it. There is no WebView and no
- * page to load - the pane is one cached bitmap, so glass costs about what a picture costs.
+ * With Settings -> Liquid glass on, each surface is drawn by [GlassPaneDrawable]: it samples the
+ * wallpaper behind it, bends it under the rim (real SDF refraction - the model from
+ * QWEA0/Liquid-Glass-Android), disperses the edge into a faint spectral fringe and lights the
+ * bevel. There is no WebView and no page to load - the pane is one cached bitmap.
+ *
+ * Which surfaces turn to glass: the ids named in [surfaces] plus every card the screen happens
+ * to be built from - anything with a rounded background and enough size. That is what makes the
+ * glass cover the whole interface instead of a handful of islands: the home screen, the settings
+ * hub, the in-game menu and the dialogs are all made of the same rounded cards.
  *
  * The switch is read here, on every refresh, instead of while the process starts, so flipping
- * it never closes the launcher: the home screen cross-fades to glass (or back to the plain
- * backgrounds) as soon as it is looked at again. The in-game menu has no wallpaper behind it
- * and keeps [gradient] instead.
+ * it never closes the launcher: the screen cross-fades to glass (or back to the plain
+ * backgrounds) as soon as it is looked at again.
  */
 object LiquidGlass {
-    /** Corner radius in dp for every surface that should turn into glass. */
+    /** Corner radius in dp for the surfaces that are glass even when their card is flat. */
     private val surfaces: Map<Int, Float> = mapOf(
         R.id.home_top_bar to 32f,
         R.id.play_layout to 24f,
@@ -45,6 +57,10 @@ object LiquidGlass {
         R.id.quick_actions_rail to 27f,
         R.id.menu_island to 22f
     )
+
+    /** The smallest card that can carry a pane without turning into a smear. */
+    private const val MIN_WIDTH_DP = 56f
+    private const val MIN_HEIGHT_DP = 26f
 
     /** The background each surface had before it turned to glass, so off can come back. */
     private val originals = WeakHashMap<View, Drawable>()
@@ -78,7 +94,9 @@ object LiquidGlass {
         if (on && paper == null) {
             // The wallpaper is still decoding (Glide hands it over a moment later): come back
             // for it instead of staying light-empty.
-            if (attempts++ < 12) root.postDelayed({ if (root.isAttachedToWindow) refresh(root) }, 250L)
+            if (attempts++ < 12) {
+                root.postDelayed({ if (root.isAttachedToWindow) refresh(root) }, 250L)
+            }
         } else {
             attempts = 0
         }
@@ -86,8 +104,9 @@ object LiquidGlass {
     }
 
     /**
-     * The in-game menu: the panel itself - a large rounded slab - plus every surface inside it.
-     * The launcher root is not a surface, so it only gets [refresh].
+     * The in-game menu: the panel itself plus every card inside it. The panel has no launcher
+     * wallpaper behind it, so its panes are drawn from the light face but keep the refraction,
+     * gloss and rim of the wallpaper panes.
      */
     @JvmStatic
     fun panel(root: View?) {
@@ -97,15 +116,45 @@ object LiquidGlass {
     }
 
     private fun chase(view: View, paper: Paper?) {
-        surfaces[view.id]?.let { apply(view, it, paper) }
+        want(view)?.let { apply(view, it, paper) }
         if (view is ViewGroup) {
             for (index in 0 until view.childCount) chase(view.getChildAt(index), paper)
         }
     }
 
+    /** The radius in dp this view should be glass at, or null when it stays a normal card. */
+    private fun want(view: View): Float? {
+        if (view.id == R.id.background_view) return null
+        if (view.visibility != View.VISIBLE) return null
+        if (view is EditText || view is ProgressBar) return null
+        if (view.javaClass.simpleName.contains("Switch")) return null
+        val density = view.resources.displayMetrics.density
+        surfaces[view.id]?.let { return it }
+        if (view.width < MIN_WIDTH_DP * density || view.height < MIN_HEIGHT_DP * density) return null
+        // A card already wearing a pane keeps it: its original background is what we measure.
+        val background = originals[view] ?: view.background
+        val radius = cornerOf(background) ?: return null
+        if (radius < 8f * density) return null
+        return radius / density
+    }
+
+    /** The corner radius hiding inside a card background, whatever wrapper it is packed in. */
+    private fun cornerOf(drawable: Drawable?): Float? = when (drawable) {
+        null -> null
+        is GradientDrawable -> drawable.cornerRadius.takeIf { it > 0f }
+        is RippleDrawable -> cornerOf(drawable.getDrawable(0))
+        is StateListDrawable -> cornerOf(drawable.current)
+        is TransitionDrawable -> cornerOf(drawable.getDrawable(0))
+        is InsetDrawable -> cornerOf(drawable.drawable)
+        is LayerDrawable -> (0 until drawable.numberOfLayers)
+            .mapNotNull { cornerOf(drawable.getDrawable(it)) }
+            .maxOrNull()
+        else -> null
+    }
+
     private fun apply(view: View, radiusDp: Float, paper: Paper?) {
         if (!AllSettings.liquidGlass.getValue()) {
-            LiquidSheen.setEnabled(view, radiusDp, false)
+            if (surfaces.containsKey(view.id)) LiquidSheen.setEnabled(view, radiusDp, false)
             // Back to the background the surface had before it turned to glass. The settings
             // sheet and the launcher share one process, so this is the switch being felt, not
             // a restart.
@@ -130,10 +179,11 @@ object LiquidGlass {
             }
             // Everything except the Play button samples the wallpaper; the Play button keeps its
             // accent tint so its dark label stays readable, with the same gloss and rim.
-            val glass = if (accent) {
+            val glass: Drawable = if (accent) {
                 gradient(radius, true)
             } else {
-                GlassPaneDrawable(paper?.blurred, slice, radius)
+                val side = min(view.width, view.height).toFloat()
+                GlassPaneDrawable(paper?.blurred, slice, GlassPaneDrawable.spec(side, radius))
             }
             val from: Drawable = known?.transition ?: original
             val fade = TransitionDrawable(arrayOf<Drawable>(from, glass)).apply {
@@ -143,7 +193,9 @@ object LiquidGlass {
             panes[view] = Pane(fade, key)
             fade.startTransition(260)
         }
-        LiquidSheen.setEnabled(view, radiusDp, true)
+        // Only the eleven named surfaces get the travelling sheen: one animator each, and the
+        // list rows are far too many for that.
+        if (surfaces.containsKey(view.id)) LiquidSheen.setEnabled(view, radiusDp, true)
     }
 
     /** Cross-fades one surface from the glass back to the background it had before. */
@@ -161,7 +213,7 @@ object LiquidGlass {
     private fun paper(root: View): Paper? {
         val view = backgroundView(root) ?: return null
         if (view.width <= 0 || view.height <= 0 || view.visibility != View.VISIBLE) return null
-        // A clip is a TextureView: the panes cannot sample it, so they keep the gradient.
+        // A clip is a TextureView: the panes cannot sample it, so they keep the light face.
         if (BackgroundManager.hasBackgroundVideo(BackgroundType.MAIN_MENU)) return null
         val bitmap = ImageUtils.getBitmapFromImageView(view) ?: return null
         // A cross-fade can hand over a placeholder for a moment: sample nothing until the real
@@ -227,7 +279,11 @@ object LiquidGlass {
         AllSettings.liquidGlassBaseDistance.getValue(),
         AllSettings.liquidGlassCornerBoost.getValue(),
         AllSettings.liquidGlassBlurRadius.getValue(),
-        AllSettings.liquidGlassTintOpacity.getValue()
+        AllSettings.liquidGlassTintOpacity.getValue(),
+        AllSettings.liquidGlassFalloff.getValue(),
+        AllSettings.liquidGlassDispersion.getValue(),
+        AllSettings.liquidGlassGloss.getValue(),
+        AllSettings.liquidGlassSpecular.getValue()
     ).joinToString(",")
 
     /**

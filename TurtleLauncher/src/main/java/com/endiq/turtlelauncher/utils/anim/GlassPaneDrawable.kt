@@ -1,46 +1,77 @@
 package com.endiq.turtlelauncher.utils.anim
 
 import android.graphics.Bitmap
-import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import com.endiq.turtlelauncher.setting.AllSettings
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sqrt
+
+/**
+ * The numbers one pane is drawn from.
+ *
+ * Kept as a value object so Settings -> Liquid glass -> Advanced parameters can render the very
+ * same pane from draft values while a slider is being dragged, instead of reading the saved
+ * settings that only change when the sheet is confirmed.
+ */
+class GlassSpec(
+    val radius: Float,
+    val bevel: Float,
+    val refraction: Float,
+    val falloff: Float,
+    val dispersion: Float,
+    val gloss: Float,
+    val specular: Float,
+    val tint: Float,
+    val base: Float,
+    val baseSpan: Float,
+    val rimLight: Float,
+    val rimThickness: Float,
+    val cornerBoost: Float
+)
 
 /**
  * One pane of liquid glass, drawn by the platform instead of a WebView.
  *
- * The pane is built from four layers, all of them visible on a dark launcher:
+ * The face is not a blurry picture any more: it is the same optical model the
+ * QWEA0/Liquid-Glass-Android lens pipeline runs in AGSL, evaluated on the CPU so it works on
+ * every phone the launcher supports (the shader path needs API 33):
  *
- *  * the face - the wallpaper behind the pane, bent at the rim (a band of rings sampled with a
- *    stronger magnification) when a wallpaper can be sampled, or a soft light fill when it
- *    cannot, so the switch always changes the screen even without a picture;
- *  * the gloss - a bright band of light across the top half, the way a thick sheet catches a
- *    window;
- *  * the tint - a wash whose strength is the "Tint" slider, so white labels stay readable over
- *    a bright wallpaper;
- *  * the rim - a bright hairline with a dark line inside it, which is what makes the pane read
- *    as a separate piece of material instead of a colour change.
+ *  * the pane is a rounded-rect SDF, so the shape follows the corner radius exactly;
+ *  * the SDF gradient is the surface normal, and the bevel band between the edge and the flat
+ *    interior is the glass thickness;
+ *  * inside that band the wallpaper is sampled *inward along the normal*, by an amount that
+ *    falls off with an inverse power (the "gravity lens" profile), which compresses the picture
+ *    under the rim - that compressed band is what reads as a real lens;
+ *  * the three channels are displaced by slightly different amounts (dispersion), so the rim
+ *    picks up a faint spectral fringe;
+ *  * a two-lobe normal-lit highlight, a gloss band across the top and a dark tint wash sit on
+ *    top, and a bright hairline with a dark line inside it closes the edge.
  *
- * Everything is rendered once into a bitmap: a frame is one blit, which is what lets the
- * travelling sheen ride on top of eleven surfaces.
+ * A frame is one blit of a cached bitmap, so eleven surfaces cost about what eleven pictures
+ * cost. Panes are rendered at a reduced resolution when they are large - they are backgrounds
+ * under text, so the bilinear upscale is invisible and the CPU cost stays flat.
  *
- * The numbers come from Settings -> Liquid glass -> Advanced parameters; each one drives a
- * different layer, so moving a slider is noticeable the next time the home screen is looked at.
+ * The numbers come from Settings -> Liquid glass -> Advanced parameters, each driving one
+ * layer of the model, and the same numbers drive the live preview in that sheet.
  */
 class GlassPaneDrawable(
     private val wallpaper: Bitmap?,
     private val source: RectF?,
-    private val radius: Float
+    private val spec: GlassSpec
 ) : Drawable() {
 
     private var pane: Bitmap? = null
@@ -49,28 +80,17 @@ class GlassPaneDrawable(
     private var alpha = 255
     private var filter: ColorFilter? = null
 
-    private val shader: BitmapShader? =
-        wallpaper?.let { BitmapShader(it, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
-    private val sampled = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val blit = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val face = Paint(Paint.ANTI_ALIAS_FLAG)
     private val gloss = Paint(Paint.ANTI_ALIAS_FLAG)
     private val tint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val shade = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val edgeLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
-    private val matrix = Matrix()
     private val clip = Path()
-    private val band = Path()
     private val rect = RectF()
     private val outer = RectF()
-    private val inner = RectF()
-    private val target = RectF()
-
-    init {
-        sampled.shader = shader
-    }
+    private val dst = Rect()
 
     override fun draw(canvas: Canvas) {
         val box = bounds
@@ -81,133 +101,248 @@ class GlassPaneDrawable(
         val bitmap = pane ?: return
         blit.alpha = alpha
         blit.colorFilter = filter
-        canvas.drawBitmap(bitmap, box.left.toFloat(), box.top.toFloat(), blit)
+        dst.set(box.left, box.top, box.right, box.bottom)
+        canvas.drawBitmap(bitmap, null, dst, blit)
     }
 
     private fun render(width: Int, height: Int) {
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        rect.set(0f, 0f, width.toFloat(), height.toFloat())
-        clip.reset()
-        clip.addRoundRect(rect, radius, radius, Path.Direction.CW)
-        canvas.clipPath(clip)
+        // Big panes are rendered small and upscaled on the blit: they sit under text, so the
+        // softness is invisible and the per-pixel pass stays a few milliseconds.
+        val scale = sqrt(MAX_PIXELS.toFloat() / (width * height)).coerceIn(0.30f, 1f)
+        val w = (width * scale).toInt().coerceAtLeast(8)
+        val h = (height * scale).toInt().coerceAtLeast(8)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        // A corner radius larger than half the short side would invert the SDF and blank the
+        // pane, so it is clamped to the shape it can actually describe.
+        val radius = (spec.radius * scale).coerceIn(0f, min(w, h) / 2f - 0.5f)
 
-        val edge = AllSettings.liquidGlassEdgeIntensity.getValue().coerceIn(0f, 0.12f)
-        val span = AllSettings.liquidGlassEdgeDistance.getValue().coerceIn(0.02f, 0.5f)
-        val lens = 1f + edge * 4f
-
-        val slice = source
-        if (shader != null && slice != null) {
-            // The face: the wallpaper behind the pane, a little larger than life.
-            magnify(width, height, lens, slice)
-            canvas.drawRect(rect, sampled)
-
-            // The rim: rings of the same picture, each squeezed harder than the last, so the
-            // band between the face and the border bends instead of ending on a hard line.
-            val bandWidth = (span * min(width, height)).coerceIn(2f, min(width, height) / 2f)
-            val rings = 12
-            for (index in 0 until rings) {
-                val outside = bandWidth * (1f - (index + 1f) / rings)
-                val inside = bandWidth * (1f - index.toFloat() / rings)
-                val depth = 1f - index.toFloat() / rings
-                band.reset()
-                band.fillType = Path.FillType.EVEN_ODD
-                outer.set(rect)
-                outer.inset(outside, outside)
-                inner.set(rect)
-                inner.inset(inside, inside)
-                band.addRoundRect(outer, (radius - outside).coerceAtLeast(0f),
-                    (radius - outside).coerceAtLeast(0f), Path.Direction.CW)
-                band.addRoundRect(inner, (radius - inside).coerceAtLeast(0f),
-                    (radius - inside).coerceAtLeast(0f), Path.Direction.CW)
-                canvas.save()
-                canvas.clipPath(band)
-                magnify(width, height, lens + edge * 30f * depth * depth, slice)
-                canvas.drawRect(rect, sampled)
-                canvas.restore()
-            }
+        val crop = crop()
+        if (crop == null) {
+            lightFace(bitmap, w, h, radius)
         } else {
-            // Nothing to sample (no wallpaper, a video background): the pane is still a light
-            // sheet, so turning the switch on changes the screen everywhere.
-            face.shader = LinearGradient(
-                0f, 0f, 0f, height.toFloat(),
-                intArrayOf(white(0.22f), white(0.05f)), null, Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(rect, face)
+            lens(bitmap, w, h, radius, crop, scale)
         }
 
-        val rimAmount = AllSettings.liquidGlassRimIntensity.getValue().coerceIn(0f, 0.25f)
-        val corner = AllSettings.liquidGlassCornerBoost.getValue().coerceIn(0f, 0.15f)
+        Canvas(bitmap).let { canvas ->
+            rect.set(0f, 0f, w.toFloat(), h.toFloat())
+            clip.reset()
+            clip.addRoundRect(rect, radius, radius, Path.Direction.CW)
+            canvas.save()
+            canvas.clipPath(clip)
+            // Gloss: the light reflected off the front face, brightest under the top edge.
+            gloss.shader = LinearGradient(
+                0f, 0f, 0f, h * 0.62f,
+                intArrayOf(white(spec.gloss * 0.5f), white(0f)), null, Shader.TileMode.CLAMP
+            )
+            canvas.drawRect(rect, gloss)
+            // Tint: the wash that keeps the labels readable. Zero leaves the picture clean.
+            tint.shader = LinearGradient(
+                0f, 0f, 0f, h.toFloat(),
+                intArrayOf(black(0.04f + spec.tint * 0.26f), black(0.10f + spec.tint * 0.52f)),
+                null, Shader.TileMode.CLAMP
+            )
+            canvas.drawRect(rect, tint)
+            canvas.restore()
 
-        // Gloss: the light reflected off the front face, brightest right under the top edge.
-        val glossTop = (0.10f + rimAmount * 2.2f).coerceIn(0f, 0.62f)
-        gloss.shader = LinearGradient(
-            0f, 0f, 0f, height * 0.62f,
-            intArrayOf(white(glossTop), white(0f)), null, Shader.TileMode.CLAMP
-        )
-        canvas.drawRect(rect, gloss)
+            // The hairline around the edge, plus the dark line just inside it.
+            val thickness = (spec.rimThickness * scale).coerceAtLeast(1.2f)
+            rim.strokeWidth = thickness
+            rim.shader = LinearGradient(
+                0f, 0f, w.toFloat(), h.toFloat(),
+                intArrayOf(
+                    white(spec.rimLight),
+                    white(spec.rimLight * 0.20f),
+                    white((spec.rimLight * 0.9f + spec.cornerBoost).coerceIn(0f, 1f))
+                ),
+                floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP
+            )
+            val half = thickness / 2f
+            outer.set(rect)
+            outer.inset(half, half)
+            canvas.drawRoundRect(outer, (radius - half).coerceAtLeast(0f),
+                (radius - half).coerceAtLeast(0f), rim)
 
-        // Tint: the wash that keeps the labels readable. Zero leaves the wallpaper clean.
-        val tintAmount = AllSettings.liquidGlassTintOpacity.getValue().coerceIn(0f, 1f)
-        tint.shader = LinearGradient(
-            0f, 0f, 0f, height.toFloat(),
-            intArrayOf(black(0.04f + tintAmount * 0.26f), black(0.10f + tintAmount * 0.52f)),
-            null, Shader.TileMode.CLAMP
-        )
-        canvas.drawRect(rect, tint)
-
-        // The pane thickens toward its bottom edge and shades what is under it.
-        val base = AllSettings.liquidGlassBaseIntensity.getValue().coerceIn(0f, 0.06f)
-        val baseSpan = AllSettings.liquidGlassBaseDistance.getValue().coerceIn(0.03f, 0.4f)
-        shade.shader = LinearGradient(
-            0f, height * (1f - baseSpan), 0f, height.toFloat(),
-            intArrayOf(0, black((base * 9f).coerceIn(0f, 0.55f))), null, Shader.TileMode.CLAMP
-        )
-        canvas.drawRect(rect, shade)
-
-        // The hairline around the edge - the light the pane's thickness catches - and the dark
-        // line just inside it, which is what separates the pane from a light picture.
-        val bright = (0.32f + rimAmount * 2.6f + corner * 3f).coerceIn(0.1f, 1f)
-        val rimDistance = AllSettings.liquidGlassRimDistance.getValue().coerceIn(0f, 2.5f)
-        val thickness = (radius * 0.08f).coerceAtLeast(1.4f) * (0.5f + rimDistance * 0.5f)
-        rim.strokeWidth = thickness
-        rim.shader = LinearGradient(
-            0f, 0f, width.toFloat(), height.toFloat(),
-            intArrayOf(white(bright), white(bright * 0.22f), white(bright * 0.95f)),
-            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP
-        )
-        val half = thickness / 2f
-        outer.set(rect)
-        outer.inset(half, half)
-        canvas.drawRoundRect(outer, (radius - half).coerceAtLeast(0f),
-            (radius - half).coerceAtLeast(0f), rim)
-
-        edgeLine.strokeWidth = (thickness * 0.7f).coerceAtLeast(1f)
-        edgeLine.color = black(0.24f)
-        val inset = thickness + edgeLine.strokeWidth / 2f
-        outer.set(rect)
-        outer.inset(inset, inset)
-        canvas.drawRoundRect(outer, (radius - inset).coerceAtLeast(0f),
-            (radius - inset).coerceAtLeast(0f), edgeLine)
+            edgeLine.strokeWidth = (thickness * 0.7f).coerceAtLeast(1f)
+            edgeLine.color = black(0.22f)
+            val inset = thickness + edgeLine.strokeWidth / 2f
+            outer.set(rect)
+            outer.inset(inset, inset)
+            canvas.drawRoundRect(outer, (radius - inset).coerceAtLeast(0f),
+                (radius - inset).coerceAtLeast(0f), edgeLine)
+        }
 
         pane = bitmap
         paneWidth = width
         paneHeight = height
     }
 
-    /**
-     * Maps the pane's slice of the wallpaper onto a rectangle [zoom] times the pane, centred on
-     * it: drawing that is what makes the sheet of glass look like it has a curved face.
-     */
-    private fun magnify(width: Int, height: Int, zoom: Float, slice: RectF) {
-        val centerX = width / 2f
-        val centerY = height / 2f
-        target.set(
-            centerX - width * zoom / 2f, centerY - height * zoom / 2f,
-            centerX + width * zoom / 2f, centerY + height * zoom / 2f
+    /** The pane on a plain picture: a light sheet, so the switch still changes the screen. */
+    private fun lightFace(bitmap: Bitmap, w: Int, h: Int, radius: Float) {
+        val canvas = Canvas(bitmap)
+        rect.set(0f, 0f, w.toFloat(), h.toFloat())
+        clip.reset()
+        clip.addRoundRect(rect, radius, radius, Path.Direction.CW)
+        canvas.clipPath(clip)
+        face.shader = LinearGradient(
+            0f, 0f, 0f, h.toFloat(),
+            intArrayOf(white(0.22f), white(0.05f)), null, Shader.TileMode.CLAMP
         )
-        matrix.setRectToRect(slice, target, Matrix.ScaleToFit.FILL)
-        shader?.setLocalMatrix(matrix)
+        canvas.drawRect(rect, face)
+    }
+
+    /** The optical pass: SDF + bevel profile + refraction + dispersion + rim light. */
+    private fun lens(bitmap: Bitmap, w: Int, h: Int, radius: Float, crop: Crop, scale: Float) {
+        val halfW = w / 2f
+        val halfH = h / 2f
+        val bevel = (spec.bevel * scale).coerceIn(1.5f, min(halfW, halfH))
+        val refraction = spec.refraction * scale
+        val falloff = spec.falloff
+        val gap = 5f.pow(-falloff)
+        val norm = 1f / (1f - gap)
+        val dispersion = spec.dispersion
+        val lightX = -0.48f
+        val lightY = -0.88f
+        val specular = spec.specular
+        val base = spec.base
+        val baseSpan = spec.baseSpan.coerceIn(0.05f, 0.6f)
+        val tint = spec.tint
+
+        val out = IntArray(w * h)
+        val pixels = crop.pixels
+        val cw = crop.width
+        val ch = crop.height
+        val sx = cw / w.toFloat()
+        val sy = ch / h.toFloat()
+
+        for (y in 0 until h) {
+            val py = y + 0.5f - halfH
+            val row = y * w
+            val v = (y + 0.5f) / h
+            for (x in 0 until w) {
+                val px = x + 0.5f - halfW
+                val d = sdf(px, py, halfW, halfH, radius)
+                if (d > 0.8f) continue
+                val coverage = (0.5f - d / 1.5f).coerceIn(0f, 1f)
+                if (coverage <= 0.004f) continue
+
+                // Screen-space normal, from the SDF gradient.
+                var nx = sdf(px + 1f, py, halfW, halfH, radius) -
+                    sdf(px - 1f, py, halfW, halfH, radius)
+                var ny = sdf(px, py + 1f, halfW, halfH, radius) -
+                    sdf(px, py - 1f, halfW, halfH, radius)
+                val len = sqrt(nx * nx + ny * ny)
+                if (len > 0.0001f) {
+                    nx /= len
+                    ny /= len
+                } else {
+                    nx = 0f
+                    ny = -1f
+                }
+
+                // Thickness profile: t = 1 on the flat interior, 0 at the edge.
+                val t = (-d / max(bevel, 1f)).coerceIn(0f, 1f)
+                val edge = 1f - t
+                val slope = if (falloff > 0.001f) {
+                    ((1f + 4f * t).pow(-falloff) - gap) * norm
+                } else {
+                    edge * edge
+                }
+
+                // Sample inward along the normal: the rim mirrors the picture under the pane.
+                val ox = -nx * slope * refraction
+                val oy = -ny * slope * refraction
+                val u = (x + 0.5f) * sx - 0.5f
+                val vv = (y + 0.5f) * sy - 0.5f
+                val spread = dispersion * slope
+                val r = channel(
+                    pixels, cw, ch,
+                    u + ox * sx * (1f - spread), vv + oy * sy * (1f - spread), 16
+                )
+                val g = channel(pixels, cw, ch, u + ox * sx, vv + oy * sy, 8)
+                val b = channel(
+                    pixels, cw, ch,
+                    u + ox * sx * (1f + spread), vv + oy * sy * (1f + spread), 0
+                )
+
+                var red = r
+                var green = g
+                var blue = b
+
+                // Rim light: a normal-lit highlight that only lives in the bevel band.
+                val lit = (nx * lightX + ny * lightY).coerceIn(0f, 1f)
+                val glint = lit.pow(6f) * specular * edge
+                if (glint > 0.004f) {
+                    val add = (255f * glint).toInt().coerceIn(0, 255)
+                    red = min(255, red + add)
+                    green = min(255, green + add)
+                    blue = min(255, blue + add)
+                }
+
+                // Tint and the thicker bottom edge darken what is under the pane.
+                var dim = tint * (0.10f + 0.34f * v)
+                if (v > 1f - baseSpan) {
+                    dim += base * ((v - (1f - baseSpan)) / baseSpan)
+                }
+                if (dim > 0.002f) {
+                    val keep = (1f - dim.coerceIn(0f, 0.85f))
+                    red = (red * keep).toInt()
+                    green = (green * keep).toInt()
+                    blue = (blue * keep).toInt()
+                }
+
+                out[row + x] = ((coverage * 255f).toInt().coerceIn(0, 255) shl 24) or
+                    (red shl 16) or (green shl 8) or blue
+            }
+        }
+        bitmap.setPixels(out, 0, w, 0, 0, w, h)
+    }
+
+    /** The pane's slice of the wallpaper, copied once into an int array for fast sampling. */
+    private class Crop(val pixels: IntArray, val width: Int, val height: Int)
+
+    private fun crop(): Crop? {
+        val picture = wallpaper ?: return null
+        if (picture.isRecycled) return null
+        val slice = source ?: RectF(0f, 0f, picture.width.toFloat(), picture.height.toFloat())
+        val left = floor(slice.left).toInt().coerceIn(0, picture.width - 1)
+        val top = floor(slice.top).toInt().coerceIn(0, picture.height - 1)
+        val right = slice.right.toInt().coerceIn(left + 1, picture.width)
+        val bottom = slice.bottom.toInt().coerceIn(top + 1, picture.height)
+        val cw = right - left
+        val ch = bottom - top
+        if (cw <= 0 || ch <= 0) return null
+        val pixels = IntArray(cw * ch)
+        return runCatching {
+            picture.getPixels(pixels, 0, cw, left, top, cw, ch)
+            Crop(pixels, cw, ch)
+        }.getOrNull()
+    }
+
+    /** Bilinear sample of one channel, clamped to the slice - the library's sampleLo/Hi clamp. */
+    private fun channel(p: IntArray, w: Int, h: Int, x: Float, y: Float, shift: Int): Int {
+        val fx = x.coerceIn(0f, (w - 1).toFloat())
+        val fy = y.coerceIn(0f, (h - 1).toFloat())
+        val x0 = fx.toInt()
+        val y0 = fy.toInt()
+        val x1 = min(x0 + 1, w - 1)
+        val y1 = min(y0 + 1, h - 1)
+        val tx = fx - x0
+        val ty = fy - y0
+        val p00 = (p[y0 * w + x0] shr shift) and 0xFF
+        val p10 = (p[y0 * w + x1] shr shift) and 0xFF
+        val p01 = (p[y1 * w + x0] shr shift) and 0xFF
+        val p11 = (p[y1 * w + x1] shr shift) and 0xFF
+        val top = p00 + (p10 - p00) * tx
+        val bottom = p01 + (p11 - p01) * tx
+        return (top + (bottom - top) * ty).toInt().coerceIn(0, 255)
+    }
+
+    /** Signed distance to a rounded box: negative inside, in device pixels. */
+    private fun sdf(px: Float, py: Float, halfW: Float, halfH: Float, r: Float): Float {
+        val qx = abs(px) - halfW + r
+        val qy = abs(py) - halfH + r
+        val outside = sqrt(max(qx, 0f) * max(qx, 0f) + max(qy, 0f) * max(qy, 0f))
+        return outside + min(max(qx, qy), 0f) - r
     }
 
     private fun black(opacity: Float): Int =
@@ -227,4 +362,50 @@ class GlassPaneDrawable(
     }
 
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+
+    companion object {
+        /** Ceiling on the pixels one pane is allowed to render, so a big card stays cheap. */
+        private const val MAX_PIXELS = 48_000
+
+        /**
+         * The pane's parameters. Every value defaults to the saved setting, so the launcher
+         * calls this with the surface size alone while the settings sheet passes its drafts.
+         * [minSide] and [radius] are in device pixels of the surface being covered.
+         */
+        @JvmStatic
+        fun spec(
+            minSide: Float,
+            radius: Float,
+            edge: Float = AllSettings.liquidGlassEdgeIntensity.getValue(),
+            span: Float = AllSettings.liquidGlassEdgeDistance.getValue(),
+            rim: Float = AllSettings.liquidGlassRimIntensity.getValue(),
+            base: Float = AllSettings.liquidGlassBaseIntensity.getValue(),
+            thickness: Float = AllSettings.liquidGlassRimDistance.getValue(),
+            falloff: Float = AllSettings.liquidGlassFalloff.getValue(),
+            dispersion: Float = AllSettings.liquidGlassDispersion.getValue(),
+            gloss: Float = AllSettings.liquidGlassGloss.getValue(),
+            specular: Float = AllSettings.liquidGlassSpecular.getValue(),
+            tint: Float = AllSettings.liquidGlassTintOpacity.getValue(),
+            baseSpan: Float = AllSettings.liquidGlassBaseDistance.getValue(),
+            corner: Float = AllSettings.liquidGlassCornerBoost.getValue()
+        ): GlassSpec {
+            val bevel = (minSide * span.coerceIn(0.03f, 0.5f)).coerceIn(3f, minSide / 2f)
+            return GlassSpec(
+                radius = radius,
+                bevel = bevel,
+                refraction = bevel * (0.35f + edge.coerceIn(0f, 0.12f) * 6f),
+                falloff = falloff.coerceIn(0f, 6f),
+                dispersion = dispersion.coerceIn(0f, 0.5f),
+                gloss = gloss.coerceIn(0f, 1f),
+                specular = specular.coerceIn(0f, 1f),
+                tint = tint.coerceIn(0f, 1f),
+                base = (base.coerceIn(0f, 0.06f) * 9f).coerceIn(0f, 0.55f),
+                baseSpan = baseSpan.coerceIn(0.05f, 0.5f),
+                rimLight = (0.32f + rim.coerceIn(0f, 0.25f) * 2.6f).coerceIn(0.1f, 1f),
+                rimThickness = (radius * 0.08f).coerceAtLeast(1.2f) *
+                    (0.5f + thickness.coerceIn(0f, 2.5f) * 0.5f),
+                cornerBoost = corner.coerceIn(0f, 0.15f) * 3f
+            )
+        }
+    }
 }
