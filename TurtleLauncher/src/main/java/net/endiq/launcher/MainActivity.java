@@ -342,8 +342,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             // panes and the sheen rides the overlay, so icons, taps and the drag handle keep
             // working while only the light moves.
             com.endiq.turtlelauncher.utils.anim.LiquidGlass.panel(mGameMenuBinding.getRoot());
-            mGameMenuBinding.getRoot().post(() -> com.endiq.turtlelauncher.utils.anim.LayoutTuning
-                .gameMenu(mGameMenuBinding.getRoot()));
+            mGameMenuBinding.getRoot().post(() -> {
+                // Built before it is attached, so it had no size on the first pass: draw the
+                // panes again now that the drawer has given it real bounds.
+                com.endiq.turtlelauncher.utils.anim.LiquidGlass.panel(mGameMenuBinding.getRoot());
+                com.endiq.turtlelauncher.utils.anim.LayoutTuning.gameMenu(mGameMenuBinding.getRoot());
+            });
             mMenuSettingsInitListener = new MenuSettingsInitListener(mGameMenuBinding);
 
             binding.mainNavigationView.removeAllViews();

@@ -1503,7 +1503,7 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v34</string>
+    <string name="whats_new_version">v35</string>
     <string name="whats_new_feature_1">🧊 Glass that refracts, over the whole interface</string>
     <string name="whats_new_feature_1_desc">The pane is a real lens now: the wallpaper under the rim is compressed inward along the surface normal, the edge splits into a faint spectral fringe and the bevel catches the light - the model from QWEA0/Liquid-Glass-Android, evaluated on the CPU so every phone gets it. It covers the whole interface (home, settings, the in-game menu and dialogs), and every value can be judged in the live preview inside Advanced parameters before it is saved.</string>
     <string name="whats_new_feature_2">🔈 Wallpaper and panel clips with their own volume</string>

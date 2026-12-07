@@ -389,7 +389,10 @@ class GlassPaneDrawable(
             baseSpan: Float = AllSettings.liquidGlassBaseDistance.getValue(),
             corner: Float = AllSettings.liquidGlassCornerBoost.getValue()
         ): GlassSpec {
-            val bevel = (minSide * span.coerceIn(0.03f, 0.5f)).coerceIn(3f, minSide / 2f)
+            // A surface that has not been measured yet reports 0: the upper bound must stay
+            // above the lower one or coerceIn throws, so the degenerate case gets a floor.
+            val half = (minSide / 2f).coerceAtLeast(6f)
+            val bevel = (minSide * span.coerceIn(0.03f, 0.5f)).coerceIn(3f, half)
             return GlassSpec(
                 radius = radius,
                 bevel = bevel,

@@ -1438,7 +1438,7 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v34</string>
+    <string name="whats_new_version">v35</string>
     <string name="whats_new_feature_1">🧊 Kính khúc xạ, phủ khắp giao diện</string>
     <string name="whats_new_feature_1_desc">Tấm kính giờ là thấu kính thật: ảnh nền dưới mép bị nén vào theo pháp tuyến bề mặt, mép tách thành vệt quang phổ mờ và viền bắt sáng - đúng mô hình của QWEA0/Liquid-Glass-Android, chạy trên CPU nên máy nào cũng có. Nó phủ toàn bộ giao diện (trang chính, cài đặt, menu trong game và hộp thoại), và mọi thông số đều xem được ngay trong khung xem trước ở Thông số nâng cao trước khi lưu.</string>
     <string name="whats_new_feature_2">🔈 Ảnh nền và video trong bảng có âm lượng riêng</string>
