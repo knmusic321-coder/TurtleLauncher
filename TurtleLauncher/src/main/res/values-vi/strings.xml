@@ -1438,9 +1438,9 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v32</string>
-    <string name="whats_new_feature_1">🧊 Kính lỏng vẽ bằng WebGL</string>
-    <string name="whats_new_feature_1_desc">Liquid glass giờ được vẽ ngay trên máy: mỗi thẻ tự làm mờ ảnh nền phía sau và bẻ cong ở mép, không còn WebView ở giữa. Công tắc có hiệu lực mà không phải khởi động lại launcher, các giá trị trong Thông số nâng cao được lưu và áp lên tấm kính.</string>
+    <string name="whats_new_version">v33</string>
+    <string name="whats_new_feature_1">🧊 Kính lỏng hiện rõ trên từng tấm</string>
+    <string name="whats_new_feature_1_desc">Mỗi thẻ giờ là một tấm kính có ánh sáng: ảnh nền phía sau được làm mờ và bẻ cong ở mép, một dải sáng chạy ngang nửa trên và viền sáng khép kín cả tấm. Công tắc và chín giá trị trong Thông số nâng cao đổi được tấm kính mà không phải khởi động lại launcher, và tấm kính vẫn ra dáng kính khi chưa đặt ảnh nền.</string>
     <string name="whats_new_feature_2">🔈 Ảnh nền và video trong bảng có âm lượng riêng</string>
     <string name="whats_new_feature_2_desc">Ảnh nền trình khởi chạy tùy chỉnh giờ có thanh âm lượng cho video nền và một video riêng cho bảng, kèm âm lượng, tắt tiếng và nhấn giữ để xoá, nên bảng phát video tách khỏi ảnh nền.</string>
     <string name="whats_new_feature_3">🧭 Một giao diện, dock dời lên trên</string>

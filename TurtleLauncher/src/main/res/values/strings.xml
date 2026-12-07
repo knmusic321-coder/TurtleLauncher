@@ -1503,9 +1503,9 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v32</string>
-    <string name="whats_new_feature_1">🧊 Liquid glass, drawn by WebGL</string>
-    <string name="whats_new_feature_1_desc">Liquid glass is drawn on the device now: every card blurs the wallpaper behind it and bends it at the rim, with no WebView in between. The switch takes effect without restarting the launcher, and the values in Advanced parameters are saved and applied to the panes.</string>
+    <string name="whats_new_version">v33</string>
+    <string name="whats_new_feature_1">🧊 Liquid glass that is visible on the panes</string>
+    <string name="whats_new_feature_1_desc">Every card now shows a lit sheet of glass: the wallpaper behind it is blurred and bent at the rim, a band of light runs across the top half and a bright hairline closes the edge. The switch and the nine values in Advanced parameters change the panes without restarting the launcher, and the pane still looks like glass when no wallpaper is set.</string>
     <string name="whats_new_feature_2">🔈 Wallpaper and panel clips with their own volume</string>
     <string name="whats_new_feature_2_desc">Custom background now has a volume slider for the wallpaper clip and its own clip for the launch panel, with volume, mute and long-press removal, so the panel plays a video separate from the wallpaper.</string>
     <string name="whats_new_feature_3">🧭 One interface, and the dock moved up</string>

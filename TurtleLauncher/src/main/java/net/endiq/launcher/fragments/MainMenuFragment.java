@@ -190,6 +190,10 @@ public class MainMenuFragment extends FragmentWithAnim {
         // tiles turn into translucent panes that catch the light. Turning the switch in
         // Settings -> Launcher off cross-fades every surface back to its original background.
         com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
+        // The panels only get their size a frame after they are created, and a pane can only
+        // sample the wallpaper behind its real bounds: ask once more when the layout is done.
+        binding.getRoot().post(() ->
+                com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot()));
 
         populateFeaturePlugins();
         refreshCurrentVersion();

@@ -76,10 +76,24 @@ require(activity, "LiquidGlass.panel(mGameMenuBinding.getRoot())",
 # The surfaces themselves have to change, not only the light on top of them.
 glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
 require(glass, "TransitionDrawable", "the cross-fade between the original and the glass surface")
-require(glass, "LiquidSheen.setEnabled(view, radiusDp, on)", "the sheen following the switch")
-require(glass, "GlassPaneDrawable", "the panes sampling the wallpaper")
+require(glass, "LiquidSheen.setEnabled(view, radiusDp, false)", "the sheen removed with the glass")
+require(glass, "LiquidSheen.setEnabled(view, radiusDp, true)", "the sheen added with the glass")
+require(glass, "GlassPaneDrawable(paper?.blurred, slice, radius)",
+        "the pane taking the wallpaper when there is one")
+require(glass, "fadeOut(view)", "the switch taking the glass off the surface again")
 require(glass, "R.id.play_button", "the Play button turning into glass")
 require(glass, "startTransition(260)", "the in-place cross-fade")
+require(glass, "liquidGlassBlurRadius", "the blur slider reaching the sampled wallpaper")
+
+# The pane has to look like glass on any phone: a light face when no wallpaper can be
+# sampled, and every advanced value driving one of its layers.
+pane = read(main / "com/endiq/turtlelauncher/utils/anim/GlassPaneDrawable.kt")
+require(pane, "private val wallpaper: Bitmap?", "a pane that still draws without a wallpaper")
+require(pane, "private fun magnify", "the face bending at the rim")
+for knob in ("liquidGlassEdgeIntensity", "liquidGlassEdgeDistance", "liquidGlassRimIntensity",
+             "liquidGlassRimDistance", "liquidGlassBaseIntensity", "liquidGlassBaseDistance",
+             "liquidGlassCornerBoost", "liquidGlassTintOpacity"):
+    require(pane, knob, f"the {knob} slider reaching the pane")
 
 # ── 4. the description matches what the switch does ──────────────────────────
 english = read(res / "values/strings.xml")

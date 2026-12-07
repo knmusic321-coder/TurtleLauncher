@@ -63,7 +63,7 @@ object LiquidGlass {
         val key: String
     )
 
-    private class Pane(val transition: TransitionDrawable, val key: String, var lit: Boolean)
+    private class Pane(val transition: TransitionDrawable, val key: String)
 
     /**
      * Applies the current setting to [root] and every glass surface below it. Called after a
@@ -76,8 +76,9 @@ object LiquidGlass {
         val on = AllSettings.liquidGlass.getValue()
         val paper = if (on) paper(root) else null
         if (on && paper == null) {
-            // The wallpaper is still decoding: come back for it instead of staying flat.
-            if (attempts++ < 8) root.postDelayed({ if (root.isAttachedToWindow) refresh(root) }, 300L)
+            // The wallpaper is still decoding (Glide hands it over a moment later): come back
+            // for it instead of staying light-empty.
+            if (attempts++ < 12) root.postDelayed({ if (root.isAttachedToWindow) refresh(root) }, 250L)
         } else {
             attempts = 0
         }
@@ -103,17 +104,23 @@ object LiquidGlass {
     }
 
     private fun apply(view: View, radiusDp: Float, paper: Paper?) {
-        val on = AllSettings.liquidGlass.getValue()
+        if (!AllSettings.liquidGlass.getValue()) {
+            LiquidSheen.setEnabled(view, radiusDp, false)
+            // Back to the background the surface had before it turned to glass. The settings
+            // sheet and the launcher share one process, so this is the switch being felt, not
+            // a restart.
+            fadeOut(view)
+            return
+        }
         val radius = radiusDp * view.resources.displayMetrics.density
         val accent = view.id == R.id.play_button
-        val slice = if (on && !accent) paper?.let { source(it, view) } else null
-        // One string says everything the pane was drawn from: a new wallpaper, a new size or a
-        // moved slider rebuilds it, and nothing else does.
+        val slice = if (accent) null else paper?.let { source(it, view) }
+        // One string says everything the pane was drawn from: a new wallpaper, a new size, a
+        // moved slider or a rotated screen rebuilds it, and nothing else does.
         val key = buildString {
-            append(if (on) "on" else "off")
-            append(':').append(paper?.key)
+            append(paper?.key)
             append(':').append(radiusDp)
-            append(':').append(slice != null)
+            append(':').append(view.width).append('x').append(view.height)
             append(':').append(paramsKey())
         }
         val known = panes[view]
@@ -121,22 +128,33 @@ object LiquidGlass {
             val original = originals.getOrPut(view) {
                 view.background ?: ColorDrawable(Color.TRANSPARENT)
             }
-            val glass = if (slice != null) {
-                GlassPaneDrawable(paper!!.blurred, slice, radius)
+            // Everything except the Play button samples the wallpaper; the Play button keeps its
+            // accent tint so its dark label stays readable, with the same gloss and rim.
+            val glass = if (accent) {
+                gradient(radius, true)
             } else {
-                gradient(radius, accent)
+                GlassPaneDrawable(paper?.blurred, slice, radius)
             }
-            val transition = TransitionDrawable(arrayOf(original, glass)).apply {
+            val from: Drawable = known?.transition ?: original
+            val fade = TransitionDrawable(arrayOf<Drawable>(from, glass)).apply {
                 isCrossFadeEnabled = true
             }
-            view.background = transition
-            panes[view] = Pane(transition, key, false)
+            view.background = fade
+            panes[view] = Pane(fade, key)
+            fade.startTransition(260)
         }
-        LiquidSheen.setEnabled(view, radiusDp, on)
-        val pane = panes[view] ?: return
-        if (pane.lit == on) return
-        pane.lit = on
-        if (on) pane.transition.startTransition(260) else pane.transition.reverseTransition(260)
+        LiquidSheen.setEnabled(view, radiusDp, true)
+    }
+
+    /** Cross-fades one surface from the glass back to the background it had before. */
+    private fun fadeOut(view: View) {
+        val pane = panes.remove(view) ?: return
+        val original = originals[view] ?: return
+        val fade = TransitionDrawable(arrayOf<Drawable>(pane.transition, original)).apply {
+            isCrossFadeEnabled = true
+        }
+        view.background = fade
+        fade.startTransition(260)
     }
 
     /** The wallpaper behind the launcher, shrunk; null when there is none to sample. */
@@ -146,6 +164,9 @@ object LiquidGlass {
         // A clip is a TextureView: the panes cannot sample it, so they keep the gradient.
         if (BackgroundManager.hasBackgroundVideo(BackgroundType.MAIN_MENU)) return null
         val bitmap = ImageUtils.getBitmapFromImageView(view) ?: return null
+        // A cross-fade can hand over a placeholder for a moment: sample nothing until the real
+        // wallpaper is in place and let the retries above pick it up.
+        if (bitmap.width < 32 || bitmap.height < 32) return null
         val blur = AllSettings.liquidGlassBlurRadius.getValue()
         val key = System.identityHashCode(bitmap).toString() + ':' + blur
         val shrunk = soft?.takeIf { key == softKey }
@@ -210,9 +231,8 @@ object LiquidGlass {
     ).joinToString(",")
 
     /**
-     * The pane where nothing can be sampled - the in-game menu, the Play button: a translucent
-     * milky fill with a bright hairline rim. The Play button keeps its accent tone so its dark
-     * label stays legible.
+     * The Play button's pane: it is the one surface that keeps its accent tone, so the dark label
+     * on it stays legible, with a translucent top half and a bright hairline rim like the rest.
      */
     private fun gradient(radius: Float, accent: Boolean): GradientDrawable {
         val top = if (accent) 0xD9EDF7DE.toInt() else 0xA6505850.toInt()
