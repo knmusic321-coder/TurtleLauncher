@@ -2,10 +2,13 @@ package com.endiq.turtlelauncher.utils.anim
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Context
+import android.content.ContextWrapper
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
@@ -13,31 +16,45 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.ui.miuix.MiuixSlider
 import com.endiq.turtlelauncher.ui.miuix.MiuixTheme
+import java.util.Locale
+import java.util.WeakHashMap
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
- * Settings -> Layout tuning (group 16): the launcher's own surfaces are edited on the screen
+ * Settings -> Layout tuning (group 16): the launcher's own surfaces are arranged on the screen
  * itself instead of through sliders.
  *
- * Long-press the island on the home screen (or the drag handle of the in-game menu) and the
- * editor binds to every piece it can move: drag to place, pinch with two fingers to resize,
- * keep holding to take the piece off the screen. Hiding a dock button is a real GONE, so the
- * row closes the gap and the rest of the layout reflows around it; the other pieces keep their
- * constraint / weight placement and are only offset, so nothing breaks when the screen is
- * rotated or a row is added later. "Add" puts a hidden piece back.
+ * Long-press the island on the home screen (or the drag handle of the in-game menu) to enter the
+ * editor: drag to place, pinch with two fingers to resize, and keep holding a piece to open its
+ * own advanced panel (offsets, size and hide). The same hold works without entering the editor,
+ * so a single piece can be adjusted straight away. Hiding writes a real GONE, so a row closes
+ * the gap and the rest of the layout reflows around it; "Add" puts a hidden piece back.
  *
  * Only transforms and visibility are written (never margins or constraints), and the values are
  * stored per view id in dp, so the same numbers survive a density or orientation change.
+ *
+ * The editor binds to the screen only once that screen is on screen and laid out: starting early
+ * bound it to the previous (detached) page, which looked like nothing happened until the screen
+ * was reopened. While a piece is being dragged the parent is asked not to intercept the gesture,
+ * because the in-game menu lives in a DrawerLayout and a horizontal drag used to close it and
+ * drop the user back into the game.
  */
 object LayoutTuning {
 
     private const val PREFS = "layout_direct"
+    private const val HOLD_MS = 600L
+    private const val READY_TRIES = 16
 
     /** Home screen: the island, the launch panel and every tile the user can lose sight of. */
     private val HOME = intArrayOf(
@@ -71,7 +88,15 @@ object LayoutTuning {
     private var editingRoot: View? = null
     private var bar: View? = null
     private val bound = ArrayList<View>()
+    private val watched = WeakHashMap<View, Boolean>()
     private val press = Handler(Looper.getMainLooper())
+
+    /** Invalidates a deferred start when the editor was stopped or started again. */
+    private var generation = 0
+
+    private var lockedDrawer: DrawerLayout? = null
+    private var lockedDrawerView: View? = null
+    private var lockedDrawerMode = DrawerLayout.LOCK_MODE_UNLOCKED
 
     /** Set by the settings row, consumed by the screen it names once that screen resumes. */
     private var pendingHome = false
@@ -83,33 +108,72 @@ object LayoutTuning {
     fun apply(root: View?) {
         if (root == null) return
         val prefs = prefs(root.context)
-        val density = root.resources.displayMetrics.density
         for (id in ALL) {
             val view = root.findViewById<View>(id) ?: continue
-            val scale = prefs.getFloat(key(id, "s"), 1f)
-            view.scaleX = scale
-            view.scaleY = scale
-            view.translationX = prefs.getFloat(key(id, "x"), 0f) * density
-            view.translationY = prefs.getFloat(key(id, "y"), 0f) * density
+            restore(view, prefs)
             // Only once the user has hidden something: views that start GONE for their own
             // reasons keep doing so.
             if (prefs.contains(key(id, "h"))) {
                 view.visibility = if (prefs.getBoolean(key(id, "h"), false)) View.GONE else View.VISIBLE
             }
         }
+        watch(root)
+        // A saved offset from an older build could sit past the parent: pull every piece back
+        // inside once the screen knows its bounds, instead of leaving a blank wallpaper.
+        root.post {
+            for (id in ALL) {
+                val view = root.findViewById<View>(id) ?: continue
+                view.translationX = clampX(view, view.translationX)
+                view.translationY = clampY(view, view.translationY)
+            }
+        }
+    }
+
+    /**
+     * Lets a piece be picked up by holding it still, without entering the editor first. The
+     * listener passes normal taps through, so every button keeps working as before.
+     */
+    private fun watch(root: View?) {
+        root ?: return
+        if (editingRoot === root) return
+        val activity = activityOf(root.context) ?: return
+        for (id in ALL) {
+            val target = root.findViewById<View>(id) ?: continue
+            if (target.visibility != View.VISIBLE) continue
+            watchTarget(activity, root, target)
+        }
     }
 
     // ── The editor itself ────────────────────────────────────────────────────
 
     /**
-     * Binds drag / pinch / hold-to-hide to every visible target under [root] and shows the hint
-     * bar. Any tap on a target is swallowed, so editing cannot open a screen by accident.
+     * Binds drag / pinch / hold-to-open-panel to every visible target under [root] and shows the
+     * hint bar. The start is deferred until the screen is attached, visible and laid out.
      */
     @JvmStatic
     fun edit(activity: Activity, root: View) {
         stop()
+        val token = ++generation
+        awaitReady(root, READY_TRIES) {
+            if (token == generation) begin(activity, root)
+        }
+    }
+
+    private fun awaitReady(root: View, tries: Int, run: () -> Unit) {
+        val ready = root.isAttachedToWindow && root.isShown &&
+            root.width > 0 && root.height > 0
+        if (ready || tries <= 0) {
+            run()
+            return
+        }
+        root.postDelayed({ awaitReady(root, tries - 1, run) }, 80L)
+    }
+
+    private fun begin(activity: Activity, root: View) {
+        if (!root.isAttachedToWindow) return
         apply(root)
         editingRoot = root
+        lockDrawerOpen(root)
         for (id in ALL) {
             val target = root.findViewById<View>(id) ?: continue
             if (target.visibility != View.VISIBLE) continue
@@ -128,25 +192,31 @@ object LayoutTuning {
         Toast.makeText(activity, R.string.layout_editor_started, Toast.LENGTH_SHORT).show()
     }
 
+    // ── The editor itself ────────────────────────────────────────────────────
+
     /** Writes the last positions out and takes the hint bar off the window. */
     @JvmStatic
     fun stop() {
+        generation++
         press.removeCallbacksAndMessages(null)
-        bound.forEach {
-            save(it)
-            it.setOnTouchListener(null)
-        }
+        // Deliberately no save here. Every gesture and every panel change is saved as it ends;
+        // saving on pause used to capture a screen that was still animating in (scale 0, a
+        // screen-height translation) and that poisoned value then hid the next screen.
         bound.clear()
         val bar = bar
         (bar?.parent as? ViewGroup)?.removeView(bar)
         this.bar = null
+        val root = editingRoot
         editingRoot = null
+        unlockDrawer()
+        if (root != null) watch(root)
     }
 
     @JvmStatic
     fun editing(): Boolean = editingRoot != null
 
     private fun bind(activity: Activity, root: View, target: View) {
+        watched.remove(target)
         val detector = ScaleGestureDetector(
             activity,
             object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -161,25 +231,35 @@ object LayoutTuning {
             }
         )
         val slop = ViewConfiguration.get(target.context).scaledTouchSlop
-        val hold = Runnable {
-            if (root === editingRoot) hide(target)
-        }
         var downX = 0f
         var downY = 0f
         var startX = 0f
         var startY = 0f
         var dragging = false
+        var panelShown = false
+        val hold = Runnable {
+            if (root === editingRoot) {
+                panelShown = true
+                target.isPressed = false
+                openPanel(activity, target, canHide = true)
+            }
+        }
 
         target.setOnTouchListener { view, event ->
             detector.onTouchEvent(event)
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    // The home panel sits in a scroll view and the in-game menu in a
+                    // DrawerLayout: without this the parent steals the drag and the drawer
+                    // closes, which read as being thrown back into the game.
+                    view.parent?.requestDisallowInterceptTouchEvent(true)
                     downX = event.rawX
                     downY = event.rawY
                     startX = view.translationX
                     startY = view.translationY
                     dragging = false
-                    press.postDelayed(hold, 550L)
+                    panelShown = false
+                    press.postDelayed(hold, HOLD_MS)
                 }
                 MotionEvent.ACTION_POINTER_DOWN -> {
                     press.removeCallbacks(hold)
@@ -193,6 +273,7 @@ object LayoutTuning {
                         dragging = true
                         press.removeCallbacks(hold)
                     }
+                    if (panelShown) return@setOnTouchListener true
                     if (dragging) {
                         // Clamped to the parent, so a piece can be nudged but never dragged
                         // off the screen where it could not be picked up again.
@@ -202,7 +283,9 @@ object LayoutTuning {
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     press.removeCallbacks(hold)
-                    save(view)
+                    view.parent?.requestDisallowInterceptTouchEvent(false)
+                    if (!panelShown) save(view)
+                    panelShown = false
                 }
             }
             true
@@ -210,20 +293,236 @@ object LayoutTuning {
         bound.add(target)
     }
 
+    /**
+     * Holds a piece still to open the panel for that one piece, even outside the editor. Taps
+     * and drags still belong to the view: the listener only consumes the release once the panel
+     * was opened, so a hold cannot also fire the button underneath it.
+     */
+    private fun watchTarget(activity: Activity, root: View, target: View) {
+        if (watched[target] == true) return
+        watched[target] = true
+        val slop = ViewConfiguration.get(target.context).scaledTouchSlop
+        var downX = 0f
+        var downY = 0f
+        var armed = false
+        var fired = false
+        val hold = Runnable {
+            if (armed && editingRoot !== root) {
+                fired = true
+                target.isPressed = false
+                target.cancelLongPress()
+                target.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                openPanel(activity, target, canHide = false)
+            }
+        }
+        target.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX
+                    downY = event.rawY
+                    armed = true
+                    fired = false
+                    press.postDelayed(hold, HOLD_MS)
+                }
+                MotionEvent.ACTION_POINTER_DOWN -> {
+                    armed = false
+                    press.removeCallbacks(hold)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (armed &&
+                        (abs(event.rawX - downX) > slop || abs(event.rawY - downY) > slop)
+                    ) {
+                        armed = false
+                        press.removeCallbacks(hold)
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    armed = false
+                    press.removeCallbacks(hold)
+                    if (fired) {
+                        fired = false
+                        return@setOnTouchListener true
+                    }
+                }
+            }
+            false
+        }
+    }
+
+    // ── The per-piece advanced panel ─────────────────────────────────────────
+
+    /**
+     * The separate advanced menu for one piece: offsets, size and visibility, updated live on the
+     * screen behind it. It is a dialog of its own instead of a mode, so it can be opened straight
+     * from a piece by holding it - in the launcher or over the in-game menu.
+     */
+    private fun openPanel(activity: Activity, view: View, canHide: Boolean) {
+        if (activity.isFinishing || activity.isDestroyed) return
+        val colors = MiuixTheme.colors(activity)
+        val density = activity.resources.displayMetrics.density
+        val name = labels(activity)[view.id] ?: activity.getString(R.string.layout_editor_item)
+
+        val sheet = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(activity, 20), dp(activity, 16), dp(activity, 20), dp(activity, 8))
+        }
+        sheet.addView(
+            text(
+                activity,
+                activity.getString(R.string.layout_editor_item_title, name),
+                colors.onSurface,
+                MiuixTheme.TypeScale.TITLE.sizeSp,
+                true
+            )
+        )
+        sheet.addView(
+            text(
+                activity,
+                activity.getString(R.string.layout_editor_item_desc),
+                colors.onSurfaceVariantSummary,
+                MiuixTheme.TypeScale.CAPTION.sizeSp,
+                false
+            )
+        )
+
+        fun slider(labelRes: Int, min: Float, max: Float, current: Float, format: (Float) -> String,
+                   changed: (Float) -> Unit) {
+            val row = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+            val header = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val label = text(activity, activity.getString(labelRes), colors.onSurface,
+                MiuixTheme.TypeScale.BODY.sizeSp, false)
+            val value = text(activity, format(current), colors.primary,
+                MiuixTheme.TypeScale.CAPTION.sizeSp, true)
+            header.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            header.addView(value)
+            val range = max - min
+            val seek = MiuixSlider(activity).apply {
+                this.max = 100
+                progress = (((current - min) / range) * 100f).roundToInt().coerceIn(0, 100)
+            }
+            seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    val next = min + range * (progress / 100f)
+                    value.text = format(next)
+                    changed(next)
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+                override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+            })
+            row.addView(header)
+            row.addView(seek, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            sheet.addView(row, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(activity, 12) })
+        }
+
+        val offsetFormat = { value: Float -> String.format(Locale.US, "%d dp", value.roundToInt()) }
+        slider(R.string.layout_editor_offset_x, -160f, 160f, view.translationX / density,
+            offsetFormat) { dpValue ->
+            view.translationX = clampX(view, dpValue * density)
+            save(view)
+        }
+        slider(R.string.layout_editor_offset_y, -160f, 160f, view.translationY / density,
+            offsetFormat) { dpValue ->
+            view.translationY = clampY(view, dpValue * density)
+            save(view)
+        }
+        slider(R.string.layout_editor_scale_title, 0.55f, 1.8f, view.scaleX,
+            { value -> String.format(Locale.US, "%d%%", (value * 100f).roundToInt()) }) { next ->
+            view.scaleX = next
+            view.scaleY = next
+            view.translationX = clampX(view, view.translationX)
+            view.translationY = clampY(view, view.translationY)
+            save(view)
+        }
+
+        val dialog = Dialog(activity, R.style.CustomAlertDialogTheme)
+        val actions = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, dp(activity, 6), 0, 0)
+        }
+        actions.addView(
+            action(activity, activity.getString(R.string.layout_editor_reset_item), colors.primary) {
+                resetItem(view)
+                dialog.dismiss()
+            }
+        )
+        if (canHide) {
+            actions.addView(
+                action(activity, activity.getString(R.string.layout_editor_hide_item), colors.primary) {
+                    hide(view)
+                    dialog.dismiss()
+                }
+            )
+        }
+        actions.addView(
+            action(activity, activity.getString(R.string.layout_editor_done), colors.primary) {
+                dialog.dismiss()
+            }
+        )
+        sheet.addView(actions)
+
+        val scroll = ScrollView(activity).apply {
+            isVerticalScrollBarEnabled = false
+            addView(sheet)
+        }
+        dialog.setContentView(scroll)
+        dialog.setOnDismissListener { view.parent?.requestDisallowInterceptTouchEvent(false) }
+        dialog.show()
+        val metrics = activity.resources.displayMetrics
+        dialog.window?.setLayout(
+            (metrics.widthPixels * 0.92f).roundToInt(),
+            (metrics.heightPixels * 0.72f).roundToInt()
+        )
+    }
+
     private fun hide(view: View) {
         hold(view.context).putBoolean(key(view.id, "h"), true).apply()
         view.visibility = View.GONE
-        view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         Toast.makeText(view.context, R.string.layout_editor_hidden, Toast.LENGTH_SHORT).show()
     }
 
+    /** Puts one piece back to as-shipped, keeping the rest of the screen as it is. */
+    private fun resetItem(view: View) {
+        hold(view.context)
+            .remove(key(view.id, "x"))
+            .remove(key(view.id, "y"))
+            .remove(key(view.id, "s"))
+            .remove(key(view.id, "h"))
+            .apply()
+        view.scaleX = 1f
+        view.scaleY = 1f
+        view.translationX = 0f
+        view.translationY = 0f
+        view.visibility = View.VISIBLE
+    }
+
     private fun save(view: View) {
+        if (!view.isAttachedToWindow) return
+        if (!view.translationX.isFinite() || !view.translationY.isFinite()) return
         val density = view.resources.displayMetrics.density
         hold(view.context)
             .putFloat(key(view.id, "x"), view.translationX / density)
             .putFloat(key(view.id, "y"), view.translationY / density)
-            .putFloat(key(view.id, "s"), view.scaleX)
+            .putFloat(key(view.id, "s"), view.scaleX.coerceIn(0.55f, 1.8f))
             .apply()
+    }
+
+    /** Reads one piece's stored values; a degenerate saved scale can never blank the screen. */
+    private fun restore(view: View, prefs: android.content.SharedPreferences) {
+        val density = view.resources.displayMetrics.density
+        val scale = prefs.getFloat(key(view.id, "s"), 1f).coerceIn(0.55f, 1.8f)
+        view.scaleX = scale
+        view.scaleY = scale
+        view.translationX = clampX(view, prefs.getFloat(key(view.id, "x"), 0f) * density)
+        view.translationY = clampY(view, prefs.getFloat(key(view.id, "y"), 0f) * density)
     }
 
     /** Keeps the piece's visual centre inside its parent; returns the allowed offset. */
@@ -249,7 +548,35 @@ object LayoutTuning {
         return wanted.coerceIn(low, high)
     }
 
-    // ── Hint bar, hidden pieces and entry points ─────────────────────────────
+    // ── Drawer, hint bar, hidden pieces and entry points ─────────────────────
+
+    /**
+     * The in-game menu is a DrawerLayout child. Locking it open keeps a horizontal drag from
+     * being read as "close the drawer"; the previous mode is put back when editing ends.
+     */
+    private fun lockDrawerOpen(root: View) {
+        var child: View = root
+        var parent = root.parent
+        while (parent is View) {
+            if (parent is DrawerLayout) {
+                lockedDrawer = parent
+                lockedDrawerView = child
+                lockedDrawerMode = parent.getDrawerLockMode(child)
+                parent.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_OPEN, child)
+                return
+            }
+            child = parent
+            parent = parent.parent
+        }
+    }
+
+    private fun unlockDrawer() {
+        val drawer = lockedDrawer ?: return
+        val view = lockedDrawerView
+        if (view != null) drawer.setDrawerLockMode(lockedDrawerMode, view)
+        lockedDrawer = null
+        lockedDrawerView = null
+    }
 
     private fun hintBar(activity: Activity): View {
         val colors = MiuixTheme.colors(activity)
@@ -299,10 +626,11 @@ object LayoutTuning {
             .setItems(hidden.map { names[it] ?: "" }.toTypedArray()) { _, which ->
                 val id = hidden[which]
                 prefs.edit().putBoolean(key(id, "h"), false).apply()
-                val view = editingRoot?.findViewById<View>(id) ?: return@setItems
+                val root = editingRoot ?: return@setItems
+                val view = root.findViewById<View>(id) ?: return@setItems
                 view.visibility = View.VISIBLE
-                apply(editingRoot)
-                bind(activity, editingRoot!!, view)
+                restore(view, prefs)
+                bind(activity, root, view)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -377,6 +705,12 @@ object LayoutTuning {
     private fun hold(context: Context) = prefs(context).edit()
 
     private fun key(id: Int, field: String) = "v$id.$field"
+
+    private tailrec fun activityOf(context: Context?): Activity? = when (context) {
+        is Activity -> context
+        is ContextWrapper -> activityOf(context.baseContext)
+        else -> null
+    }
 
     private fun text(
         context: Context,

@@ -474,8 +474,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (!binding.mainDrawerOptions.isDrawerOpen(androidx.core.view.GravityCompat.START)) {
             binding.mainDrawerOptions.openDrawer(androidx.core.view.GravityCompat.START);
         }
-        mGameMenuBinding.getRoot().post(() -> com.endiq.turtlelauncher.utils.anim.LayoutTuning
-                .edit(this, mGameMenuBinding.getRoot()));
+        // Give the drawer a beat to settle: binding while it was still sliding left the
+        // targets with no bounds, so the drags went straight into the game.
+        mGameMenuBinding.getRoot().postDelayed(() -> com.endiq.turtlelauncher.utils.anim.LayoutTuning
+                .edit(this, mGameMenuBinding.getRoot()), 320L);
         return true;
     }
 
@@ -512,6 +514,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public void onResume() {
         super.onResume();
         if (mGameMenuWrapper != null) mGameMenuWrapper.onResume();
+        if (mGameMenuBinding != null) {
+            com.endiq.turtlelauncher.utils.anim.LayoutTuning.apply(mGameMenuBinding.getRoot());
+        }
         if (AllStaticSettings.enableGyro) mGyroControl.enable();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1);
     }
