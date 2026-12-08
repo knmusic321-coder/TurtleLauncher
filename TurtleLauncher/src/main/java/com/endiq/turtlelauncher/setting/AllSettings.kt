@@ -344,19 +344,12 @@ class AllSettings {
         @JvmStatic val liquidGlassSpecular       = FloatSettingUnit("liquidGlassSpecular", 0.55f)
         /** Brightness of the gloss band reflected off the front face. */
         @JvmStatic val liquidGlassGloss          = FloatSettingUnit("liquidGlassGloss", 0.35f)
+        /** How far the sheen and the rim take the colour of the wallpaper behind them (0 = a
+         *  plain white reflection, 1 = the glass mirrors the backdrop's own light). */
+        @JvmStatic val liquidGlassReflection     = FloatSettingUnit("liquidGlassReflection", 0.55f)
         // ── Layout tuning (Settings -> Layout tuning, group 16) ─────────────────
-        /** Scale of the launch panel and its version card. */
-        @JvmStatic val layoutHomePanelScale      = FloatSettingUnit("layoutHomePanelScale", 1f)
-        /** Scale of the dynamic island capsule at the top of the home screen. */
-        @JvmStatic val layoutIslandScale         = FloatSettingUnit("layoutIslandScale", 1f)
-        /** Vertical nudge of the quick-action dock, in dp (negative moves it up). */
-        @JvmStatic val layoutRailShift           = FloatSettingUnit("layoutRailShift", 0f)
-        /** Scale of the in-game menu drawer. */
-        @JvmStatic val layoutGameMenuScale       = FloatSettingUnit("layoutGameMenuScale", 1f)
-        /** Vertical nudge of the in-game menu drawer, in dp. */
-        @JvmStatic val layoutGameMenuShiftY      = FloatSettingUnit("layoutGameMenuShiftY", 0f)
-        /** Opacity of the in-game menu drawer, 0.3-1. */
-        @JvmStatic val layoutGameMenuAlpha       = FloatSettingUnit("layoutGameMenuAlpha", 1f)
+        // The layout is no longer six float settings: it is arranged by hand on the screen and
+        // stored per view id by utils/anim/LayoutTuning (SharedPreferences "layout_direct").
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)

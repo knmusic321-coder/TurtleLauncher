@@ -194,9 +194,9 @@ public class MainMenuFragment extends FragmentWithAnim {
         // sample the wallpaper behind its real bounds: ask once more when the layout is done.
         binding.getRoot().post(() -> {
             com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
-            // Settings -> Layout tuning (group 16): scale, dock nudge and island size, applied
-            // as transforms once the folded layout knows its own bounds.
-            com.endiq.turtlelauncher.utils.anim.LayoutTuning.launcher(binding.getRoot());
+            // Settings -> Layout tuning (group 16): the direct editor's offsets, sizes and
+            // hidden pieces, applied once the folded layout knows its own bounds.
+            com.endiq.turtlelauncher.utils.anim.LayoutTuning.apply(binding.getRoot());
         });
 
         populateFeaturePlugins();
@@ -211,6 +211,12 @@ public class MainMenuFragment extends FragmentWithAnim {
      * instead of being covered.
      */
     private void setupDynamicIsland() {
+        // Group 16 entry point: holding the island opens the direct layout editor, so the home
+        // screen is arranged by hand here instead of through sliders in Settings.
+        binding.islandHeader.setOnLongClickListener(v -> {
+            com.endiq.turtlelauncher.utils.anim.LayoutTuning.edit(requireActivity(), binding.getRoot());
+            return true;
+        });
         binding.islandHeader.setOnClickListener(v -> {
             islandExpanded = !islandExpanded;
             ViewGroup root = (ViewGroup) binding.homeTopBar.getParent();
@@ -249,7 +255,13 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.panelMediaVideo.resumePlayback();
         // The glass switch may have been flipped while this screen was in the background.
         com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
-        com.endiq.turtlelauncher.utils.anim.LayoutTuning.launcher(binding.getRoot());
+        com.endiq.turtlelauncher.utils.anim.LayoutTuning.apply(binding.getRoot());
+        // Group 16 asked for the direct editor before walking back here: open it now that the
+        // screen owns its real bounds.
+        if (com.endiq.turtlelauncher.utils.anim.LayoutTuning.takeHome()) {
+            binding.getRoot().post(() -> com.endiq.turtlelauncher.utils.anim.LayoutTuning.edit(
+                    requireActivity(), binding.getRoot()));
+        }
     }
 
     /**

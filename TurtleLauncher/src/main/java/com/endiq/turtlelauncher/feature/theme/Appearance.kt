@@ -99,20 +99,36 @@ object Appearance {
 
     // ── Reads ────────────────────────────────────────────────────────────────
 
-    @JvmStatic
-    fun density(): Density = Density.fromKey(
-        runCatching { AllSettings.appearanceDensity.getValue() }.getOrDefault("")
-    )
+    /**
+     * Liquid glass draws every surface itself, so the shape / spacing / surface knobs are
+     * paused while it is on: two systems styling the same cards would stack instead of
+     * replace, which is exactly the overlap the switch is supposed to avoid. Motion is left
+     * alone on purpose - it is an accessibility preference, not a look.
+     */
+    private fun paneOwnsTheLook(): Boolean = runCatching {
+        AllSettings.liquidGlass.getValue()
+    }.getOrDefault(false)
 
     @JvmStatic
-    fun surfaces(): SurfaceStyle = SurfaceStyle.fromKey(
-        runCatching { AllSettings.appearanceSurfaces.getValue() }.getOrDefault("")
-    )
+    fun density(): Density =
+        if (paneOwnsTheLook()) Density.COMFORTABLE
+        else Density.fromKey(
+            runCatching { AllSettings.appearanceDensity.getValue() }.getOrDefault("")
+        )
 
     @JvmStatic
-    fun contrast(): ContrastStyle = ContrastStyle.fromKey(
-        runCatching { AllSettings.appearanceContrast.getValue() }.getOrDefault("")
-    )
+    fun surfaces(): SurfaceStyle =
+        if (paneOwnsTheLook()) SurfaceStyle.SOFT
+        else SurfaceStyle.fromKey(
+            runCatching { AllSettings.appearanceSurfaces.getValue() }.getOrDefault("")
+        )
+
+    @JvmStatic
+    fun contrast(): ContrastStyle =
+        if (paneOwnsTheLook()) ContrastStyle.NORMAL
+        else ContrastStyle.fromKey(
+            runCatching { AllSettings.appearanceContrast.getValue() }.getOrDefault("")
+        )
 
     @JvmStatic
     fun motion(): MotionStyle = MotionStyle.fromKey(
@@ -121,19 +137,28 @@ object Appearance {
 
     /** Corner multiplier, 0.4x - 1.8x. Clamped so no setting can square off or balloon a card. */
     @JvmStatic
-    fun cornerScale(): Float = percent(AllSettings.appearanceCornerScale, 100, 40, 180)
+    fun cornerScale(): Float {
+        if (paneOwnsTheLook()) return 1f
+        return percent(AllSettings.appearanceCornerScale, 100, 40, 180)
+    }
 
     /** Outline/dividider strength, 0 - 150% of the palette's own hairline. */
     @JvmStatic
-    fun outlineScale(): Float = percent(AllSettings.appearanceOutline, 100, 0, 150)
+    fun outlineScale(): Float {
+        if (paneOwnsTheLook()) return 1f
+        return percent(AllSettings.appearanceOutline, 100, 0, 150)
+    }
 
     /** Type multiplier, 85 - 130% on top of the device's own font scale. */
     @JvmStatic
-    fun textScale(): Float = percent(AllSettings.appearanceTextScale, 100, 85, 130)
+    fun textScale(): Float {
+        if (paneOwnsTheLook()) return 1f
+        return percent(AllSettings.appearanceTextScale, 100, 85, 130)
+    }
 
     /** A soft accent halo behind primary buttons instead of a flat fill. */
     @JvmStatic
-    fun accentGlow(): Boolean = runCatching {
+    fun accentGlow(): Boolean = if (paneOwnsTheLook()) false else runCatching {
         AllSettings.appearanceAccentGlow.getValue()
     }.getOrDefault(false)
 

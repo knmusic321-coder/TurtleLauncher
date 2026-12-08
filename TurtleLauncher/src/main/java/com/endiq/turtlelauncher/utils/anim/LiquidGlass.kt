@@ -183,7 +183,11 @@ object LiquidGlass {
                 gradient(radius, true)
             } else {
                 val side = min(view.width, view.height).toFloat()
-                GlassPaneDrawable(paper?.blurred, slice, GlassPaneDrawable.spec(side, radius))
+                GlassPaneDrawable(
+                    paper?.blurred,
+                    slice,
+                    GlassPaneDrawable.spec(side, radius, light = light(paper?.blurred, slice))
+                )
             }
             val from: Drawable = known?.transition ?: original
             val fade = TransitionDrawable(arrayOf<Drawable>(from, glass)).apply {
@@ -283,8 +287,40 @@ object LiquidGlass {
         AllSettings.liquidGlassFalloff.getValue(),
         AllSettings.liquidGlassDispersion.getValue(),
         AllSettings.liquidGlassGloss.getValue(),
-        AllSettings.liquidGlassSpecular.getValue()
+        AllSettings.liquidGlassSpecular.getValue(),
+        AllSettings.liquidGlassReflection.getValue()
     ).joinToString(",")
+
+    /**
+     * Average light of the picture a pane covers (a 3x3 sample of the same blurred wallpaper it
+     * refracts). The rim and the sheen take this colour, so a warm backdrop warms the glass and
+     * a dark one keeps its reflections quiet - the pane is lit by the room it hangs in.
+     */
+    private fun light(picture: Bitmap?, slice: RectF?, fallback: Int = 0xE9EDF2.toInt()): Int {
+        if (picture == null || picture.isRecycled || picture.width < 1 || picture.height < 1) {
+            return fallback
+        }
+        val box = slice ?: RectF(0f, 0f, picture.width.toFloat(), picture.height.toFloat())
+        var red = 0
+        var green = 0
+        var blue = 0
+        var taken = 0
+        for (row in 0 until 3) {
+            for (column in 0 until 3) {
+                val x = (box.left + box.width() * (column + 0.5f) / 3f)
+                    .toInt().coerceIn(0, picture.width - 1)
+                val y = (box.top + box.height() * (row + 0.5f) / 3f)
+                    .toInt().coerceIn(0, picture.height - 1)
+                val pixel = runCatching { picture.getPixel(x, y) }.getOrNull() ?: continue
+                red += (pixel shr 16) and 0xFF
+                green += (pixel shr 8) and 0xFF
+                blue += pixel and 0xFF
+                taken++
+            }
+        }
+        if (taken == 0) return fallback
+        return Color.rgb(red / taken, green / taken, blue / taken)
+    }
 
     /**
      * The Play button's pane: it is the one surface that keeps its accent tone, so the dark label

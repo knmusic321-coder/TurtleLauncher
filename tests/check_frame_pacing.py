@@ -78,8 +78,10 @@ glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
 require(glass, "TransitionDrawable", "the cross-fade between the original and the glass surface")
 require(glass, "LiquidSheen.setEnabled(view, radiusDp, false)", "the sheen removed with the glass")
 require(glass, "LiquidSheen.setEnabled(view, radiusDp, true)", "the sheen added with the glass")
-require(glass, "GlassPaneDrawable(paper?.blurred, slice, GlassPaneDrawable.spec(side, radius))",
-        "the pane taking the wallpaper when there is one")
+require(glass, "GlassPaneDrawable.spec(side, radius, light = light(paper?.blurred, slice))",
+        "the pane taking the wallpaper and its light when there is one")
+require(glass, "private fun light(picture: Bitmap?",
+        "the backdrop's average light reaching the pane")
 require(glass, "private fun want(view: View): Float?", "every rounded card on a screen turning to glass")
 require(glass, "is StateListDrawable -> cornerOf(drawable.current)",
         "selector backgrounds being measured for their corner radius")
@@ -97,10 +99,12 @@ require(pane, "private fun sdf", "the rounded-rect SDF the lens is built on")
 require(pane, "private fun channel", "bilinear sampling of the wallpaper under the rim")
 require(pane, "pow(-falloff)", "the inverse-power refraction profile")
 require(pane, "dispersion * slope", "the chromatic fringe at the rim")
+require(pane, "private fun glow(opacity: Float)", "the reflections taking the backdrop's colour")
 for knob in ("liquidGlassEdgeIntensity", "liquidGlassEdgeDistance", "liquidGlassRimIntensity",
              "liquidGlassRimDistance", "liquidGlassBaseIntensity", "liquidGlassBaseDistance",
              "liquidGlassCornerBoost", "liquidGlassTintOpacity", "liquidGlassFalloff",
-             "liquidGlassDispersion", "liquidGlassGloss", "liquidGlassSpecular"):
+             "liquidGlassDispersion", "liquidGlassGloss", "liquidGlassSpecular",
+             "liquidGlassReflection"):
     require(pane, knob, f"the {knob} slider reaching the pane")
 
 # The sheet has to show the pane it is editing, from the drafts, while a slider moves.
@@ -109,16 +113,29 @@ require(dialog, "preview.background = GlassPaneDrawable(demo, slice, spec(knobs"
         "the live preview redrawn from the draft values")
 require(dialog, "repaint()", "the preview following the slider")
 require(dialog, "MiuixSwitch", "the on/off switch inside the advanced sheet")
+require(dialog, "val previewHolder", "the preview living in a frame of its own")
+require(dialog, "sheet.addView(scroll, LinearLayout.LayoutParams(MATCH, 0, 1f))",
+        "only the sliders scrolling, so the pane cannot be pushed out of view")
 
-# Group 16: both layouts are adjustable, and the values reach the views.
+# Group 16: both layouts are arranged by hand on the live screens.
 tuning = read(main / "com/endiq/turtlelauncher/utils/anim/LayoutTuning.kt")
-require(tuning, "R.id.play_layout", "the launch panel scale")
-require(tuning, "R.id.quick_actions_rail", "the dock nudge")
-require(tuning, "layoutGameMenuScale", "the in-game menu scale")
+require(tuning, "R.id.play_layout", "the launch panel being draggable")
+require(tuning, "R.id.quick_actions_rail", "the dock being draggable")
+require(tuning, "R.id.tab_btn_debug", "the in-game menu pieces being draggable")
+require(tuning, "ScaleGestureDetector", "pinch to resize")
+require(tuning, "setOnTouchListener", "the pieces taking the gesture")
+require(tuning, "private fun hide(view: View)", "taking a piece off the screen")
+require(tuning, ".putBoolean(key(view.id, \"h\"), true)", "the hidden piece staying hidden")
+require(tuning, "private fun addSheet", "putting a hidden piece back")
+require(tuning, "private fun clampX", "a piece never leaving its parent")
 require(read(res / "layout/settings_fragment_layout_tuning.xml"),
         '@+id/layoutTuningGame_layout', "the in-game layout row")
 require(read(root / "TurtleLauncher/src/main/java/net/endiq/launcher/MainActivity.java"), "LayoutTuning",
         "the in-game menu applying the layout values")
+
+# With the glass on, the launcher's own appearance knobs must stop reaching the screen.
+require(read(main / "com/endiq/turtlelauncher/feature/theme/Appearance.kt"), "paneOwnsTheLook",
+        "the launcher appearance knobs pausing while the glass is on")
 
 # ── 4. the description matches what the switch does ──────────────────────────
 english = read(res / "values/strings.xml")

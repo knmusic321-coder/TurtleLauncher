@@ -1,6 +1,6 @@
 package com.endiq.turtlelauncher.ui.dialog
 
-import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -17,7 +17,6 @@ import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.setting.AllSettings
-import com.endiq.turtlelauncher.setting.Settings
 import com.endiq.turtlelauncher.setting.unit.FloatSettingUnit
 import com.endiq.turtlelauncher.ui.miuix.MiuixSlider
 import com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
@@ -27,15 +26,17 @@ import com.endiq.turtlelauncher.utils.anim.GlassSpec
 import java.util.Locale
 
 /**
- * Advanced parameters of the liquid glass the launcher draws, with a pane drawn live at the top.
+ * Advanced parameters of the liquid glass the launcher draws, with a pane drawn live.
  *
- * The preview is the real [GlassPaneDrawable] - the same SDF refraction, dispersion and rim the
- * home screen gets - rendered over a small test picture from the draft values. Dragging a
- * slider re-renders it on the spot, so every parameter can be judged before it is confirmed.
+ * The preview is the real [GlassPaneDrawable] - the same SDF refraction, dispersion, background
+ * reflection and rim the home screen gets - rendered over a small test picture from the draft
+ * values. It lives in its own fixed frame above the list, outside the scroll view: pulling the
+ * sliders up can never push the pane off the sheet, so there is always something to judge the
+ * numbers against while dragging.
  *
- * Thirteen values drive the pane; they are persisted as float settings and the launcher reads
- * them on its next refresh, so the panes come back with the new numbers. The switch at the top
- * is the same setting as Settings -> Liquid glass -> Glass panes.
+ * Fifteen values drive the pane; they are persisted as float settings and the launcher reads
+ * them on its next refresh, so the panes come back with the new numbers. The switch is the same
+ * setting as Settings -> Liquid glass -> Glass panes.
  */
 object LiquidGlassDialog {
 
@@ -59,6 +60,7 @@ object LiquidGlassDialog {
         Spec(AllSettings.liquidGlassGloss, R.string.liquid_glass_gloss, 0f, 1f),
         Spec(AllSettings.liquidGlassSpecular, R.string.liquid_glass_specular, 0f, 1f),
         Spec(AllSettings.liquidGlassDispersion, R.string.liquid_glass_dispersion, 0f, 0.5f),
+        Spec(AllSettings.liquidGlassReflection, R.string.liquid_glass_reflection, 0f, 1f),
         Spec(AllSettings.liquidGlassBlurRadius, R.string.liquid_glass_blur_radius, 1f, 15f, 1),
         Spec(AllSettings.liquidGlassTintOpacity, R.string.liquid_glass_tint_opacity, 0f, 1f)
     ).filter { it.max > it.min }
@@ -78,23 +80,52 @@ object LiquidGlassDialog {
         val knobs = SPECS.map { Knob(it) }
         var enabled = AllSettings.liquidGlass.getValue()
         val colors = MiuixTheme.colors(activity)
-        val root = LinearLayout(activity).apply {
+
+        val sheet = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(activity, 20), dp(activity, 16), dp(activity, 20), dp(activity, 8))
         }
+        sheet.addView(
+            text(activity, activity.getString(R.string.setting_liquid_glass_advanced_title),
+                colors.onSurface, MiuixTheme.TypeScale.TITLE.sizeSp, true)
+        )
+        sheet.addView(
+            text(activity, activity.getString(R.string.setting_liquid_glass_advanced_desc),
+                colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false)
+        )
 
-        root.addView(text(activity, activity.getString(R.string.setting_liquid_glass_advanced_title),
-            colors.onSurface, MiuixTheme.TypeScale.TITLE.sizeSp, true))
-        root.addView(text(activity, activity.getString(R.string.setting_liquid_glass_advanced_desc),
-            colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false))
+        // ── The live pane, in its own frame and outside the scroll view. ─────
+        val previewHolder = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            background = activity.getDrawable(R.drawable.background_island_panel)
+            setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10))
+        }
+        previewHolder.addView(
+            text(activity, activity.getString(R.string.liquid_glass_preview),
+                colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false)
+        )
+        val demo = demo(activity)
+        val slice = RectF(0f, 0f, demo.width.toFloat(), demo.height.toFloat())
+        val preview = View(activity).apply {
+            background = GlassPaneDrawable(
+                demo, slice, GlassPaneDrawable.spec(dp(activity, 60).toFloat(), dp(activity, 24).toFloat())
+            )
+        }
+        previewHolder.addView(preview, LinearLayout.LayoutParams(MATCH, dp(activity, 116)).apply {
+            topMargin = dp(activity, 8)
+        })
+        sheet.addView(previewHolder, LinearLayout.LayoutParams(MATCH, WRAP).apply {
+            topMargin = dp(activity, 12)
+        })
 
-        // ── The switch, at the top of the same sheet: on draws the panes, off puts the plain
-        // cards back everywhere the launcher shows them.
+        // ── Everything that only has to be scrolled: the switch and the sliders. ──
+        val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+
         val toggle = MiuixSwitch(activity).apply { isChecked = enabled }
         val toggleRow = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(activity, 10), 0, dp(activity, 4))
+            setPadding(0, dp(activity, 14), 0, dp(activity, 4))
         }
         toggleRow.addView(
             text(activity, activity.getString(R.string.setting_liquid_glass_title),
@@ -104,25 +135,14 @@ object LiquidGlassDialog {
         toggleRow.addView(toggle)
         toggle.setOnCheckedChangeListener { _, checked -> enabled = checked }
         toggleRow.setOnClickListener { toggle.isChecked = !toggle.isChecked }
-        root.addView(toggleRow)
+        column.addView(toggleRow)
 
-        // ── The live pane.
-        root.addView(text(activity, activity.getString(R.string.liquid_glass_preview),
-            colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false))
-        val demo = demo(activity)
-        val slice = RectF(0f, 0f, demo.width.toFloat(), demo.height.toFloat())
-        val preview = View(activity).apply {
-            background = GlassPaneDrawable(
-                demo, slice, GlassPaneDrawable.spec(dp(activity, 60).toFloat(), dp(activity, 24).toFloat())
-            )
-        }
-        root.addView(preview, LinearLayout.LayoutParams(MATCH, dp(activity, 96)).apply {
-            topMargin = dp(activity, 8)
-            bottomMargin = dp(activity, 12)
-        })
         val previewRadius = dp(activity, 24).toFloat()
         val repaint = {
-            val side = minOf(preview.width.takeIf { it > 0 } ?: dp(activity, 280), preview.height.takeIf { it > 0 } ?: dp(activity, 96))
+            val side = minOf(
+                preview.width.takeIf { it > 0 } ?: dp(activity, 280),
+                preview.height.takeIf { it > 0 } ?: dp(activity, 116)
+            )
             preview.background = GlassPaneDrawable(demo, slice, spec(knobs, side.toFloat(), previewRadius))
         }
         repaint()
@@ -149,7 +169,7 @@ object LiquidGlassDialog {
                     knob.draft = knob.spec.min +
                         (knob.spec.max - knob.spec.min) * (progress / 100f)
                     value.text = knob.text()
-                    // The pane at the top is re-rendered from the draft right away.
+                    // The pane in its own frame is re-rendered from the draft right away.
                     repaint()
                 }
 
@@ -159,21 +179,51 @@ object LiquidGlassDialog {
 
             row.addView(header)
             row.addView(slider, LinearLayout.LayoutParams(MATCH, WRAP))
-            root.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply {
+            column.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply {
                 topMargin = dp(activity, 12)
             })
         }
 
-        val sheet = ScrollView(activity).apply {
+        val scroll = ScrollView(activity).apply {
             isVerticalScrollBarEnabled = false
-            addView(root)
+            addView(column)
         }
+        sheet.addView(scroll, LinearLayout.LayoutParams(MATCH, 0, 1f))
 
-        AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme)
-            .setView(sheet)
-            .setPositiveButton(android.R.string.ok) { _, _ -> save(knobs, enabled) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        val actions = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, dp(activity, 6), 0, 0)
+        }
+        val dialog = Dialog(activity, R.style.CustomAlertDialogTheme)
+        actions.addView(
+            text(activity, activity.getString(android.R.string.cancel), colors.primary,
+                MiuixTheme.TypeScale.BODY.sizeSp, true).apply {
+                setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10))
+                setOnClickListener { dialog.dismiss() }
+            }
+        )
+        actions.addView(
+            text(activity, activity.getString(android.R.string.ok), colors.primary,
+                MiuixTheme.TypeScale.BODY.sizeSp, true).apply {
+                setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10))
+                setOnClickListener {
+                    save(knobs, enabled)
+                    dialog.dismiss()
+                }
+            }
+        )
+        sheet.addView(actions)
+
+        dialog.setContentView(sheet)
+        dialog.show()
+        val metrics = activity.resources.displayMetrics
+        dialog.window?.setLayout(
+            (metrics.widthPixels * 0.94f).toInt(),
+            (metrics.heightPixels * 0.88f).toInt()
+        )
+        // The pane's first pass had no width: draw it again once the sheet is on screen.
+        preview.post { repaint() }
     }
 
     /** One write for the whole decision; the launcher rebuilds its panes on the next refresh. */
@@ -221,13 +271,14 @@ object LiquidGlassDialog {
             specular = v(AllSettings.liquidGlassSpecular),
             tint = v(AllSettings.liquidGlassTintOpacity),
             baseSpan = v(AllSettings.liquidGlassBaseDistance),
-            corner = v(AllSettings.liquidGlassCornerBoost)
+            corner = v(AllSettings.liquidGlassCornerBoost),
+            reflection = v(AllSettings.liquidGlassReflection)
         )
     }
 
     /**
      * The picture the preview refracts: bright bands and dots, because a flat colour would show
-     * nothing of the bend. Generated once per sheet.
+     * nothing of the bend. Its average light is what the pane reflects.
      */
     private fun demo(context: Context): Bitmap {
         val width = 240

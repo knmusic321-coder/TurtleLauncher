@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v35</string>
+    <string name="whats_new_version">v36</string>
     <string name="whats_new_feature_1">🧊 Glass that refracts, over the whole interface</string>
-    <string name="whats_new_feature_1_desc">The pane is a real lens now: the wallpaper under the rim is compressed inward along the surface normal, the edge splits into a faint spectral fringe and the bevel catches the light - the model from QWEA0/Liquid-Glass-Android, evaluated on the CPU so every phone gets it. It covers the whole interface (home, settings, the in-game menu and dialogs), and every value can be judged in the live preview inside Advanced parameters before it is saved.</string>
+    <string name="whats_new_feature_1_desc">The pane is a real lens now: the wallpaper under the rim is compressed inward along the surface normal, the edge splits into a faint spectral fringe and the bevel catches the light - the model from QWEA0/Liquid-Glass-Android, evaluated on the CPU so every phone gets it. It covers the whole interface (home, settings, the in-game menu and dialogs), and the glass now reflects the light of the wallpaper behind it. The live preview sits in its own frame, so scrolling the sliders never hides the pane you are tuning.</string>
     <string name="whats_new_feature_2">🔈 Wallpaper and panel clips with their own volume</string>
     <string name="whats_new_feature_2_desc">Custom background now has a volume slider for the wallpaper clip and its own clip for the launch panel, with volume, mute and long-press removal, so the panel plays a video separate from the wallpaper.</string>
     <string name="whats_new_feature_3">🧭 Dock on the play line, plus layout tuning</string>
-    <string name="whats_new_feature_3_desc">The four quick actions moved down onto the same bottom line as the Chay game button, level with the play panel. Settings gained a sixteenth group - Layout tuning - where the launch panel, the island, the dock and the in-game menu are scaled, nudged and faded, so both layouts are yours.</string>
+    <string name="whats_new_feature_3_desc">The four quick actions moved down onto the same bottom line as the Chay game button, level with the play panel. Group sixteen - Layout tuning - no longer uses sliders: hold the island (or the in-game menu drag handle) and drag, pinch or hide each piece by hand, with the rows closing the gap around whatever you take away.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1932,9 +1932,9 @@
     <string name="setting_liquid_glass_title">Glass panes</string>
     <string name="setting_liquid_glass_desc">Draws the launcher cards as panes of glass: the wallpaper behind each pane is blurred and bent at the rim, then tinted so labels stay readable. The switch applies the next time the home screen is shown; nothing restarts.</string>
     <string name="setting_liquid_glass_advanced_title">Advanced parameters</string>
-    <string name="setting_liquid_glass_advanced_desc">Fourteen values: lens bend and its falloff, edge dispersion, rim and base shade, gloss, rim light, blur and tint. The pane above the sliders redraws while you drag them.</string>
+    <string name="setting_liquid_glass_advanced_desc">Fifteen values: lens bend and its falloff, edge dispersion, rim and base shade, gloss, rim light, background reflection, blur and tint. The pane sits in its own frame above the list, so scrolling the sliders never hides it.</string>
     <string name="setting_liquid_glass_reset_title">Reset parameters</string>
-    <string name="setting_liquid_glass_reset_desc">Puts all fourteen values back to their defaults.</string>
+    <string name="setting_liquid_glass_reset_desc">Puts all fifteen values back to their defaults.</string>
     <string name="liquid_glass_summary">Edge %1$s · Blur %2$s · Tint %3$s</string>
     <string name="liquid_glass_edge_intensity">Edge intensity</string>
     <string name="liquid_glass_rim_intensity">Rim intensity</string>
@@ -1949,23 +1949,35 @@
     <string name="liquid_glass_dispersion">Edge dispersion</string>
     <string name="liquid_glass_specular">Rim light</string>
     <string name="liquid_glass_gloss">Gloss</string>
+    <string name="liquid_glass_reflection">Background reflection</string>
     <string name="liquid_glass_preview">Live preview - the real pane, redrawn as you drag</string>
+    <string name="appearance_paused_by_glass">Paused while liquid glass is on</string>
+
+    <!-- Layout tuning (group 16): the layout is arranged on the screen itself. -->
     <string name="settings_row_layout_tuning_title">Layout tuning</string>
-    <string name="settings_row_layout_tuning_desc">Home and in-game layout: scale, place, opacity</string>
+    <string name="settings_row_layout_tuning_desc">Drag, resize and hide pieces right on the home screen and in game</string>
     <string name="setting_category_layout_tuning">Layout tuning</string>
-    <string name="layout_tuning_home_title">Home screen layout</string>
-    <string name="layout_tuning_home_desc">Launch panel and island scale, dock height</string>
-    <string name="layout_tuning_game_title">In-game layout</string>
-    <string name="layout_tuning_game_desc">Menu drawer scale, place and opacity</string>
+    <string name="layout_tuning_home_title">Adjust on the home screen</string>
+    <string name="layout_tuning_home_desc">Drag a piece to move it, pinch with two fingers to resize, hold to hide it. Holding the island also opens the editor.</string>
+    <string name="layout_tuning_game_title">Adjust in the game menu</string>
+    <string name="layout_tuning_game_desc">Hold the in-game menu\'s drag handle while playing, or open the editor here.</string>
     <string name="layout_tuning_reset_title">Reset layout</string>
-    <string name="layout_tuning_reset_desc">Puts every layout value back to its default</string>
-    <string name="layout_tuning_summary">Panel %1$s · Dock %2$s dp · Menu %3$s</string>
-    <string name="layout_home_panel_scale">Launch panel scale</string>
-    <string name="layout_island_scale">Island scale</string>
-    <string name="layout_rail_shift">Dock height (dp)</string>
-    <string name="layout_game_menu_scale">In-game menu scale</string>
-    <string name="layout_game_menu_shift">In-game menu height (dp)</string>
-    <string name="layout_game_menu_alpha">In-game menu opacity</string>
+    <string name="layout_tuning_reset_desc">Puts every moved, resized and hidden piece back</string>
+    <string name="layout_tuning_summary">Drag pieces on the home screen and in game</string>
+    <string name="layout_tuning_summary_changed">%1$d pieces changed · drag them right on screen</string>
+    <string name="layout_editor_hint">Drag to move · pinch to resize · hold to hide</string>
+    <string name="layout_editor_done">Done</string>
+    <string name="layout_editor_add">Add</string>
+    <string name="layout_editor_add_title">Put a hidden piece back</string>
+    <string name="layout_editor_nothing_hidden">Nothing is hidden</string>
+    <string name="layout_editor_hidden">Hidden. Use Add to bring it back.</string>
+    <string name="layout_editor_started">Layout editor: drag, pinch, hold to hide</string>
+    <string name="layout_editor_open_game">Start a game, then open this to arrange the in-game menu.</string>
+    <string name="layout_editor_island">Top island</string>
+    <string name="layout_editor_panel">Launch panel</string>
+    <string name="layout_editor_dock">Quick dock</string>
+    <string name="layout_editor_version">Version card</string>
+    <string name="layout_editor_profile">Instance settings</string>
     <string name="appearance_title">Advanced appearance</string>
     <string name="appearance_subtitle">Shape, spacing, type, surfaces and motion — applied to every screen.</string>
     <string name="appearance_section_shape">Shape</string>

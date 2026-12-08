@@ -178,7 +178,11 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
                 AppearanceDialog.show(host)
             }
         }
-        binding.appearanceAdvancedValue.text = AppearanceDialog.summary(context)
+        // Liquid glass owns every surface while it is on, so say the knobs are paused instead
+        // of showing values that no longer reach the screen.
+        binding.appearanceAdvancedValue.text = if (AllSettings.liquidGlass.getValue())
+            context.getString(R.string.appearance_paused_by_glass)
+        else AppearanceDialog.summary(context)
 
         BaseSettingsWrapper(
             context,

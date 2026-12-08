@@ -1438,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v35</string>
+    <string name="whats_new_version">v36</string>
     <string name="whats_new_feature_1">🧊 Kính khúc xạ, phủ khắp giao diện</string>
-    <string name="whats_new_feature_1_desc">Tấm kính giờ là thấu kính thật: ảnh nền dưới mép bị nén vào theo pháp tuyến bề mặt, mép tách thành vệt quang phổ mờ và viền bắt sáng - đúng mô hình của QWEA0/Liquid-Glass-Android, chạy trên CPU nên máy nào cũng có. Nó phủ toàn bộ giao diện (trang chính, cài đặt, menu trong game và hộp thoại), và mọi thông số đều xem được ngay trong khung xem trước ở Thông số nâng cao trước khi lưu.</string>
+    <string name="whats_new_feature_1_desc">Tấm kính giờ là thấu kính thật: ảnh nền dưới mép bị nén vào theo pháp tuyến bề mặt, mép tách thành vệt quang phổ mờ và viền bắt sáng - đúng mô hình của QWEA0/Liquid-Glass-Android, chạy trên CPU nên máy nào cũng có. Nó phủ toàn bộ giao diện (trang chính, cài đặt, menu trong game và hộp thoại), và kính còn phản xạ ánh sáng của chính ảnh nền phía sau. Khung xem trước nằm riêng một khung nên kéo thanh trượt không che mất phần đang chỉnh.</string>
     <string name="whats_new_feature_2">🔈 Ảnh nền và video trong bảng có âm lượng riêng</string>
     <string name="whats_new_feature_2_desc">Ảnh nền trình khởi chạy tùy chỉnh giờ có thanh âm lượng cho video nền và một video riêng cho bảng, kèm âm lượng, tắt tiếng và nhấn giữ để xoá, nên bảng phát video tách khỏi ảnh nền.</string>
     <string name="whats_new_feature_3">🧭 Dock xuống ngang hàng Chạy game, thêm tùy chỉnh bố cục</string>
-    <string name="whats_new_feature_3_desc">Bốn thao tác nhanh đã xuống cùng đường đáy với nút Chạy game, ngang với bảng chạy game. Cài đặt có thêm nhóm thứ 16 - Tùy chỉnh bố cục - nơi chỉnh cỡ, vị trí và độ mờ của bảng chạy game, island, dock và menu trong game, nên cả hai bố cục đều do bạn quyết.</string>
+    <string name="whats_new_feature_3_desc">Bốn thao tác nhanh đã xuống cùng đường đáy với nút Chạy game, ngang với bảng chạy game. Nhóm thứ 16 - Tùy chỉnh bố cục - không còn dùng thanh trượt: giữ vào island (hoặc thanh kéo của menu trong game) rồi kéo, chụm hai ngón hay ẩn từng mục bằng tay, các hàng tự khép lại quanh phần bạn bỏ đi.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1857,9 +1857,9 @@
     <string name="setting_liquid_glass_title">Tấm kính</string>
     <string name="setting_liquid_glass_desc">Vẽ các thẻ của launcher thành tấm kính: ảnh nền phía sau mỗi tấm được làm mờ và bẻ cong ở mép, rồi phủ lớp màu để chữ vẫn đọc được. Công tắc có hiệu lực ngay lần sau khi mở lại màn hình chính, không phải khởi động lại.</string>
     <string name="setting_liquid_glass_advanced_title">Thông số nâng cao</string>
-    <string name="setting_liquid_glass_advanced_desc">Mười bốn giá trị: độ bẻ cong thấu kính và độ loang, tán sắc ở mép, viền và đáy, ánh bóng, sáng viền, độ mờ và độ phủ màu. Khung xem trước ngay trên các thanh trượt đổi theo tay kéo.</string>
+    <string name="setting_liquid_glass_advanced_desc">Mười lăm giá trị: độ bẻ cong thấu kính và độ loang, tán sắc ở mép, viền và đáy, ánh bóng, sáng viền, phản xạ nền, độ mờ và độ phủ màu. Khung xem trước nằm riêng phía trên danh sách nên kéo thanh trượt không che mất.</string>
     <string name="setting_liquid_glass_reset_title">Đặt lại thông số</string>
-    <string name="setting_liquid_glass_reset_desc">Đưa cả mười bốn giá trị về mặc định.</string>
+    <string name="setting_liquid_glass_reset_desc">Đưa cả mười lăm giá trị về mặc định.</string>
     <string name="liquid_glass_summary">Mép %1$s · Mờ %2$s · Màu %3$s</string>
     <string name="liquid_glass_edge_intensity">Cường độ mép</string>
     <string name="liquid_glass_rim_intensity">Cường độ viền</string>
@@ -1874,23 +1874,35 @@
     <string name="liquid_glass_dispersion">Tán sắc ở mép</string>
     <string name="liquid_glass_specular">Sáng viền</string>
     <string name="liquid_glass_gloss">Ánh bóng</string>
+    <string name="liquid_glass_reflection">Phản xạ nền</string>
     <string name="liquid_glass_preview">Xem trước trực tiếp - đúng tấm kính thật, đổi ngay khi kéo</string>
+    <string name="appearance_paused_by_glass">Tạm dừng khi bật liquid glass</string>
+
+    <!-- Tùy chỉnh bố cục (nhóm 16): chỉnh ngay trên màn hình. -->
     <string name="settings_row_layout_tuning_title">Tùy chỉnh bố cục</string>
-    <string name="settings_row_layout_tuning_desc">Bố cục trang chính và trong game: cỡ, vị trí, độ mờ</string>
+    <string name="settings_row_layout_tuning_desc">Kéo, phóng to và ẩn từng mục ngay trên trang chính và trong game</string>
     <string name="setting_category_layout_tuning">Tùy chỉnh bố cục</string>
-    <string name="layout_tuning_home_title">Bố cục trang chính</string>
-    <string name="layout_tuning_home_desc">Cỡ bảng chạy game, island và độ cao dock</string>
-    <string name="layout_tuning_game_title">Bố cục trong game</string>
-    <string name="layout_tuning_game_desc">Cỡ, vị trí và độ mờ của menu trong game</string>
+    <string name="layout_tuning_home_title">Chỉnh trực tiếp trên trang chính</string>
+    <string name="layout_tuning_home_desc">Kéo để dời, chụm hai ngón để phóng to, giữ để ẩn. Giữ vào đảo trên cùng cũng mở chế độ chỉnh.</string>
+    <string name="layout_tuning_game_title">Chỉnh trực tiếp trong menu trong game</string>
+    <string name="layout_tuning_game_desc">Khi đang chơi, giữ vào thanh kéo của menu, hoặc mở chế độ chỉnh ở đây.</string>
     <string name="layout_tuning_reset_title">Đặt lại bố cục</string>
-    <string name="layout_tuning_reset_desc">Đưa mọi giá trị bố cục về mặc định</string>
-    <string name="layout_tuning_summary">Bảng %1$s · Dock %2$s dp · Menu %3$s</string>
-    <string name="layout_home_panel_scale">Cỡ bảng chạy game</string>
-    <string name="layout_island_scale">Cỡ island</string>
-    <string name="layout_rail_shift">Độ cao dock (dp)</string>
-    <string name="layout_game_menu_scale">Cỡ menu trong game</string>
-    <string name="layout_game_menu_shift">Độ cao menu trong game (dp)</string>
-    <string name="layout_game_menu_alpha">Độ mờ menu trong game</string>
+    <string name="layout_tuning_reset_desc">Đưa mọi mục đã dời, phóng to hay ẩn về mặc định</string>
+    <string name="layout_tuning_summary">Kéo thả trực tiếp trên trang chính và trong game</string>
+    <string name="layout_tuning_summary_changed">%1$d mục đã chỉnh · kéo thả ngay trên màn hình</string>
+    <string name="layout_editor_hint">Kéo để dời · chụm hai ngón để phóng to · giữ để ẩn</string>
+    <string name="layout_editor_done">Xong</string>
+    <string name="layout_editor_add">Thêm</string>
+    <string name="layout_editor_add_title">Đưa mục đã ẩn trở lại</string>
+    <string name="layout_editor_nothing_hidden">Không có mục nào bị ẩn</string>
+    <string name="layout_editor_hidden">Đã ẩn. Bấm Thêm để đưa lại.</string>
+    <string name="layout_editor_started">Chế độ chỉnh bố cục: kéo, chụm, giữ để ẩn</string>
+    <string name="layout_editor_open_game">Hãy vào game rồi mở mục này để chỉnh menu trong game.</string>
+    <string name="layout_editor_island">Đảo trên cùng</string>
+    <string name="layout_editor_panel">Bảng chạy game</string>
+    <string name="layout_editor_dock">Thanh nút nhanh</string>
+    <string name="layout_editor_version">Thẻ phiên bản</string>
+    <string name="layout_editor_profile">Cài đặt phiên bản</string>
     <string name="appearance_title">Giao diện nâng cao</string>
     <string name="appearance_subtitle">Hình khối, khoảng cách, chữ, bề mặt và chuyển động — áp dụng cho mọi màn hình.</string>
     <string name="appearance_section_shape">Hình khối</string>

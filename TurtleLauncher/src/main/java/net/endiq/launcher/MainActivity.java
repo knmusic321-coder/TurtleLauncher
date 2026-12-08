@@ -346,7 +346,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 // Built before it is attached, so it had no size on the first pass: draw the
                 // panes again now that the drawer has given it real bounds.
                 com.endiq.turtlelauncher.utils.anim.LiquidGlass.panel(mGameMenuBinding.getRoot());
-                com.endiq.turtlelauncher.utils.anim.LayoutTuning.gameMenu(mGameMenuBinding.getRoot());
+                com.endiq.turtlelauncher.utils.anim.LayoutTuning.apply(mGameMenuBinding.getRoot());
             });
             mMenuSettingsInitListener = new MenuSettingsInitListener(mGameMenuBinding);
 
@@ -404,7 +404,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
     }
 
-    private float mMenuDragLastX, mMenuDragLastY;
+    private float mMenuDragLastX, mMenuDragLastY, mMenuDownX, mMenuDownY;
+    private Runnable mMenuHold;
     private void setupMenuDragHandle() {
         View dragHandle = mGameMenuBinding.menuDragHandle;
         View panelRoot = mGameMenuBinding.getRoot();
@@ -413,12 +414,26 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 case MotionEvent.ACTION_DOWN:
                     mMenuDragLastX = event.getRawX();
                     mMenuDragLastY = event.getRawY();
+                    mMenuDownX = event.getRawX();
+                    mMenuDownY = event.getRawY();
+                    // Group 16: holding the handle still (instead of dragging the panel) opens
+                    // the direct layout editor on this menu.
+                    mMenuHold = () -> com.endiq.turtlelauncher.utils.anim.LayoutTuning
+                            .edit(MainActivity.this, panelRoot);
+                    dragHandle.postDelayed(mMenuHold, 550L);
                     return true;
                 case MotionEvent.ACTION_MOVE: {
                     float dx = event.getRawX() - mMenuDragLastX;
                     float dy = event.getRawY() - mMenuDragLastY;
                     mMenuDragLastX = event.getRawX();
                     mMenuDragLastY = event.getRawY();
+
+                    if (mMenuHold != null &&
+                            (Math.abs(event.getRawX() - mMenuDownX) > 12 ||
+                                    Math.abs(event.getRawY() - mMenuDownY) > 12)) {
+                        dragHandle.removeCallbacks(mMenuHold);
+                        mMenuHold = null;
+                    }
 
                     float newX = panelRoot.getTranslationX() + dx;
                     float newY = panelRoot.getTranslationY() + dy;
@@ -439,9 +454,29 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     return true;
                 }
                 default:
+                    if (mMenuHold != null) {
+                        dragHandle.removeCallbacks(mMenuHold);
+                        mMenuHold = null;
+                    }
                     return false;
             }
         });
+    }
+
+    /**
+     * Group 16: opens the in-game menu and hands it to the direct layout editor. False when no
+     * game is running, because then there is no menu to arrange.
+     */
+    public boolean editGameMenuLayout() {
+        if (mGameMenuBinding == null) {
+            return false;
+        }
+        if (!binding.mainDrawerOptions.isDrawerOpen(androidx.core.view.GravityCompat.START)) {
+            binding.mainDrawerOptions.openDrawer(androidx.core.view.GravityCompat.START);
+        }
+        mGameMenuBinding.getRoot().post(() -> com.endiq.turtlelauncher.utils.anim.LayoutTuning
+                .edit(this, mGameMenuBinding.getRoot()));
+        return true;
     }
 
     private void refreshControlSwitcherButton() {
@@ -483,6 +518,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onPause() {
+        // Leaving the game ends the direct layout editor: its hint bar and touch bindings must
+        // not follow the user out of this screen.
+        com.endiq.turtlelauncher.utils.anim.LayoutTuning.stop();
         if (mGameMenuWrapper != null) mGameMenuWrapper.onPause();
         mGyroControl.disable();
         if (CallbackBridge.isGrabbing()){

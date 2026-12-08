@@ -40,7 +40,11 @@ class GlassSpec(
     val baseSpan: Float,
     val rimLight: Float,
     val rimThickness: Float,
-    val cornerBoost: Float
+    val cornerBoost: Float,
+    /** Average colour of what is behind the pane: the light the glass reflects. */
+    val light: Int = 0xE9EDF2.toInt(),
+    /** How far the reflections take that colour instead of plain white. */
+    val reflection: Float = 0.55f
 )
 
 /**
@@ -129,10 +133,11 @@ class GlassPaneDrawable(
             clip.addRoundRect(rect, radius, radius, Path.Direction.CW)
             canvas.save()
             canvas.clipPath(clip)
-            // Gloss: the light reflected off the front face, brightest under the top edge.
+            // Gloss: the light reflected off the front face, brightest under the top edge. It
+            // carries the backdrop's own colour, so the pane reflects the room it stands in.
             gloss.shader = LinearGradient(
                 0f, 0f, 0f, h * 0.62f,
-                intArrayOf(white(spec.gloss * 0.5f), white(0f)), null, Shader.TileMode.CLAMP
+                intArrayOf(glow(spec.gloss * 0.6f), glow(0f)), null, Shader.TileMode.CLAMP
             )
             canvas.drawRect(rect, gloss)
             // Tint: the wash that keeps the labels readable. Zero leaves the picture clean.
@@ -150,9 +155,9 @@ class GlassPaneDrawable(
             rim.shader = LinearGradient(
                 0f, 0f, w.toFloat(), h.toFloat(),
                 intArrayOf(
-                    white(spec.rimLight),
-                    white(spec.rimLight * 0.20f),
-                    white((spec.rimLight * 0.9f + spec.cornerBoost).coerceIn(0f, 1f))
+                    glow(spec.rimLight),
+                    glow(spec.rimLight * 0.20f),
+                    glow((spec.rimLight * 0.9f + spec.cornerBoost).coerceIn(0f, 1f))
                 ),
                 floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP
             )
@@ -185,7 +190,7 @@ class GlassPaneDrawable(
         canvas.clipPath(clip)
         face.shader = LinearGradient(
             0f, 0f, 0f, h.toFloat(),
-            intArrayOf(white(0.22f), white(0.05f)), null, Shader.TileMode.CLAMP
+            intArrayOf(glow(0.24f), glow(0.05f)), null, Shader.TileMode.CLAMP
         )
         canvas.drawRect(rect, face)
     }
@@ -206,6 +211,12 @@ class GlassPaneDrawable(
         val base = spec.base
         val baseSpan = spec.baseSpan.coerceIn(0.05f, 0.6f)
         val tint = spec.tint
+        // The rim light is tinted by the backdrop too: the same highlight reads warmer over a
+        // sunset and cooler over a night sky, instead of a fixed white shine on everything.
+        val lightMix = spec.reflection.coerceIn(0f, 1f)
+        val lr = Color.red(spec.light) * lightMix + 255f * (1f - lightMix)
+        val lg = Color.green(spec.light) * lightMix + 255f * (1f - lightMix)
+        val lb = Color.blue(spec.light) * lightMix + 255f * (1f - lightMix)
 
         val out = IntArray(w * h)
         val pixels = crop.pixels
@@ -272,10 +283,9 @@ class GlassPaneDrawable(
                 val lit = (nx * lightX + ny * lightY).coerceIn(0f, 1f)
                 val glint = lit.pow(6f) * specular * edge
                 if (glint > 0.004f) {
-                    val add = (255f * glint).toInt().coerceIn(0, 255)
-                    red = min(255, red + add)
-                    green = min(255, green + add)
-                    blue = min(255, blue + add)
+                    red = min(255, red + (glint * lr).toInt().coerceIn(0, 255))
+                    green = min(255, green + (glint * lg).toInt().coerceIn(0, 255))
+                    blue = min(255, blue + (glint * lb).toInt().coerceIn(0, 255))
                 }
 
                 // Tint and the thicker bottom edge darken what is under the pane.
@@ -348,8 +358,19 @@ class GlassPaneDrawable(
     private fun black(opacity: Float): Int =
         Color.argb((opacity * 255f).toInt().coerceIn(0, 255), 0, 0, 0)
 
-    private fun white(opacity: Float): Int =
-        Color.argb((opacity * 255f).toInt().coerceIn(0, 255), 255, 255, 255)
+    /**
+     * A reflection of the backdrop: white pulled toward the light behind the pane, softened in
+     * dark scenes (a highlight over a black wall cannot be as strong as over a bright one).
+     */
+    private fun glow(opacity: Float): Int {
+        val mix = spec.reflection.coerceIn(0f, 1f)
+        val red = (Color.red(spec.light) * mix + 255f * (1f - mix)).toInt().coerceIn(0, 255)
+        val green = (Color.green(spec.light) * mix + 255f * (1f - mix)).toInt().coerceIn(0, 255)
+        val blue = (Color.blue(spec.light) * mix + 255f * (1f - mix)).toInt().coerceIn(0, 255)
+        val luma = (0.299f * red + 0.587f * green + 0.114f * blue) / 255f
+        val alpha = (opacity * (0.55f + 0.45f * luma) * 255f).toInt().coerceIn(0, 255)
+        return Color.argb(alpha, red, green, blue)
+    }
 
     override fun setAlpha(alpha: Int) {
         this.alpha = alpha
@@ -387,7 +408,9 @@ class GlassPaneDrawable(
             specular: Float = AllSettings.liquidGlassSpecular.getValue(),
             tint: Float = AllSettings.liquidGlassTintOpacity.getValue(),
             baseSpan: Float = AllSettings.liquidGlassBaseDistance.getValue(),
-            corner: Float = AllSettings.liquidGlassCornerBoost.getValue()
+            corner: Float = AllSettings.liquidGlassCornerBoost.getValue(),
+            reflection: Float = AllSettings.liquidGlassReflection.getValue(),
+            light: Int = 0xE9EDF2.toInt()
         ): GlassSpec {
             // A surface that has not been measured yet reports 0: the upper bound must stay
             // above the lower one or coerceIn throws, so the degenerate case gets a floor.
@@ -407,7 +430,9 @@ class GlassPaneDrawable(
                 rimLight = (0.32f + rim.coerceIn(0f, 0.25f) * 2.6f).coerceIn(0.1f, 1f),
                 rimThickness = (radius * 0.08f).coerceAtLeast(1.2f) *
                     (0.5f + thickness.coerceIn(0f, 2.5f) * 0.5f),
-                cornerBoost = corner.coerceIn(0f, 0.15f) * 3f
+                cornerBoost = corner.coerceIn(0f, 0.15f) * 3f,
+                light = light,
+                reflection = reflection.coerceIn(0f, 1f)
             )
         }
     }
