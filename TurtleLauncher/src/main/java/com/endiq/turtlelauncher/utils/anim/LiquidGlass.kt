@@ -288,7 +288,8 @@ object LiquidGlass {
         AllSettings.liquidGlassDispersion.getValue(),
         AllSettings.liquidGlassGloss.getValue(),
         AllSettings.liquidGlassSpecular.getValue(),
-        AllSettings.liquidGlassReflection.getValue()
+        AllSettings.liquidGlassReflection.getValue(),
+        AllSettings.liquidGlassReduceTransparency.getValue()
     ).joinToString(",")
 
     /**

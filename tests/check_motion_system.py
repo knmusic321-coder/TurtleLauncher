@@ -67,7 +67,8 @@ press = transitions[transitions.index("private fun pressTo("):]
 press = press[:press.index("\n    }")]
 assert "MotionSpec.PRESS_MS" in press and "MotionSpec.RELEASE_MS" in press, \
     "press and release need their own durations"
-assert "MotionSpec.PRESS_IN" in press and "MotionSpec.EASE_OUT" in press
+assert "MotionSpec.PRESS_IN" in press and "MotionSpec.SPRING" in press, \
+    "press uses the fast curve and release lands on the spring"
 assert "delay = 0.12f" not in transitions, "list rows must not wait 120ms per child"
 
 # ── Fades: interruptible and eased ──────────────────────────────────────────────

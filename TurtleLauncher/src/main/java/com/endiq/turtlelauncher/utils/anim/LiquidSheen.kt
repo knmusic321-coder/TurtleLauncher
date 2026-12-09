@@ -117,12 +117,16 @@ object LiquidSheen {
             canvas.drawRect(rect, shade)
             canvas.drawRect(rect, reflected)
             if (AllSettings.animation.getValue()) {
-                // Only the band moves: its gradient is reused and slid with a matrix.
+                // The glint now travels diagonally from the top-left corner toward the
+                // bottom-right, the way a key light sweeps across a sheet of visionOS glass.
+                // The gradient itself runs along the same diagonal, so the bright band reads
+                // as a single moving streak instead of a vertical bar.
                 val travel = width * 0.45f
-                val center = -travel + (width + travel * 2f) * progress
+                val centerX = -travel + (width + travel * 2f) * progress
+                val centerY = -travel + (height + travel * 2f) * progress
                 band.reset()
-                band.setScale(travel, height.toFloat())
-                band.postTranslate(center, bounds.top.toFloat())
+                band.setScale(travel, travel)
+                band.postTranslate(centerX, centerY)
                 sheen.shader?.setLocalMatrix(band)
                 canvas.drawRect(bounds, sheen)
             }
@@ -158,7 +162,9 @@ object LiquidSheen {
                 intArrayOf(0x8CFFFFFF.toInt(), 0x26FFFFFF, 0x8CFFFFFF.toInt()),
                 floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
             )
-            sheen.shader = LinearGradient(-1f, 0f, 1f, 0f, bandColors, bandStops,
+            // A diagonal streak (top-left to bottom-right) rather than a horizontal bar, so the
+            // glint follows the same direction as the pane's key light.
+            sheen.shader = LinearGradient(-1f, -1f, 1f, 1f, bandColors, bandStops,
                 Shader.TileMode.CLAMP)
         }
 

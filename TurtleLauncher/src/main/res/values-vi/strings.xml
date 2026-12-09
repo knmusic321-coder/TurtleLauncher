@@ -1438,11 +1438,11 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v38</string>
-    <string name="whats_new_feature_1">🧊 Kính khúc xạ, phủ khắp giao diện</string>
-    <string name="whats_new_feature_1_desc">Tấm kính giờ là thấu kính thật: ảnh nền dưới mép bị nén vào theo pháp tuyến bề mặt, mép tách thành vệt quang phổ mờ và viền bắt sáng - đúng mô hình của QWEA0/Liquid-Glass-Android, chạy trên CPU nên máy nào cũng có. Nó phủ toàn bộ giao diện (trang chính, cài đặt, menu trong game và hộp thoại), và kính còn phản xạ ánh sáng của chính ảnh nền phía sau. Khung xem trước nằm riêng một khung nên kéo thanh trượt không che mất phần đang chỉnh.</string>
-    <string name="whats_new_feature_2">🔈 Ảnh nền và video trong bảng có âm lượng riêng</string>
-    <string name="whats_new_feature_2_desc">Ảnh nền trình khởi chạy tùy chỉnh giờ có thanh âm lượng cho video nền và một video riêng cho bảng, kèm âm lượng, tắt tiếng và nhấn giữ để xoá, nên bảng phát video tách khỏi ảnh nền.</string>
+    <string name="whats_new_version">v39</string>
+    <string name="whats_new_feature_1">🧊 Kính sáng từ góc trên trái</string>
+    <string name="whats_new_feature_1_desc">Mỗi tấm kính giờ bắt một nguồn sáng: vệt phản chiếu chéo từ góc trên trái, đường viền sáng mảnh dọc mép trên và mép trái, bóng đổ mờ ở góc dưới phải, và vệt lướt đi theo đường chéo thay vì thanh dọc. Nút khi nhả ra vượt lên 102% rồi trở về, nên nó đọc như tấm kính phồng lên rồi dịu xuống thay vì bật lại khô cứng.</string>
+    <string name="whats_new_feature_2">🔅 Giảm độ trong suốt khi ảnh nền rối</string>
+    <string name="whats_new_feature_2_desc">Công tắc mới ở đầu bảng thông số kính - Giảm độ trong suốt - thay thấu kính bằng tấm gần đặc, nên chữ giữ độ tương phản 4.5:1 trên ảnh nền sáng hay nhiều chi tiết, và máy yếu bỏ qua bước vẽ từng điểm. Nó mặc định tắt, và khung xem trước phía trên các thanh trượt đổi ngay khi bạn bật.</string>
     <string name="whats_new_feature_3">🧭 Dock xuống ngang hàng Chạy game, thêm tùy chỉnh bố cục</string>
     <string name="whats_new_feature_3_desc">Nhóm thứ 16 - Tùy chỉnh bố cục - có thêm một công tắc khoá bố cục, nên không còn chế độ chỉnh nào chờ sẵn sau khi bạn ra khỏi game rồi vào lại. Bấm chỉnh trang chính không còn ra trang trống: nó quay về đúng trang chính thay vì đóng trang đó. Menu trong game giờ mở một bảng chỉnh có công tắc cho từng mục, kèm kích thước, độ mờ và vị trí, và bảng này dùng được ngay trong Cài đặt mà không cần vào game.</string>
     <!-- Thông báo tính năng khi vào game -->
@@ -1860,6 +1860,8 @@
     <string name="setting_liquid_glass_advanced_desc">Mười lăm giá trị: độ bẻ cong thấu kính và độ loang, tán sắc ở mép, viền và đáy, ánh bóng, sáng viền, phản xạ nền, độ mờ và độ phủ màu. Khung xem trước nằm riêng phía trên danh sách nên kéo thanh trượt không che mất.</string>
     <string name="setting_liquid_glass_reset_title">Đặt lại thông số</string>
     <string name="setting_liquid_glass_reset_desc">Đưa cả mười lăm giá trị về mặc định.</string>
+    <string name="setting_liquid_glass_reduce_transparency_title">Giảm độ trong suốt</string>
+    <string name="setting_liquid_glass_reduce_transparency_desc">Thay thấu kính bằng tấm mờ đặc để chữ giữ độ tương phản 4.5:1 trên nền rực rỡ, và bỏ qua bước vẽ từng điểm trên máy yếu.</string>
     <string name="liquid_glass_summary">Mép %1$s · Mờ %2$s · Màu %3$s</string>
     <string name="liquid_glass_edge_intensity">Cường độ mép</string>
     <string name="liquid_glass_rim_intensity">Cường độ viền</string>

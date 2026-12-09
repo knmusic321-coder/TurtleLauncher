@@ -335,11 +335,13 @@ object TurtleTransitions {
     private fun pressTo(view: View, scale: Float) {
         view.animate().cancel()
         val pressed = scale < 1f
+        // Release springs past the target then settles, so the surface swells and relaxes
+        // instead of snapping flat. Press keeps the squish.
         view.animate()
             .scaleX(scale)
             .scaleY(scale)
             .setDuration(if (pressed) MotionSpec.ms(MotionSpec.PRESS_MS) else MotionSpec.ms(MotionSpec.RELEASE_MS))
-            .setInterpolator(if (pressed) MotionSpec.PRESS_IN else MotionSpec.EASE_OUT)
+            .setInterpolator(if (pressed) MotionSpec.PRESS_IN else MotionSpec.SPRING)
             .start()
     }
 

@@ -324,6 +324,11 @@ class AllSettings {
         /** Draws the launcher's cards as panes of glass (utils/anim/GlassPaneDrawable). Read on
          *  every refresh of the home screen, so turning it on or off never closes the launcher. */
         @JvmStatic val liquidGlass              = BooleanSettingUnit("liquidGlass", false)
+        /** Accessibility fallback for liquid glass: swaps the translucent, backdrop-blurred
+         *  panes for a slightly opaque solid sheet, so text keeps a 4.5:1 contrast over a
+         *  busy wallpaper and low-end devices skip the per-pixel lens pass. Off by default so
+         *  the glass look is what people see first. */
+        @JvmStatic val liquidGlassReduceTransparency = BooleanSettingUnit("liquidGlassReduceTransparency", false)
         /** Shape of the pane - see utils/anim/GlassPaneDrawable and
          *  ui/dialog/LiquidGlassDialog. */
         @JvmStatic val liquidGlassEdgeIntensity  = FloatSettingUnit("liquidGlassEdgeIntensity", 0.02f)

@@ -1503,11 +1503,11 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v38</string>
-    <string name="whats_new_feature_1">🧊 Glass that refracts, over the whole interface</string>
-    <string name="whats_new_feature_1_desc">The pane is a real lens now: the wallpaper under the rim is compressed inward along the surface normal, the edge splits into a faint spectral fringe and the bevel catches the light - the model from QWEA0/Liquid-Glass-Android, evaluated on the CPU so every phone gets it. It covers the whole interface (home, settings, the in-game menu and dialogs), and the glass now reflects the light of the wallpaper behind it. The live preview sits in its own frame, so scrolling the sliders never hides the pane you are tuning.</string>
-    <string name="whats_new_feature_2">🔈 Wallpaper and panel clips with their own volume</string>
-    <string name="whats_new_feature_2_desc">Custom background now has a volume slider for the wallpaper clip and its own clip for the launch panel, with volume, mute and long-press removal, so the panel plays a video separate from the wallpaper.</string>
+    <string name="whats_new_version">v39</string>
+    <string name="whats_new_feature_1">🧊 Glass lit from the upper left</string>
+    <string name="whats_new_feature_1_desc">Every pane now catches one key light: a diagonal specular sweep from the top-left corner, a bright hairline along the top and left edges, a faint shadow bleed on the bottom-right, and a glint that travels along the diagonal instead of a vertical bar. A released button overshoots to 102% and settles back, so it reads as a sheet of glass that swells and relaxes instead of a flat snap.</string>
+    <string name="whats_new_feature_2">🔅 Reduce transparency, when the wallpaper is busy</string>
+    <string name="whats_new_feature_2_desc">A new switch at the top of the liquid glass sheet - Reduce transparency - swaps the lens for a near-solid sheet, so labels keep 4.5:1 contrast over a bright or noisy wallpaper, and weak phones skip the per-pixel lens pass. It is off by default, and the live preview above the sliders changes as you flip it.</string>
     <string name="whats_new_feature_3">🧭 Dock on the play line, plus layout tuning</string>
     <string name="whats_new_feature_3_desc">Group sixteen - Layout tuning - has one switch that locks the layout, so no editing mode waits after you leave and reopen the game. Adjusting the home screen no longer lands on an empty page: it walks back to the home screen instead of closing it. The in-game menu now opens a tuning panel with a switch per piece plus size, opacity and position, and that panel works from Settings without starting a game.</string>
     <!-- In-game change notice -->
@@ -1935,6 +1935,8 @@
     <string name="setting_liquid_glass_advanced_desc">Fifteen values: lens bend and its falloff, edge dispersion, rim and base shade, gloss, rim light, background reflection, blur and tint. The pane sits in its own frame above the list, so scrolling the sliders never hides it.</string>
     <string name="setting_liquid_glass_reset_title">Reset parameters</string>
     <string name="setting_liquid_glass_reset_desc">Puts all fifteen values back to their defaults.</string>
+    <string name="setting_liquid_glass_reduce_transparency_title">Reduce transparency</string>
+    <string name="setting_liquid_glass_reduce_transparency_desc">Swaps the lens for an opaque sheet so text keeps 4.5:1 contrast over a busy wallpaper, and skips the per-pixel pass on weak devices.</string>
     <string name="liquid_glass_summary">Edge %1$s · Blur %2$s · Tint %3$s</string>
     <string name="liquid_glass_edge_intensity">Edge intensity</string>
     <string name="liquid_glass_rim_intensity">Rim intensity</string>
