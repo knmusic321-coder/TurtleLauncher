@@ -1438,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v39</string>
-    <string name="whats_new_feature_1">🧊 Kính sáng từ góc trên trái</string>
-    <string name="whats_new_feature_1_desc">Mỗi tấm kính giờ bắt một nguồn sáng: vệt phản chiếu chéo từ góc trên trái, đường viền sáng mảnh dọc mép trên và mép trái, bóng đổ mờ ở góc dưới phải, và vệt lướt đi theo đường chéo thay vì thanh dọc. Nút khi nhả ra vượt lên 102% rồi trở về, nên nó đọc như tấm kính phồng lên rồi dịu xuống thay vì bật lại khô cứng.</string>
-    <string name="whats_new_feature_2">🔅 Giảm độ trong suốt khi ảnh nền rối</string>
-    <string name="whats_new_feature_2_desc">Công tắc mới ở đầu bảng thông số kính - Giảm độ trong suốt - thay thấu kính bằng tấm gần đặc, nên chữ giữ độ tương phản 4.5:1 trên ảnh nền sáng hay nhiều chi tiết, và máy yếu bỏ qua bước vẽ từng điểm. Nó mặc định tắt, và khung xem trước phía trên các thanh trượt đổi ngay khi bạn bật.</string>
-    <string name="whats_new_feature_3">🧭 Dock xuống ngang hàng Chạy game, thêm tùy chỉnh bố cục</string>
-    <string name="whats_new_feature_3_desc">Nhóm thứ 16 - Tùy chỉnh bố cục - có thêm một công tắc khoá bố cục, nên không còn chế độ chỉnh nào chờ sẵn sau khi bạn ra khỏi game rồi vào lại. Bấm chỉnh trang chính không còn ra trang trống: nó quay về đúng trang chính thay vì đóng trang đó. Menu trong game giờ mở một bảng chỉnh có công tắc cho từng mục, kèm kích thước, độ mờ và vị trí, và bảng này dùng được ngay trong Cài đặt mà không cần vào game.</string>
+    <string name="whats_new_version">v40</string>
+    <string name="whats_new_feature_1">📱 Trang chính vừa với điện thoại</string>
+    <string name="whats_new_feature_1_desc">Bảng chạy game, khung ảnh, thẻ phiên bản và dock giờ dùng chung một thang kích thước: nấc gọn cho màn hình thấp dưới 400dp, nấc rộng hơn khi cao hơn. Trên máy 640x360dp, cột bên phải không còn chạm dock hay cắt mất nút Chạy game. Khung ảnh có chiều cao cố định nên nút Chạy game đứng yên, không nhảy khi bạn chọn ảnh.</string>
+    <string name="whats_new_feature_2">🧩 Thẻ không tràn ra ngoài</string>
+    <string name="whats_new_feature_2_desc">Thẻ plugin và hàng phiên bản giữ chữ trong một cột bên cạnh biểu tượng, cắt tên dài bằng dấu ba chấm thay vì tràn khỏi thẻ, và giữ chiều cao 56dp kể cả khi không có mô tả. Nút yêu thích và nút thêm trên hàng phiên bản to hơn, đủ để bấm bằng ngón tay.</string>
+    <string name="whats_new_feature_3">🖐 Ô dock dễ bấm hơn</string>
+    <string name="whats_new_feature_3_desc">Mỗi ô thao tác nhanh rộng ít nhất 44dp trên màn hình thấp, và dock thu hẹp khoảng cách theo màn hình thay vì cố định 4dp, nên bốn nút vẫn nằm vừa một hàng trên điện thoại hẹp nhất khi nằm ngang.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>

@@ -1,38 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One installed feature plugin as a phone-sized card: the icon and the two text lines sit
+     in one row, and the text column stops at the card edge instead of running off it. The
+     card keeps a 56dp touch height even when the description is empty. -->
 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
     android:background="@drawable/background_grid_card"
+    android:minHeight="56dp"
     android:padding="@dimen/space_m"
-    android:layout_marginBottom="@dimen/space_l"
     app:ripple_for_relative="true">
 
     <ImageView
         android:id="@+id/feature_plugin_icon"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_alignParentStart="true"
         android:layout_centerVertical="true"/>
 
-    <TextView
-        android:id="@+id/feature_plugin_title"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_toEndOf="@id/feature_plugin_icon"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
         android:layout_marginStart="@dimen/space_m"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:textColor="@color/turtle_primary_text"/>
+        android:layout_toEndOf="@id/feature_plugin_icon"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/feature_plugin_desc"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/feature_plugin_title"
-        android:layout_toEndOf="@id/feature_plugin_icon"
-        android:layout_marginStart="@dimen/space_m"
-        android:layout_marginTop="2dp"
-        android:textSize="12sp"
-        android:textColor="@color/turtle_text_secondary"/>
+        <TextView
+            android:id="@+id/feature_plugin_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/turtle_primary_text"
+            android:textSize="13sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:id="@+id/feature_plugin_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/turtle_text_secondary"
+            android:textSize="12sp"/>
+
+    </LinearLayout>
 
 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>

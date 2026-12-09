@@ -80,12 +80,11 @@
 
     <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
         android:id="@+id/favorite"
-        android:layout_width="@dimen/_28sdp"
-        android:layout_height="@dimen/_28sdp"
-        android:layout_marginEnd="@dimen/_8sdp"
+        android:layout_width="@dimen/_36sdp"
+        android:layout_height="@dimen/_36sdp"
+        android:layout_marginEnd="@dimen/_4sdp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:scaleX="0.8"
-        android:scaleY="0.8"
+        android:padding="@dimen/_4sdp"
         android:src="@drawable/ic_favorite"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/operate"
@@ -94,12 +93,11 @@
 
     <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
         android:id="@+id/operate"
-        android:layout_width="@dimen/_28sdp"
-        android:layout_height="@dimen/_28sdp"
+        android:layout_width="@dimen/_36sdp"
+        android:layout_height="@dimen/_36sdp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:padding="@dimen/_4sdp"
         android:scaleType="centerCrop"
-        android:scaleX="0.8"
-        android:scaleY="0.8"
         android:src="@drawable/ic_more"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

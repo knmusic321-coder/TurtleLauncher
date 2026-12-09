@@ -85,8 +85,11 @@ for value, folder in LOCALE_FOLDERS.items():
     if folder is not None and value not in picker_languages:
         errors.append(f"values-{folder} exists but '{value}' is missing from launcher_language_values")
 
+# Qualifier folders that hold sizes, not translations: values-h400dp is the home screen's
+# roomy size ladder and must not be listed as a launcher language.
+NON_LOCALE_FOLDERS = {"values-night", "values-h400dp"}
 existing_folders = {
-    p.name.split("-", 1)[1]: p for p in res.glob("values-*") if p.name not in {"values-night"}
+    p.name.split("-", 1)[1]: p for p in res.glob("values-*") if p.name not in NON_LOCALE_FOLDERS
 }
 mapped_folders = {folder for folder in LOCALE_FOLDERS.values() if folder}
 for folder in sorted(existing_folders):

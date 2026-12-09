@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen on a screen that is at least 400dp tall (a tall phone sideways or a tablet):
+     the same ladder as values/dimens.xml, one step roomier. Only the home sizes live here;
+     every other dimension still comes from values/dimens.xml. -->
+<resources>
+    <dimen name="home_panel_width">212dp</dimen>
+    <dimen name="home_panel_margin">12dp</dimen>
+    <dimen name="home_panel_padding">16dp</dimen>
+    <dimen name="home_panel_gap">12dp</dimen>
+    <dimen name="home_version_height">64dp</dimen>
+    <dimen name="home_play_height">54dp</dimen>
+    <dimen name="home_media_height">128dp</dimen>
+    <dimen name="home_dock_tile">46dp</dimen>
+    <dimen name="home_dock_gap">4dp</dimen>
+    <dimen name="home_island_width">288dp</dimen>
+    <dimen name="home_content_inset">16dp</dimen>
+</resources>

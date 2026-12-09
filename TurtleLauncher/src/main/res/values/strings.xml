@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v39</string>
-    <string name="whats_new_feature_1">🧊 Glass lit from the upper left</string>
-    <string name="whats_new_feature_1_desc">Every pane now catches one key light: a diagonal specular sweep from the top-left corner, a bright hairline along the top and left edges, a faint shadow bleed on the bottom-right, and a glint that travels along the diagonal instead of a vertical bar. A released button overshoots to 102% and settles back, so it reads as a sheet of glass that swells and relaxes instead of a flat snap.</string>
-    <string name="whats_new_feature_2">🔅 Reduce transparency, when the wallpaper is busy</string>
-    <string name="whats_new_feature_2_desc">A new switch at the top of the liquid glass sheet - Reduce transparency - swaps the lens for a near-solid sheet, so labels keep 4.5:1 contrast over a bright or noisy wallpaper, and weak phones skip the per-pixel lens pass. It is off by default, and the live preview above the sliders changes as you flip it.</string>
-    <string name="whats_new_feature_3">🧭 Dock on the play line, plus layout tuning</string>
-    <string name="whats_new_feature_3_desc">Group sixteen - Layout tuning - has one switch that locks the layout, so no editing mode waits after you leave and reopen the game. Adjusting the home screen no longer lands on an empty page: it walks back to the home screen instead of closing it. The in-game menu now opens a tuning panel with a switch per piece plus size, opacity and position, and that panel works from Settings without starting a game.</string>
+    <string name="whats_new_version">v40</string>
+    <string name="whats_new_feature_1">📱 A home screen that fits a phone</string>
+    <string name="whats_new_feature_1_desc">The launch panel, the media slot, the version card and the dock now share one size ladder: compact steps on a screen under 400dp tall, roomier ones above. On a 640x360dp phone the column no longer runs into the dock or clips the launch button. The media slot has a fixed height, so the launch button stays in one place instead of moving when a picture is picked.</string>
+    <string name="whats_new_feature_2">🧩 Cards that stay inside their edge</string>
+    <string name="whats_new_feature_2_desc">A feature-plugin card and a version row keep their text in one column beside the icon, cut a long name with an ellipsis instead of letting it run off the card, and hold a 56dp height even with no description. The favourite and more buttons on a version row grew to a full thumb target.</string>
+    <string name="whats_new_feature_3">🖐 Dock tiles you can hit</string>
+    <string name="whats_new_feature_3_desc">Every quick-action tile is at least 44dp on a short screen, and the dock tightens its gaps with the screen instead of a fixed 4dp, so four actions still fit side by side on the narrowest phone held sideways.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>

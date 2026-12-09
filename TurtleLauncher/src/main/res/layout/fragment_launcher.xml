@@ -90,7 +90,7 @@
              defined size to grow into; hidden (GONE) while collapsed. -->
         <LinearLayout
             android:id="@+id/island_expanded"
-            android:layout_width="288dp"
+            android:layout_width="@dimen/home_island_width"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:orientation="vertical"
@@ -293,9 +293,9 @@
                     <!-- Custom Controls -->
                     <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                         android:id="@+id/custom_control_button"
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:layout_marginEnd="@dimen/space_xs"
+                        android:layout_width="@dimen/home_dock_tile"
+                        android:layout_height="@dimen/home_dock_tile"
+                        android:layout_marginEnd="@dimen/home_dock_gap"
                         android:background="@drawable/background_grid_card"
                         app:ripple_for_relative="true">
                         <com.endiq.turtlelauncher.ui.view.AnimatedIconView
@@ -318,9 +318,9 @@
                     <!-- Install JAR -->
                     <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                         android:id="@+id/install_jar_button"
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:layout_marginEnd="@dimen/space_xs"
+                        android:layout_width="@dimen/home_dock_tile"
+                        android:layout_height="@dimen/home_dock_tile"
+                        android:layout_marginEnd="@dimen/home_dock_gap"
                         android:background="@drawable/background_grid_card"
                         app:ripple_for_relative="true">
                         <com.endiq.turtlelauncher.ui.view.AnimatedIconView
@@ -343,9 +343,9 @@
                     <!-- Friends (unified Discord + Turtle friends, DMs, parties and voice) -->
                     <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                         android:id="@+id/friends_button"
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:layout_marginEnd="@dimen/space_xs"
+                        android:layout_width="@dimen/home_dock_tile"
+                        android:layout_height="@dimen/home_dock_tile"
+                        android:layout_marginEnd="@dimen/home_dock_gap"
                         android:background="@drawable/background_grid_card"
                         app:ripple_for_relative="true">
                         <com.endiq.turtlelauncher.ui.view.AnimatedIconView
@@ -369,9 +369,9 @@
                     <!-- Modpack Importer -->
                     <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                         android:id="@+id/modpack_import_button"
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:layout_marginEnd="@dimen/space_xs"
+                        android:layout_width="@dimen/home_dock_tile"
+                        android:layout_height="@dimen/home_dock_tile"
+                        android:layout_marginEnd="@dimen/home_dock_gap"
                         android:background="@drawable/background_grid_card"
                         app:ripple_for_relative="true">
                         <com.endiq.turtlelauncher.ui.view.AnimatedIconView
@@ -410,8 +410,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:paddingHorizontal="@dimen/space_l"
-                    android:paddingBottom="@dimen/space_xl">
+                    android:paddingHorizontal="@dimen/home_content_inset"
+                    android:paddingBottom="@dimen/home_content_inset">
 
                     <!-- Feature plugins (populated at runtime by MainMenuFragment - see
                          FeaturePluginManager; empty/GONE unless a feature-plugin app is installed) -->
@@ -480,15 +480,13 @@
     <!-- RIGHT PANEL -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/play_layout"
-        android:layout_width="212dp"
+        android:layout_width="@dimen/home_panel_width"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/space_m"
-        android:layout_marginEnd="@dimen/space_m"
-        android:layout_marginBottom="@dimen/space_m"
+        android:layout_marginTop="@dimen/home_panel_margin"
+        android:layout_marginEnd="@dimen/home_panel_margin"
+        android:layout_marginBottom="@dimen/home_panel_margin"
         android:background="@drawable/background_island_panel"
-        android:paddingHorizontal="@dimen/space_l"
-        android:paddingTop="@dimen/space_l"
-        android:paddingBottom="@dimen/space_l"
+        android:padding="@dimen/home_panel_padding"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/home_top_bar">
@@ -499,11 +497,9 @@
         <FrameLayout
             android:id="@+id/panel_media_frame"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginBottom="@dimen/space_m"
-            app:layout_constraintBottom_toTopOf="@+id/play_buttons_layout"
+            android:layout_height="@dimen/home_media_height"
+            android:layout_marginBottom="@dimen/home_panel_gap"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHeight_min="88dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
@@ -571,7 +567,7 @@
                 android:textStyle="bold"
                 android:textColor="@color/turtle_text_secondary"
                 android:letterSpacing="0.1"
-                android:layout_marginBottom="@dimen/space_s"
+                android:layout_marginBottom="@dimen/home_panel_gap"
                 app:layout_constraintBottom_toTopOf="@+id/version"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/panel_media_pick_button"
@@ -595,8 +591,8 @@
             <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/version"
                 android:layout_width="0dp"
-                android:layout_height="64dp"
-                android:layout_marginBottom="@dimen/space_s"
+                android:layout_height="@dimen/home_version_height"
+                android:layout_marginBottom="@dimen/home_panel_gap"
                 android:background="@drawable/background_item"
                 android:paddingHorizontal="10dp"
                 app:layout_constraintBottom_toTopOf="@+id/play_button"
@@ -650,10 +646,10 @@
 
             <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
                 android:id="@+id/manager_profile_button"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
+                android:layout_width="@dimen/home_version_height"
+                android:layout_height="@dimen/home_version_height"
                 android:layout_marginStart="6dp"
-                android:layout_marginBottom="@dimen/space_s"
+                android:layout_marginBottom="@dimen/home_panel_gap"
                 android:background="@drawable/background_item"
                 android:padding="12dp"
                 android:src="@drawable/ic_setting"
@@ -665,7 +661,7 @@
             <com.endiq.turtlelauncher.ui.view.AnimButton
                 android:id="@+id/play_button"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="@dimen/home_play_height"
                 android:background="@drawable/bg_launch_button"
                 android:text="@string/main_launch"
                 android:textAllCaps="true"

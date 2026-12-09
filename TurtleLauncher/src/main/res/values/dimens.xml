@@ -32,6 +32,21 @@
     <dimen name="radius_island">32dp</dimen>
     <dimen name="radius_island_inner">24dp</dimen>
 
+    <!-- Home screen ladder. A phone held sideways is often only 360dp tall, so these are the
+         compact steps; values-h400dp swaps in the roomy ones. The launch panel, the media
+         slot and the dock all read from here, so the screen never outgrows its height. -->
+    <dimen name="home_panel_width">188dp</dimen>
+    <dimen name="home_panel_margin">10dp</dimen>
+    <dimen name="home_panel_padding">12dp</dimen>
+    <dimen name="home_panel_gap">8dp</dimen>
+    <dimen name="home_version_height">56dp</dimen>
+    <dimen name="home_play_height">48dp</dimen>
+    <dimen name="home_media_height">88dp</dimen>
+    <dimen name="home_dock_tile">44dp</dimen>
+    <dimen name="home_dock_gap">4dp</dimen>
+    <dimen name="home_island_width">272dp</dimen>
+    <dimen name="home_content_inset">12dp</dimen>
+
     <!-- 4dp baseline spacing scale, referenced by the gallery and settings layouts. -->
     <dimen name="space_xs">4dp</dimen>
     <dimen name="space_s">8dp</dimen>
