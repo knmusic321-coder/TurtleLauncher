@@ -1860,6 +1860,8 @@
     <string name="setting_liquid_glass_advanced_desc">Mười lăm giá trị: độ bẻ cong thấu kính và độ loang, tán sắc ở mép, viền và đáy, ánh bóng, sáng viền, phản xạ nền, độ mờ và độ phủ màu. Khung xem trước nằm riêng phía trên danh sách nên kéo thanh trượt không che mất.</string>
     <string name="setting_liquid_glass_reset_title">Đặt lại thông số</string>
     <string name="setting_liquid_glass_reset_desc">Đưa cả mười lăm giá trị về mặc định.</string>
+    <string name="setting_liquid_glass_reduce_transparency_title">Giảm độ trong suốt</string>
+    <string name="setting_liquid_glass_reduce_transparency_desc">Thay thấu kính bằng tấm mờ đặc để chữ giữ độ tương phản 4.5:1 trên nền rực rỡ, và bỏ qua bước vẽ từng điểm trên máy yếu.</string>
     <string name="liquid_glass_summary">Mép %1$s · Mờ %2$s · Màu %3$s</string>
     <string name="liquid_glass_edge_intensity">Cường độ mép</string>
     <string name="liquid_glass_rim_intensity">Cường độ viền</string>

@@ -243,10 +243,12 @@ object LiquidGlass {
 
     /**
      * The wallpaper, shrunk by the blur radius. The pane stretches this copy when it draws, so
-     * the bilinear filter is the blur: one small bitmap, no blur pass per frame.
+     * the bilinear filter is the blur: one small bitmap, no blur pass per frame. The multiplier
+     * is tuned so the default radius (7) reads as a ~20 px blur - the iOS 26 / visionOS band -
+     * and the slider's top end (15) goes past 30 px for a fully frosted look.
      */
     private fun blurred(bitmap: Bitmap, radius: Float): Bitmap {
-        val factor = 1f + radius.coerceIn(1f, 15f) * 0.3f
+        val factor = 1f + radius.coerceIn(1f, 15f) * 0.9f
         val width = (bitmap.width / factor).toInt().coerceIn(48, bitmap.width)
         val height = (bitmap.height * width / bitmap.width).coerceAtLeast(1)
         return Bitmap.createScaledBitmap(bitmap, width, height, true)
@@ -288,7 +290,8 @@ object LiquidGlass {
         AllSettings.liquidGlassDispersion.getValue(),
         AllSettings.liquidGlassGloss.getValue(),
         AllSettings.liquidGlassSpecular.getValue(),
-        AllSettings.liquidGlassReflection.getValue()
+        AllSettings.liquidGlassReflection.getValue(),
+        AllSettings.liquidGlassReduceTransparency.getValue()
     ).joinToString(",")
 
     /**

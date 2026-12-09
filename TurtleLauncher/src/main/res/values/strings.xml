@@ -1935,6 +1935,8 @@
     <string name="setting_liquid_glass_advanced_desc">Fifteen values: lens bend and its falloff, edge dispersion, rim and base shade, gloss, rim light, background reflection, blur and tint. The pane sits in its own frame above the list, so scrolling the sliders never hides it.</string>
     <string name="setting_liquid_glass_reset_title">Reset parameters</string>
     <string name="setting_liquid_glass_reset_desc">Puts all fifteen values back to their defaults.</string>
+    <string name="setting_liquid_glass_reduce_transparency_title">Reduce transparency</string>
+    <string name="setting_liquid_glass_reduce_transparency_desc">Swaps the lens for an opaque sheet so text keeps 4.5:1 contrast over a busy wallpaper, and skips the per-pixel pass on weak devices.</string>
     <string name="liquid_glass_summary">Edge %1$s · Blur %2$s · Tint %3$s</string>
     <string name="liquid_glass_edge_intensity">Edge intensity</string>
     <string name="liquid_glass_rim_intensity">Rim intensity</string>

@@ -335,11 +335,27 @@ object TurtleTransitions {
     private fun pressTo(view: View, scale: Float) {
         view.animate().cancel()
         val pressed = scale < 1f
+        // Release overshoots to 1.02 then settles to 1.0, so the surface reads as a liquid
+        // spring that swells and relaxes instead of a flat snap back. Press holds the squish.
+        val target = if (pressed) scale else 1.02f
+        // Alpha carries the brightening: a press dims the pane as it sinks, and the release
+        // brings it back up so the tap reads as light catching the surface, not a colour flip.
         view.animate()
-            .scaleX(scale)
-            .scaleY(scale)
+            .scaleX(target)
+            .scaleY(target)
+            .alpha(if (pressed) 0.88f else 1f)
             .setDuration(if (pressed) MotionSpec.ms(MotionSpec.PRESS_MS) else MotionSpec.ms(MotionSpec.RELEASE_MS))
             .setInterpolator(if (pressed) MotionSpec.PRESS_IN else MotionSpec.EASE_OUT)
+            .withEndAction {
+                if (!pressed) {
+                    view.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(MotionSpec.ms(MotionSpec.RELEASE_MS))
+                        .setInterpolator(MotionSpec.EASE_OUT)
+                        .start()
+                }
+            }
             .start()
     }
 

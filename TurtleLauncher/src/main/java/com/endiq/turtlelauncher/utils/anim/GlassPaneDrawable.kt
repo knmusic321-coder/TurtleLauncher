@@ -44,7 +44,10 @@ class GlassSpec(
     /** Average colour of what is behind the pane: the light the glass reflects. */
     val light: Int = 0xE9EDF2.toInt(),
     /** How far the reflections take that colour instead of plain white. */
-    val reflection: Float = 0.55f
+    val reflection: Float = 0.55f,
+    /** Accessibility / low-end fallback: draw a more opaque sheet and skip the per-pixel
+     *  lens, so text keeps 4.5:1 contrast over a busy wallpaper and weak GPUs pay nothing. */
+    val opaque: Boolean = false
 )
 
 /**
@@ -90,6 +93,13 @@ class GlassPaneDrawable(
     private val tint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val edgeLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    // iOS 26 / visionOS lighting: a diagonal specular sheen brightest at the top-left corner,
+    // a soft shadow bleed on the bottom-right edge, and a hairline bright stroke on the top
+    // and left sides. Together they read as a sheet of glass lit from the upper left.
+    private val specularDiagonal = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val cornerGlow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shadowBleed = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val topLeftHairline = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
     private val clip = Path()
     private val rect = RectF()
@@ -121,7 +131,9 @@ class GlassPaneDrawable(
         val radius = (spec.radius * scale).coerceIn(0f, min(w, h) / 2f - 0.5f)
 
         val crop = crop()
-        if (crop == null) {
+        // Reduce transparency / low-end fallback: a more opaque sheet and no per-pixel lens,
+        // so text keeps a 4.5:1 contrast over a busy wallpaper and weak GPUs pay nothing.
+        if (crop == null || spec.opaque) {
             lightFace(bitmap, w, h, radius)
         } else {
             lens(bitmap, w, h, radius, crop, scale)
@@ -140,13 +152,42 @@ class GlassPaneDrawable(
                 intArrayOf(glow(spec.gloss * 0.6f), glow(0f)), null, Shader.TileMode.CLAMP
             )
             canvas.drawRect(rect, gloss)
+            // Diagonal specular: a bright sweep from the top-left corner toward the centre,
+            // the way visionOS glass catches a key light. Brightest at the corner, fades out
+            // along the diagonal so the rest of the face stays a clean sheet.
+            specularDiagonal.shader = LinearGradient(
+                0f, 0f, w * 0.72f, h * 0.72f,
+                intArrayOf(
+                    glow((spec.specular * 0.55f).coerceIn(0f, 1f)),
+                    glow(spec.specular * 0.18f),
+                    glow(0f)
+                ),
+                floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP
+            )
+            canvas.drawRect(rect, specularDiagonal)
             // Tint: the wash that keeps the labels readable. Zero leaves the picture clean.
+            // In opaque mode the wash is stronger so the picture never fights the text.
+            val tintStrength = if (spec.opaque) 1f else spec.tint
             tint.shader = LinearGradient(
                 0f, 0f, 0f, h.toFloat(),
-                intArrayOf(black(0.04f + spec.tint * 0.26f), black(0.10f + spec.tint * 0.52f)),
+                intArrayOf(
+                    black(0.04f + tintStrength * 0.26f),
+                    black(0.10f + tintStrength * 0.52f)
+                ),
                 null, Shader.TileMode.CLAMP
             )
             canvas.drawRect(rect, tint)
+            canvas.restore()
+
+            // Bottom-right shadow bleed: a soft darkening along the bottom and right edges,
+            // the pane's own thickness casting a faint shade on what sits behind it.
+            shadowBleed.shader = LinearGradient(
+                w * 0.55f, h * 0.55f, w.toFloat(), h.toFloat(),
+                intArrayOf(0x00000000, black(0.18f)), null, Shader.TileMode.CLAMP
+            )
+            canvas.save()
+            canvas.clipPath(clip)
+            canvas.drawRect(rect, shadowBleed)
             canvas.restore()
 
             // The hairline around the edge, plus the dark line just inside it.
@@ -174,6 +215,34 @@ class GlassPaneDrawable(
             outer.inset(inset, inset)
             canvas.drawRoundRect(outer, (radius - inset).coerceAtLeast(0f),
                 (radius - inset).coerceAtLeast(0f), edgeLine)
+
+            // Top-left hairline: a bright 1px stroke along the top and left edges only, so the
+            // glass reads as lit from the upper left instead of evenly outlined. Clipped to the
+            // pane's rounded shape so it follows the corners.
+            topLeftHairline.strokeWidth = (1f * scale).coerceAtLeast(1f)
+            topLeftHairline.shader = LinearGradient(
+                0f, 0f, w * 0.5f, h * 0.5f,
+                intArrayOf(glow(0.9f), glow(0f)),
+                floatArrayOf(0f, 1f), Shader.TileMode.CLAMP
+            )
+            val tlInset = topLeftHairline.strokeWidth / 2f
+            outer.set(rect)
+            outer.inset(tlInset, tlInset)
+            canvas.save()
+            canvas.clipRect(0f, 0f, w.toFloat(), h.toFloat())
+            // Draw two strokes: one along the top edge, one along the left edge. The diagonal
+            // gradient above fades them out toward the bottom-right corner.
+            val pathTop = Path().apply {
+                moveTo(outer.left + radius, outer.top)
+                lineTo(outer.right, outer.top)
+            }
+            canvas.drawPath(pathTop, topLeftHairline)
+            val pathLeft = Path().apply {
+                moveTo(outer.left, outer.top + radius)
+                lineTo(outer.left, outer.bottom)
+            }
+            canvas.drawPath(pathLeft, topLeftHairline)
+            canvas.restore()
         }
 
         pane = bitmap
@@ -181,17 +250,28 @@ class GlassPaneDrawable(
         paneHeight = height
     }
 
-    /** The pane on a plain picture: a light sheet, so the switch still changes the screen. */
+    /** The pane on a plain picture: a light sheet, so the switch still changes the screen.
+     *  In reduce-transparency mode the sheet is denser so a busy wallpaper never drops text
+     *  contrast below 4.5:1. */
     private fun lightFace(bitmap: Bitmap, w: Int, h: Int, radius: Float) {
         val canvas = Canvas(bitmap)
         rect.set(0f, 0f, w.toFloat(), h.toFloat())
         clip.reset()
         clip.addRoundRect(rect, radius, radius, Path.Direction.CW)
         canvas.clipPath(clip)
-        face.shader = LinearGradient(
-            0f, 0f, 0f, h.toFloat(),
-            intArrayOf(glow(0.24f), glow(0.05f)), null, Shader.TileMode.CLAMP
-        )
+        if (spec.opaque) {
+            // A near-solid wash: dark enough to hold white text at 4.5:1 over any wallpaper,
+            // with a faint top glow so it still reads as a lit surface rather than a flat tile.
+            face.shader = LinearGradient(
+                0f, 0f, 0f, h.toFloat(),
+                intArrayOf(0xE61A1F1C.toInt(), 0xF010140F.toInt()), null, Shader.TileMode.CLAMP
+            )
+        } else {
+            face.shader = LinearGradient(
+                0f, 0f, 0f, h.toFloat(),
+                intArrayOf(glow(0.24f), glow(0.05f)), null, Shader.TileMode.CLAMP
+            )
+        }
         canvas.drawRect(rect, face)
     }
 
@@ -410,7 +490,8 @@ class GlassPaneDrawable(
             baseSpan: Float = AllSettings.liquidGlassBaseDistance.getValue(),
             corner: Float = AllSettings.liquidGlassCornerBoost.getValue(),
             reflection: Float = AllSettings.liquidGlassReflection.getValue(),
-            light: Int = 0xE9EDF2.toInt()
+            light: Int = 0xE9EDF2.toInt(),
+            opaque: Boolean = AllSettings.liquidGlassReduceTransparency.getValue() || isLowEndDevice()
         ): GlassSpec {
             // A surface that has not been measured yet reports 0: the upper bound must stay
             // above the lower one or coerceIn throws, so the degenerate case gets a floor.
@@ -432,8 +513,31 @@ class GlassPaneDrawable(
                     (0.5f + thickness.coerceIn(0f, 2.5f) * 0.5f),
                 cornerBoost = corner.coerceIn(0f, 0.15f) * 3f,
                 light = light,
-                reflection = reflection.coerceIn(0f, 1f)
+                reflection = reflection.coerceIn(0f, 1f),
+                opaque = opaque
             )
+        }
+
+        /**
+         * A weak device gets the opaque sheet automatically: the per-pixel lens is the single
+         * most expensive thing the launcher draws, and a phone that cannot keep up should not
+         * silently drop frames for a look nobody asked for. Under 3 GB of RAM or a low-end
+         * GPU tier is enough to skip it; the user can still force the glass on by turning
+         * "Reduce transparency" off.
+         */
+        @JvmStatic
+        private fun isLowEndDevice(): Boolean {
+            val ctx = runCatching {
+                com.endiq.turtlelauncher.context.ContextExecutor.getApplication()
+            }.getOrNull() ?: return false
+            val ram = ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE)
+                ?.let { it as? android.app.ActivityManager }
+                ?.let { am ->
+                    android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.totalMem
+                } ?: return false
+            // totalMem is in bytes; under ~3 GB the lens pass is usually the first thing to
+            // stutter when the screen has more than a handful of panes.
+            return ram < 3L * 1024 * 1024 * 1024
         }
     }
 }

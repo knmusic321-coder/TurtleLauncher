@@ -83,7 +83,10 @@ object LiquidGlassDialog {
 
         val sheet = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(activity, 20), dp(activity, 16), dp(activity, 20), dp(activity, 8))
+            // A frosted-glass sheet: the same panel material the in-game menu uses, so the
+            // advanced parameters live inside a pane of glass instead of a flat dialog.
+            background = activity.getDrawable(R.drawable.background_liquid_panel)
+            setPadding(dp(activity, 24), dp(activity, 20), dp(activity, 24), dp(activity, 12))
         }
         sheet.addView(
             text(activity, activity.getString(R.string.setting_liquid_glass_advanced_title),
@@ -97,8 +100,8 @@ object LiquidGlassDialog {
         // ── The live pane, in its own frame and outside the scroll view. ─────
         val previewHolder = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            background = activity.getDrawable(R.drawable.background_island_panel)
-            setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10))
+            background = activity.getDrawable(R.drawable.background_liquid_island)
+            setPadding(dp(activity, 16), dp(activity, 12), dp(activity, 16), dp(activity, 12))
         }
         previewHolder.addView(
             text(activity, activity.getString(R.string.liquid_glass_preview),
@@ -137,18 +140,48 @@ object LiquidGlassDialog {
         toggleRow.setOnClickListener { toggle.isChecked = !toggle.isChecked }
         column.addView(toggleRow)
 
+        // Reduce transparency: the accessibility fallback that swaps the lens for an opaque
+        // sheet. Shown here so people tuning the glass can try the fallback side by side.
+        var reduceTransparency = AllSettings.liquidGlassReduceTransparency.getValue()
+        val reduceToggle = MiuixSwitch(activity).apply { isChecked = reduceTransparency }
+        val reduceRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(activity, 8), 0, dp(activity, 4))
+        }
+        reduceRow.addView(
+            text(activity, activity.getString(R.string.setting_liquid_glass_reduce_transparency_title),
+                colors.onSurface, MiuixTheme.TypeScale.BODY.sizeSp, false),
+            LinearLayout.LayoutParams(0, WRAP, 1f)
+        )
+        reduceRow.addView(reduceToggle)
+        reduceToggle.setOnCheckedChangeListener { _, checked ->
+            reduceTransparency = checked
+            // The preview should reflect the fallback the moment it is flipped.
+            repaint()
+        }
+        reduceRow.setOnClickListener { reduceToggle.isChecked = !reduceToggle.isChecked }
+        column.addView(reduceRow)
+
         val previewRadius = dp(activity, 24).toFloat()
         val repaint = {
             val side = minOf(
                 preview.width.takeIf { it > 0 } ?: dp(activity, 280),
                 preview.height.takeIf { it > 0 } ?: dp(activity, 116)
             )
-            preview.background = GlassPaneDrawable(demo, slice, spec(knobs, side.toFloat(), previewRadius))
+            preview.background = GlassPaneDrawable(demo, slice, spec(knobs, side.toFloat(), previewRadius, reduceTransparency))
         }
         repaint()
 
         knobs.forEach { knob ->
-            val row = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+            // Each parameter lives in its own frosted card: large rounded corners, generous
+            // padding and a faint glass surface, so a long list of sliders reads as a stack of
+            // glass tiles rather than one flat wall of controls.
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                background = activity.getDrawable(R.drawable.background_liquid_chip)
+                setPadding(dp(activity, 16), dp(activity, 12), dp(activity, 16), dp(activity, 12))
+            }
             val header = LinearLayout(activity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -180,7 +213,7 @@ object LiquidGlassDialog {
             row.addView(header)
             row.addView(slider, LinearLayout.LayoutParams(MATCH, WRAP))
             column.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply {
-                topMargin = dp(activity, 12)
+                topMargin = dp(activity, 10)
             })
         }
 
@@ -208,7 +241,7 @@ object LiquidGlassDialog {
                 MiuixTheme.TypeScale.BODY.sizeSp, true).apply {
                 setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10))
                 setOnClickListener {
-                    save(knobs, enabled)
+                    save(knobs, enabled, reduceTransparency)
                     dialog.dismiss()
                 }
             }
@@ -227,11 +260,13 @@ object LiquidGlassDialog {
     }
 
     /** One write for the whole decision; the launcher rebuilds its panes on the next refresh. */
-    private fun save(knobs: List<Knob>, enabled: Boolean) {
+    private fun save(knobs: List<Knob>, enabled: Boolean, reduceTransparency: Boolean) {
         val first = knobs.first()
         var batch = first.spec.unit.put(first.draft)
         knobs.drop(1).forEach { batch = batch.put(it.spec.unit, it.draft) }
-        batch.put(AllSettings.liquidGlass, enabled).save()
+        batch.put(AllSettings.liquidGlass, enabled)
+            .put(AllSettings.liquidGlassReduceTransparency, reduceTransparency)
+            .save()
     }
 
     /** Puts every parameter back to its default. */
@@ -255,7 +290,7 @@ object LiquidGlassDialog {
     }.getOrDefault("")
 
     /** The pane's parameters from the sheet's drafts, so the preview matches what will be saved. */
-    private fun spec(knobs: List<Knob>, minSide: Float, radius: Float): GlassSpec {
+    private fun spec(knobs: List<Knob>, minSide: Float, radius: Float, opaque: Boolean = false): GlassSpec {
         fun v(unit: FloatSettingUnit): Float = knobs.first { it.spec.unit === unit }.draft
         return GlassPaneDrawable.spec(
             minSide,
@@ -272,7 +307,8 @@ object LiquidGlassDialog {
             tint = v(AllSettings.liquidGlassTintOpacity),
             baseSpan = v(AllSettings.liquidGlassBaseDistance),
             corner = v(AllSettings.liquidGlassCornerBoost),
-            reflection = v(AllSettings.liquidGlassReflection)
+            reflection = v(AllSettings.liquidGlassReflection),
+            opaque = opaque
         )
     }
 
