@@ -1438,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v37</string>
+    <string name="whats_new_version">v38</string>
     <string name="whats_new_feature_1">🧊 Kính khúc xạ, phủ khắp giao diện</string>
     <string name="whats_new_feature_1_desc">Tấm kính giờ là thấu kính thật: ảnh nền dưới mép bị nén vào theo pháp tuyến bề mặt, mép tách thành vệt quang phổ mờ và viền bắt sáng - đúng mô hình của QWEA0/Liquid-Glass-Android, chạy trên CPU nên máy nào cũng có. Nó phủ toàn bộ giao diện (trang chính, cài đặt, menu trong game và hộp thoại), và kính còn phản xạ ánh sáng của chính ảnh nền phía sau. Khung xem trước nằm riêng một khung nên kéo thanh trượt không che mất phần đang chỉnh.</string>
     <string name="whats_new_feature_2">🔈 Ảnh nền và video trong bảng có âm lượng riêng</string>
     <string name="whats_new_feature_2_desc">Ảnh nền trình khởi chạy tùy chỉnh giờ có thanh âm lượng cho video nền và một video riêng cho bảng, kèm âm lượng, tắt tiếng và nhấn giữ để xoá, nên bảng phát video tách khỏi ảnh nền.</string>
     <string name="whats_new_feature_3">🧭 Dock xuống ngang hàng Chạy game, thêm tùy chỉnh bố cục</string>
-    <string name="whats_new_feature_3_desc">Nhóm thứ 16 - Tùy chỉnh bố cục - giờ mở đúng trên màn hình đang hiện ra, và menu trong game không còn tự trượt đóng khi bạn kéo một mục bên trong. Giữ im bất kỳ mục nào là mở bảng chỉnh nâng cao riêng của mục đó, với dịch ngang, dịch dọc, kích thước và ẩn - cả trên trang chính lẫn trong menu game; giữ vào island hoặc thanh kéo của menu vẫn mở chế độ kéo thả đầy đủ.</string>
+    <string name="whats_new_feature_3_desc">Nhóm thứ 16 - Tùy chỉnh bố cục - có thêm một công tắc khoá bố cục, nên không còn chế độ chỉnh nào chờ sẵn sau khi bạn ra khỏi game rồi vào lại. Bấm chỉnh trang chính không còn ra trang trống: nó quay về đúng trang chính thay vì đóng trang đó. Menu trong game giờ mở một bảng chỉnh có công tắc cho từng mục, kèm kích thước, độ mờ và vị trí, và bảng này dùng được ngay trong Cài đặt mà không cần vào game.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1885,7 +1885,7 @@
     <string name="layout_tuning_home_title">Chỉnh trực tiếp trên trang chính</string>
     <string name="layout_tuning_home_desc">Kéo để dời, chụm hai ngón để phóng to, hoặc giữ im một mục để mở bảng chỉnh nâng cao riêng của mục đó. Giữ vào đảo trên cùng để mở chế độ chỉnh.</string>
     <string name="layout_tuning_game_title">Chỉnh trực tiếp trong menu trong game</string>
-    <string name="layout_tuning_game_desc">Khi đang chơi, giữ im một mục trong menu để mở bảng chỉnh riêng, hoặc giữ thanh kéo để mở chế độ chỉnh.</string>
+    <string name="layout_tuning_game_desc">Mở bảng chỉnh ngay tại đây, không cần vào game. Bật tắt từng mục, chỉnh kích thước, độ mờ và vị trí; giá trị hiện lên menu khi bạn mở menu trong game.</string>
     <string name="layout_tuning_reset_title">Đặt lại bố cục</string>
     <string name="layout_tuning_reset_desc">Đưa mọi mục đã dời, phóng to hay ẩn về mặc định</string>
     <string name="layout_tuning_summary">Giữ im một mục để chỉnh, hoặc kéo thả ngay trên màn hình</string>
@@ -1898,14 +1898,18 @@
     <string name="layout_editor_hidden">Đã ẩn. Bấm Thêm để đưa lại.</string>
     <string name="layout_editor_started">Chế độ chỉnh bố cục: kéo, chụm, giữ im một mục để chỉnh riêng</string>
     <string name="layout_editor_item">Mục này</string>
+    <string name="layout_tuning_enable_title">Bật chỉnh bố cục trực tiếp</string>
+    <string name="layout_tuning_enable_desc">Tắt để khoá bố cục: giữ im một mục sẽ không mở bảng chỉnh, và không còn chế độ chỉnh nào chờ sẵn khi vào lại game.</string>
+    <string name="layout_editor_panel_title">Tùy chỉnh từng mục</string>
+    <string name="layout_editor_panel_desc">Chọn một mục để chỉnh kích thước, độ mờ và vị trí. Tắt công tắc để ẩn mục đó. Thay đổi áp dụng ngay và được lưu lại.</string>
+    <string name="layout_editor_piece_list">Các mục</string>
+    <string name="layout_editor_opacity_title">Độ mờ</string>
     <string name="layout_editor_item_title">Tùy chỉnh nâng cao: %1$s</string>
-    <string name="layout_editor_item_desc">Thay đổi áp dụng ngay. Kéo các thanh trượt để dời và phóng to riêng mục này.</string>
     <string name="layout_editor_offset_x">Dịch ngang</string>
     <string name="layout_editor_offset_y">Dịch dọc</string>
     <string name="layout_editor_scale_title">Kích thước</string>
     <string name="layout_editor_hide_item">Ẩn mục này</string>
     <string name="layout_editor_reset_item">Đặt lại mục này</string>
-    <string name="layout_editor_open_game">Hãy vào game rồi mở mục này để chỉnh menu trong game.</string>
     <string name="layout_editor_island">Đảo trên cùng</string>
     <string name="layout_editor_panel">Bảng chạy game</string>
     <string name="layout_editor_dock">Thanh nút nhanh</string>

@@ -350,6 +350,10 @@ class AllSettings {
         // ── Layout tuning (Settings -> Layout tuning, group 16) ─────────────────
         // The layout is no longer six float settings: it is arranged by hand on the screen and
         // stored per view id by utils/anim/LayoutTuning (SharedPreferences "layout_direct").
+        /** Master switch for the whole feature. On so the layout people already arranged keeps
+         *  working; off removes every hold-to-tune listener and stops the editor, so a layout
+         *  cannot be moved by accident and no editing mode waits after the game restarts. */
+        @JvmStatic val directLayoutEditing       = BooleanSettingUnit("directLayoutEditing", true)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)

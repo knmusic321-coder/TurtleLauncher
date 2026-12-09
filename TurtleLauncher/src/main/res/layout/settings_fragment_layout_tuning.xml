@@ -71,6 +71,41 @@
                     android:text="@string/setting_category_layout_tuning"
                     android:textColor="@color/accent_primary" />
 
+                <!-- Master switch: off locks the layout and stops the editor everywhere. -->
+                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/layoutTuningEnable_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="@dimen/_12sdp">
+
+                    <TextView
+                        android:id="@+id/layoutTuningEnable_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentStart="true"
+                        android:layout_marginEnd="64dp"
+                        android:text="@string/layout_tuning_enable_title"
+                        android:textColor="@color/turtle_primary_text" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/layoutTuningEnable_title"
+                        android:layout_alignParentStart="true"
+                        android:layout_marginEnd="64dp"
+                        android:text="@string/layout_tuning_enable_desc"
+                        android:textColor="@color/turtle_text_secondary"
+                        android:textSize="11sp" />
+
+                    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
+                        android:id="@+id/layoutTuningEnable_switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
                 <!-- Home screen: panel and island scale, dock nudge. -->
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/layoutTuningHome_layout"

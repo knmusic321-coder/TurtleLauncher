@@ -131,8 +131,17 @@ require(tuning, "private fun clampX", "a piece never leaving its parent")
 require(tuning, "isAttachedToWindow && root.isShown", "the editor waiting for the screen it is editing")
 require(tuning, "requestDisallowInterceptTouchEvent", "a drag not being stolen by a scrolling parent")
 require(tuning, "LOCK_MODE_LOCKED_OPEN", "the in-game drawer staying open while a piece is dragged")
-require(tuning, "private fun openPanel", "the per-piece advanced panel opening on hold")
+require(tuning, "private fun openPanel", "the tuning panel opening on hold and from Settings")
 require(tuning, "layout_editor_item_title", "the panel naming the piece it tunes")
+require(tuning, "MiuixSwitch", "a switch per piece inside the panel")
+require(tuning, "layout_editor_piece_list", "the panel listing every piece")
+require(tuning, "layout_editor_opacity_title", "opacity beside size and position")
+require(tuning, "fun openGameMenu", "the in-game panel opening without a running game")
+require(tuning, "AllSettings.directLayoutEditing.value", "the master switch gating the editor")
+require(tuning, "popBackStack(null, 0)", "walking back to the home screen instead of closing it")
+require(tuning, "onViewDetachedFromWindow", "the editor ending with the screen it edits")
+require(read(root / "TurtleLauncher/src/main/java/com/endiq/turtlelauncher/setting/AllSettings.kt"),
+        'BooleanSettingUnit("directLayoutEditing", true)', "the layout lock switch")
 require(read(res / "layout/settings_fragment_layout_tuning.xml"),
         '@+id/layoutTuningGame_layout', "the in-game layout row")
 require(read(root / "TurtleLauncher/src/main/java/net/endiq/launcher/MainActivity.java"), "LayoutTuning",

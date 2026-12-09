@@ -417,9 +417,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     mMenuDownX = event.getRawX();
                     mMenuDownY = event.getRawY();
                     // Group 16: holding the handle still (instead of dragging the panel) opens
-                    // the direct layout editor on this menu.
+                    // the tuning panel for this menu, the same panel Settings opens outside a
+                    // game.
                     mMenuHold = () -> com.endiq.turtlelauncher.utils.anim.LayoutTuning
-                            .edit(MainActivity.this, panelRoot);
+                            .openGameMenu(MainActivity.this);
                     dragHandle.postDelayed(mMenuHold, 550L);
                     return true;
                 case MotionEvent.ACTION_MOVE: {
@@ -461,24 +462,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     return false;
             }
         });
-    }
-
-    /**
-     * Group 16: opens the in-game menu and hands it to the direct layout editor. False when no
-     * game is running, because then there is no menu to arrange.
-     */
-    public boolean editGameMenuLayout() {
-        if (mGameMenuBinding == null) {
-            return false;
-        }
-        if (!binding.mainDrawerOptions.isDrawerOpen(androidx.core.view.GravityCompat.START)) {
-            binding.mainDrawerOptions.openDrawer(androidx.core.view.GravityCompat.START);
-        }
-        // Give the drawer a beat to settle: binding while it was still sliding left the
-        // targets with no bounds, so the drags went straight into the game.
-        mGameMenuBinding.getRoot().postDelayed(() -> com.endiq.turtlelauncher.utils.anim.LayoutTuning
-                .edit(this, mGameMenuBinding.getRoot()), 320L);
-        return true;
     }
 
     private void refreshControlSwitcherButton() {

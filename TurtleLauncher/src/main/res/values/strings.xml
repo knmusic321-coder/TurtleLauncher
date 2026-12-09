@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v37</string>
+    <string name="whats_new_version">v38</string>
     <string name="whats_new_feature_1">🧊 Glass that refracts, over the whole interface</string>
     <string name="whats_new_feature_1_desc">The pane is a real lens now: the wallpaper under the rim is compressed inward along the surface normal, the edge splits into a faint spectral fringe and the bevel catches the light - the model from QWEA0/Liquid-Glass-Android, evaluated on the CPU so every phone gets it. It covers the whole interface (home, settings, the in-game menu and dialogs), and the glass now reflects the light of the wallpaper behind it. The live preview sits in its own frame, so scrolling the sliders never hides the pane you are tuning.</string>
     <string name="whats_new_feature_2">🔈 Wallpaper and panel clips with their own volume</string>
     <string name="whats_new_feature_2_desc">Custom background now has a volume slider for the wallpaper clip and its own clip for the launch panel, with volume, mute and long-press removal, so the panel plays a video separate from the wallpaper.</string>
     <string name="whats_new_feature_3">🧭 Dock on the play line, plus layout tuning</string>
-    <string name="whats_new_feature_3_desc">Group sixteen - Layout tuning - now opens on the screen that is really in front of you, and the in-game menu no longer slides shut while you drag a piece inside it. Holding any piece still opens its own advanced panel with offsets, size and hide, both on the home screen and over the in-game menu; holding the island or the menu\'s drag handle still opens the full drag editor.</string>
+    <string name="whats_new_feature_3_desc">Group sixteen - Layout tuning - has one switch that locks the layout, so no editing mode waits after you leave and reopen the game. Adjusting the home screen no longer lands on an empty page: it walks back to the home screen instead of closing it. The in-game menu now opens a tuning panel with a switch per piece plus size, opacity and position, and that panel works from Settings without starting a game.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1960,7 +1960,7 @@
     <string name="layout_tuning_home_title">Adjust on the home screen</string>
     <string name="layout_tuning_home_desc">Drag a piece to move it, pinch with two fingers to resize, or hold it still to open that piece\'s own advanced panel. Holding the island opens the editor.</string>
     <string name="layout_tuning_game_title">Adjust in the game menu</string>
-    <string name="layout_tuning_game_desc">In game, hold a piece of the menu for its own advanced panel, or hold the drag handle to open the editor.</string>
+    <string name="layout_tuning_game_desc">Opens the tuning panel right here, no game needed. Switch each piece on or off, set its size, opacity and position; the values land on the menu when it opens in game.</string>
     <string name="layout_tuning_reset_title">Reset layout</string>
     <string name="layout_tuning_reset_desc">Puts every moved, resized and hidden piece back</string>
     <string name="layout_tuning_summary">Hold a piece to tune it, or drag it on screen</string>
@@ -1973,14 +1973,18 @@
     <string name="layout_editor_hidden">Hidden. Use Add to bring it back.</string>
     <string name="layout_editor_started">Layout editor: drag, pinch, hold a piece to tune it</string>
     <string name="layout_editor_item">This piece</string>
+    <string name="layout_tuning_enable_title">Direct layout editing</string>
+    <string name="layout_tuning_enable_desc">Turn off to lock the layout: holding a piece no longer opens its panel, and no editing mode waits after the game restarts.</string>
+    <string name="layout_editor_panel_title">Tune each piece</string>
+    <string name="layout_editor_panel_desc">Pick a piece to set its size, opacity and position. Turn a switch off to hide that piece. Changes apply at once and are saved.</string>
+    <string name="layout_editor_piece_list">Pieces</string>
+    <string name="layout_editor_opacity_title">Opacity</string>
     <string name="layout_editor_item_title">Advanced tuning: %1$s</string>
-    <string name="layout_editor_item_desc">Changes are applied right away. Drag the sliders to place and size just this piece.</string>
     <string name="layout_editor_offset_x">Horizontal offset</string>
     <string name="layout_editor_offset_y">Vertical offset</string>
     <string name="layout_editor_scale_title">Size</string>
     <string name="layout_editor_hide_item">Hide this piece</string>
     <string name="layout_editor_reset_item">Reset this piece</string>
-    <string name="layout_editor_open_game">Start a game, then open this to arrange the in-game menu.</string>
     <string name="layout_editor_island">Top island</string>
     <string name="layout_editor_panel">Launch panel</string>
     <string name="layout_editor_dock">Quick dock</string>

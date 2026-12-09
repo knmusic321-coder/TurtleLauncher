@@ -7,16 +7,19 @@ import android.view.ViewGroup
 import androidx.fragment.app.FragmentActivity
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentLayoutTuningBinding
+import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.BaseSettingsWrapper
+import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.SwitchSettingsWrapper
 import com.endiq.turtlelauncher.utils.ZHTools
 import com.endiq.turtlelauncher.utils.anim.LayoutTuning
 
 /**
  * Settings group 16 - Layout tuning.
  *
- * There are no sliders here: the layout is arranged on the screen itself. Both rows hand over to
- * [LayoutTuning], which binds drag / pinch / hold-to-hide to the live views, and this page only
- * explains that and keeps the reset.
+ * The first row is the master switch: off stops the editor and the hold-to-tune listener, so
+ * the layout is locked. The other rows hand over to [LayoutTuning]: the home screen is arranged
+ * on the screen itself, and the in-game menu opens the tuning panel right here - that panel reads
+ * the stored values, so no game has to be started to use it.
  */
 class LayoutTuningSettingsFragment : AbstractSettingsFragment(
     R.layout.settings_fragment_layout_tuning, SettingCategory.LAYOUT_TUNING
@@ -42,11 +45,20 @@ class LayoutTuningSettingsFragment : AbstractSettingsFragment(
             ZHTools.onBackPressed(requireActivity())
         }
 
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.directLayoutEditing,
+            binding.layoutTuningEnableLayout,
+            binding.layoutTuningEnableSwitch
+        ).setOnCheckedChangeListener { _, isChecked, listener ->
+            listener.onSave()
+            if (!isChecked) LayoutTuning.stop()
+        }
         BaseSettingsWrapper(context, binding.layoutTuningHomeLayout) {
             (activity as? FragmentActivity)?.let { LayoutTuning.requestHome(it) }
         }
         BaseSettingsWrapper(context, binding.layoutTuningGameLayout) {
-            (activity as? FragmentActivity)?.let { LayoutTuning.requestGame(it) }
+            LayoutTuning.openGameMenu(requireActivity())
         }
         BaseSettingsWrapper(context, binding.layoutTuningResetLayout) {
             LayoutTuning.reset(context)

@@ -22,9 +22,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.FragmentActivity
-import androidx.fragment.app.FragmentManager
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.miuix.MiuixSlider
+import com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
 import com.endiq.turtlelauncher.ui.miuix.MiuixTheme
 import java.util.Locale
 import java.util.WeakHashMap
@@ -136,6 +137,7 @@ object LayoutTuning {
     private fun watch(root: View?) {
         root ?: return
         if (editingRoot === root) return
+        if (!enabled(root.context)) return
         val activity = activityOf(root.context) ?: return
         for (id in ALL) {
             val target = root.findViewById<View>(id) ?: continue
@@ -152,6 +154,7 @@ object LayoutTuning {
      */
     @JvmStatic
     fun edit(activity: Activity, root: View) {
+        if (!enabled(activity)) return
         stop()
         val token = ++generation
         awaitReady(root, READY_TRIES) {
@@ -173,6 +176,15 @@ object LayoutTuning {
         if (!root.isAttachedToWindow) return
         apply(root)
         editingRoot = root
+        // Leaving this screen (back to the game, a rotation, the app going away) ends the
+        // editor with it: the mode must never be waiting when the user comes back.
+        root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) = Unit
+            override fun onViewDetachedFromWindow(view: View) {
+                view.removeOnAttachStateChangeListener(this)
+                if (editingRoot === view) stop()
+            }
+        })
         lockDrawerOpen(root)
         for (id in ALL) {
             val target = root.findViewById<View>(id) ?: continue
@@ -241,7 +253,7 @@ object LayoutTuning {
             if (root === editingRoot) {
                 panelShown = true
                 target.isPressed = false
-                openPanel(activity, target, canHide = true)
+                openPanel(activity, idsOf(target.id), target.id)
             }
         }
 
@@ -312,7 +324,7 @@ object LayoutTuning {
                 target.isPressed = false
                 target.cancelLongPress()
                 target.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                openPanel(activity, target, canHide = false)
+                openPanel(activity, idsOf(target.id), target.id)
             }
         }
         target.setOnTouchListener { _, event ->
@@ -349,42 +361,47 @@ object LayoutTuning {
         }
     }
 
-    // ── The per-piece advanced panel ─────────────────────────────────────────
+    // ── The tuning panel ──────────────────────────────────────────────────
 
     /**
-     * The separate advanced menu for one piece: offsets, size and visibility, updated live on the
-     * screen behind it. It is a dialog of its own instead of a mode, so it can be opened straight
-     * from a piece by holding it - in the launcher or over the in-game menu.
+     * One panel for the pieces of a screen: a switch per piece and, for the selected piece,
+     * size, opacity and position. It reads and writes the stored values, so Settings can tune
+     * the in-game menu without starting a game; when that screen is on show behind the panel,
+     * a slider also lands on the live view.
      */
-    private fun openPanel(activity: Activity, view: View, canHide: Boolean) {
+    private fun openPanel(activity: Activity, ids: IntArray, selected: Int?) {
         if (activity.isFinishing || activity.isDestroyed) return
         val colors = MiuixTheme.colors(activity)
         val density = activity.resources.displayMetrics.density
-        val name = labels(activity)[view.id] ?: activity.getString(R.string.layout_editor_item)
+        val names = labels(activity)
+        var current = selected ?: ids.first()
+
+        fun stored(id: Int) = floatArrayOf(
+            prefs(activity).getFloat(key(id, "s"), 1f).coerceIn(0.55f, 1.8f),
+            prefs(activity).getFloat(key(id, "a"), 1f).coerceIn(0.25f, 1f),
+            prefs(activity).getFloat(key(id, "x"), 0f),
+            prefs(activity).getFloat(key(id, "y"), 0f)
+        )
+
+        fun write(id: Int, values: FloatArray) {
+            hold(activity)
+                .putFloat(key(id, "s"), values[0])
+                .putFloat(key(id, "a"), values[1])
+                .putFloat(key(id, "x"), values[2])
+                .putFloat(key(id, "y"), values[3])
+                .apply()
+            val view = activity.findViewById<View>(id) ?: return
+            view.scaleX = values[0]
+            view.scaleY = values[0]
+            view.alpha = values[1]
+            view.translationX = clampX(view, values[2] * density)
+            view.translationY = clampY(view, values[3] * density)
+        }
 
         val sheet = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(activity, 20), dp(activity, 16), dp(activity, 20), dp(activity, 8))
         }
-        sheet.addView(
-            text(
-                activity,
-                activity.getString(R.string.layout_editor_item_title, name),
-                colors.onSurface,
-                MiuixTheme.TypeScale.TITLE.sizeSp,
-                true
-            )
-        )
-        sheet.addView(
-            text(
-                activity,
-                activity.getString(R.string.layout_editor_item_desc),
-                colors.onSurfaceVariantSummary,
-                MiuixTheme.TypeScale.CAPTION.sizeSp,
-                false
-            )
-        )
-
         fun slider(labelRes: Int, min: Float, max: Float, current: Float, format: (Float) -> String,
                    changed: (Float) -> Unit) {
             val row = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
@@ -421,59 +438,107 @@ object LayoutTuning {
             ).apply { topMargin = dp(activity, 12) })
         }
 
-        val offsetFormat = { value: Float -> String.format(Locale.US, "%d dp", value.roundToInt()) }
-        slider(R.string.layout_editor_offset_x, -160f, 160f, view.translationX / density,
-            offsetFormat) { dpValue ->
-            view.translationX = clampX(view, dpValue * density)
-            save(view)
-        }
-        slider(R.string.layout_editor_offset_y, -160f, 160f, view.translationY / density,
-            offsetFormat) { dpValue ->
-            view.translationY = clampY(view, dpValue * density)
-            save(view)
-        }
-        slider(R.string.layout_editor_scale_title, 0.55f, 1.8f, view.scaleX,
-            { value -> String.format(Locale.US, "%d%%", (value * 100f).roundToInt()) }) { next ->
-            view.scaleX = next
-            view.scaleY = next
-            view.translationX = clampX(view, view.translationX)
-            view.translationY = clampY(view, view.translationY)
-            save(view)
-        }
-
         val dialog = Dialog(activity, R.style.CustomAlertDialogTheme)
-        val actions = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END
-            setPadding(0, dp(activity, 6), 0, 0)
-        }
-        actions.addView(
-            action(activity, activity.getString(R.string.layout_editor_reset_item), colors.primary) {
-                resetItem(view)
-                dialog.dismiss()
+
+        fun render() {
+            sheet.removeAllViews()
+            sheet.addView(
+                text(activity, activity.getString(R.string.layout_editor_panel_title),
+                    colors.onSurface, MiuixTheme.TypeScale.TITLE.sizeSp, true)
+            )
+            sheet.addView(
+                text(activity, activity.getString(R.string.layout_editor_panel_desc),
+                    colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false)
+            )
+            sheet.addView(
+                text(activity, activity.getString(R.string.layout_editor_item_title,
+                        names[current] ?: activity.getString(R.string.layout_editor_item)),
+                    colors.primary, MiuixTheme.TypeScale.BODY.sizeSp, true).apply {
+                    setPadding(0, dp(activity, 12), 0, 0)
+                }
+            )
+            val values = stored(current)
+            val offsetFormat = { value: Float -> String.format(Locale.US, "%d dp", value.roundToInt()) }
+            val percentFormat = { value: Float -> String.format(Locale.US, "%d%%", (value * 100f).roundToInt()) }
+            slider(R.string.layout_editor_offset_x, -160f, 160f, values[2], offsetFormat) {
+                values[2] = it
+                write(current, values)
             }
-        )
-        if (canHide) {
+            slider(R.string.layout_editor_offset_y, -160f, 160f, values[3], offsetFormat) {
+                values[3] = it
+                write(current, values)
+            }
+            slider(R.string.layout_editor_scale_title, 0.55f, 1.8f, values[0], percentFormat) {
+                values[0] = it
+                write(current, values)
+            }
+            slider(R.string.layout_editor_opacity_title, 0.25f, 1f, values[1], percentFormat) {
+                values[1] = it
+                write(current, values)
+            }
+            sheet.addView(
+                text(activity, activity.getString(R.string.layout_editor_piece_list),
+                    colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, true).apply {
+                    setPadding(0, dp(activity, 16), 0, 0)
+                }
+            )
+            for (id in ids) {
+                val row = LinearLayout(activity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(activity, 4), 0, dp(activity, 4))
+                }
+                row.addView(
+                    text(activity, names[id] ?: "",
+                        if (id == current) colors.primary else colors.onSurface,
+                        MiuixTheme.TypeScale.BODY.sizeSp, id == current),
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                )
+                row.addView(
+                    MiuixSwitch(activity).apply {
+                        isChecked = !prefs(activity).getBoolean(key(id, "h"), false)
+                        setOnCheckedChangeListener { _, on ->
+                            setHidden(activity, id, !on)
+                            if (id == current) render()
+                        }
+                    }
+                )
+                row.setOnClickListener {
+                    current = id
+                    render()
+                }
+                sheet.addView(row)
+            }
+            val actions = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.END
+                setPadding(0, dp(activity, 8), 0, 0)
+            }
             actions.addView(
-                action(activity, activity.getString(R.string.layout_editor_hide_item), colors.primary) {
-                    hide(view)
+                action(activity, activity.getString(R.string.layout_tuning_reset_title), colors.primary) {
+                    val touched = ALL.filter {
+                        prefs(activity).contains(key(it, "h")) || prefs(activity).contains(key(it, "x")) ||
+                            prefs(activity).contains(key(it, "s")) || prefs(activity).contains(key(it, "a"))
+                    }
+                    reset(activity)
+                    for (id in touched) activity.findViewById<View>(id)?.let { resetItem(it) }
+                    render()
+                }
+            )
+            actions.addView(
+                action(activity, activity.getString(R.string.layout_editor_done), colors.primary) {
                     dialog.dismiss()
                 }
             )
+            sheet.addView(actions)
         }
-        actions.addView(
-            action(activity, activity.getString(R.string.layout_editor_done), colors.primary) {
-                dialog.dismiss()
-            }
-        )
-        sheet.addView(actions)
+        render()
 
         val scroll = ScrollView(activity).apply {
             isVerticalScrollBarEnabled = false
             addView(sheet)
         }
         dialog.setContentView(scroll)
-        dialog.setOnDismissListener { view.parent?.requestDisallowInterceptTouchEvent(false) }
         dialog.show()
         val metrics = activity.resources.displayMetrics
         dialog.window?.setLayout(
@@ -481,6 +546,19 @@ object LayoutTuning {
             (metrics.heightPixels * 0.72f).roundToInt()
         )
     }
+
+    /** Hides or shows one piece by id, for the panel's own switches. */
+    private fun setHidden(context: Context, id: Int, hidden: Boolean) {
+        val view = activityOf(context)?.findViewById<View>(id)
+        if (hidden && view != null) {
+            hide(view)
+            return
+        }
+        hold(context).putBoolean(key(id, "h"), hidden).apply()
+        view?.visibility = if (hidden) View.GONE else View.VISIBLE
+    }
+
+    private fun idsOf(id: Int) = if (id in GAME) GAME else HOME
 
     private fun hide(view: View) {
         hold(view.context).putBoolean(key(view.id, "h"), true).apply()
@@ -495,10 +573,12 @@ object LayoutTuning {
             .remove(key(view.id, "x"))
             .remove(key(view.id, "y"))
             .remove(key(view.id, "s"))
+            .remove(key(view.id, "a"))
             .remove(key(view.id, "h"))
             .apply()
         view.scaleX = 1f
         view.scaleY = 1f
+        view.alpha = 1f
         view.translationX = 0f
         view.translationY = 0f
         view.visibility = View.VISIBLE
@@ -512,6 +592,7 @@ object LayoutTuning {
             .putFloat(key(view.id, "x"), view.translationX / density)
             .putFloat(key(view.id, "y"), view.translationY / density)
             .putFloat(key(view.id, "s"), view.scaleX.coerceIn(0.55f, 1.8f))
+            .putFloat(key(view.id, "a"), view.alpha.coerceIn(0.25f, 1f))
             .apply()
     }
 
@@ -521,6 +602,7 @@ object LayoutTuning {
         val scale = prefs.getFloat(key(view.id, "s"), 1f).coerceIn(0.55f, 1.8f)
         view.scaleX = scale
         view.scaleY = scale
+        view.alpha = prefs.getFloat(key(view.id, "a"), 1f).coerceIn(0.25f, 1f)
         view.translationX = clampX(view, prefs.getFloat(key(view.id, "x"), 0f) * density)
         view.translationY = clampY(view, prefs.getFloat(key(view.id, "y"), 0f) * density)
     }
@@ -655,13 +737,15 @@ object LayoutTuning {
         R.id.tab_btn_adb to context.getString(R.string.option_category_adb)
     )
 
-    /** Settings row for the home screen: walk back to it and start the editor there. */
+    /**
+     * Settings row for the home screen: walk back to it and start the editor there. Only the
+     * pages above the home screen are popped - popping the home screen itself (the inclusive
+     * pop this used to do) left the launcher on an empty page with nothing but the wallpaper.
+     */
     @JvmStatic
     fun requestHome(activity: FragmentActivity) {
         pendingHome = true
-        activity.supportFragmentManager.popBackStack(
-            null, FragmentManager.POP_BACK_STACK_INCLUSIVE
-        )
+        activity.supportFragmentManager.popBackStack(null, 0)
     }
 
     /** True once, when the home screen comes back from the settings row that asked for it. */
@@ -672,14 +756,17 @@ object LayoutTuning {
         return asked
     }
 
-    /** Settings row for the in-game menu: only a running game has one to edit. */
+    /**
+     * Settings row for the in-game menu. The panel works on the stored values, so it opens
+     * even when no game is running - a running game only adds the live view behind it.
+     */
     @JvmStatic
-    fun requestGame(activity: Activity) {
-        val host = activity as? net.endiq.launcher.MainActivity
-        if (host == null || !host.editGameMenuLayout()) {
-            Toast.makeText(activity, R.string.layout_editor_open_game, Toast.LENGTH_SHORT).show()
-        }
+    fun openGameMenu(activity: Activity) {
+        openPanel(activity, GAME, null)
     }
+
+    /** Master switch: off means no hold-to-tune listener and no editor anywhere. */
+    private fun enabled(context: Context) = AllSettings.directLayoutEditing.value
 
     /** Every stored value goes; the next refresh puts the screens back as shipped. */
     @JvmStatic
