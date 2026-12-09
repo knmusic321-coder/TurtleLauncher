@@ -766,7 +766,7 @@ object LayoutTuning {
     }
 
     /** Master switch: off means no hold-to-tune listener and no editor anywhere. */
-    private fun enabled(context: Context) = AllSettings.directLayoutEditing.value
+    private fun enabled(context: Context) = AllSettings.directLayoutEditing.getValue()
 
     /** Every stored value goes; the next refresh puts the screens back as shipped. */
     @JvmStatic

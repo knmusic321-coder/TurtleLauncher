@@ -137,7 +137,7 @@ require(tuning, "MiuixSwitch", "a switch per piece inside the panel")
 require(tuning, "layout_editor_piece_list", "the panel listing every piece")
 require(tuning, "layout_editor_opacity_title", "opacity beside size and position")
 require(tuning, "fun openGameMenu", "the in-game panel opening without a running game")
-require(tuning, "AllSettings.directLayoutEditing.value", "the master switch gating the editor")
+require(tuning, "AllSettings.directLayoutEditing.getValue()", "the master switch gating the editor")
 require(tuning, "popBackStack(null, 0)", "walking back to the home screen instead of closing it")
 require(tuning, "onViewDetachedFromWindow", "the editor ending with the screen it edits")
 require(read(root / "TurtleLauncher/src/main/java/com/endiq/turtlelauncher/setting/AllSettings.kt"),
