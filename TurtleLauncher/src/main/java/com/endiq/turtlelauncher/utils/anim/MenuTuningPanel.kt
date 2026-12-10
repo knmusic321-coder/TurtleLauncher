@@ -194,6 +194,12 @@ object MenuTuningPanel {
         }
 
         // ── Rendering ────────────────────────────────────────────────────────
+        //
+        // These three renderers call each other (switching tab rebuilds both halves, and a
+        // switch inside a row redraws the detail column), so `renderAll` is declared as a
+        // variable first: a local fun cannot be referenced above its own declaration.
+
+        var renderAll: () -> Unit = {}
 
         fun renderTabs() {
             tabChips.removeAllViews()
@@ -369,7 +375,7 @@ object MenuTuningPanel {
             }
         }
 
-        fun renderAll() {
+        renderAll = {
             renderTabs()
             renderDetail()
             renderChips()
@@ -419,7 +425,6 @@ object MenuTuningPanel {
 
         init {
             background = context.getDrawable(R.drawable.background_liquid_chip)
-            clipToPadding = false
             isClickable = true
         }
 
