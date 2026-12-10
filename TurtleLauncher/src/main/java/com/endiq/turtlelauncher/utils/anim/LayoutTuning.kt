@@ -757,12 +757,20 @@ object LayoutTuning {
     }
 
     /**
-     * Settings row for the in-game menu. The panel works on the stored values, so it opens
-     * even when no game is running - a running game only adds the live view behind it.
+     * Settings row and in-game entry point for the menu layout.
+     *
+     * This used to open a sheet of offset sliders ("horizontal offset -32 dp"), which asked the
+     * user to describe the arrangement in numbers. It now hands over to [MenuTuningPanel], which
+     * draws the menu and lets the pieces be dragged and pinched where they will appear. The
+     * sliders are gone on purpose - two ways to set the same value is how a layout ends up
+     * disagreeing with itself.
+     *
+     * Still works with no game running: that panel reads the stored values, and a running game
+     * only makes the numbers apply sooner.
      */
     @JvmStatic
     fun openGameMenu(activity: Activity) {
-        openPanel(activity, GAME, null)
+        MenuTuningPanel.show(activity)
     }
 
     /** Master switch: off means no hold-to-tune listener and no editor anywhere. */

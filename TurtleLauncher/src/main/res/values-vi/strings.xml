@@ -1438,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v40</string>
-    <string name="whats_new_feature_1">📱 Trang chính vừa với điện thoại</string>
-    <string name="whats_new_feature_1_desc">Bảng chạy game, khung ảnh, thẻ phiên bản và dock giờ dùng chung một thang kích thước: nấc gọn cho màn hình thấp dưới 400dp, nấc rộng hơn khi cao hơn. Trên máy 640x360dp, cột bên phải không còn chạm dock hay cắt mất nút Chạy game. Khung ảnh có chiều cao cố định nên nút Chạy game đứng yên, không nhảy khi bạn chọn ảnh.</string>
-    <string name="whats_new_feature_2">🧩 Thẻ không tràn ra ngoài</string>
-    <string name="whats_new_feature_2_desc">Thẻ plugin và hàng phiên bản giữ chữ trong một cột bên cạnh biểu tượng, cắt tên dài bằng dấu ba chấm thay vì tràn khỏi thẻ, và giữ chiều cao 56dp kể cả khi không có mô tả. Nút yêu thích và nút thêm trên hàng phiên bản to hơn, đủ để bấm bằng ngón tay.</string>
-    <string name="whats_new_feature_3">🖐 Ô dock dễ bấm hơn</string>
-    <string name="whats_new_feature_3_desc">Mỗi ô thao tác nhanh rộng ít nhất 44dp trên màn hình thấp, và dock thu hẹp khoảng cách theo màn hình thay vì cố định 4dp, nên bốn nút vẫn nằm vừa một hàng trên điện thoại hẹp nhất khi nằm ngang.</string>
+    <string name="whats_new_version">v41</string>
+    <string name="whats_new_feature_1">🎯 Sắp menu trong game bằng tay</string>
+    <string name="whats_new_feature_1_desc">Chỉnh bố cục \u2192 Chỉnh trực tiếp trong menu trong game giờ mở khung xem trước của menu thay vì danh sách thanh trượt lệch. Chọn một mục, rồi kéo tới chỗ muốn đặt và chụm hai ngón để đổi kích thước: mục đó di chuyển theo ngón tay, và dòng X / Y chạy theo cùng. Công tắc cạnh mỗi tên đưa mục đó ra khỏi màn hình.</string>
+    <string name="whats_new_feature_2">🗂 Mỗi bề mặt một tab</string>
+    <string name="whats_new_feature_2_desc">Mười hai mục HUD và menu island cùng năm chip nhóm có tab riêng, nên bạn không phải cuộn qua màn hình còn lại để tìm đúng mục đang chỉnh.</string>
+    <string name="whats_new_feature_3">💾 Lưu ở nơi game đọc được</string>
+    <string name="whats_new_feature_3_desc">Bố cục được lưu theo tỉ lệ màn hình, nên đổi chiều xoay hay đổi máy vẫn đúng, và nằm trong tệp cài đặt của launcher — nghĩa là bản sao lưu cài đặt giờ mang theo cả bố cục menu của bạn.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1902,6 +1902,23 @@
     <string name="layout_editor_item">Mục này</string>
     <string name="layout_tuning_enable_title">Bật chỉnh bố cục trực tiếp</string>
     <string name="layout_tuning_enable_desc">Tắt để khoá bố cục: giữ im một mục sẽ không mở bảng chỉnh, và không còn chế độ chỉnh nào chờ sẵn khi vào lại game.</string>
+
+    <!-- Chỉnh trực tiếp trong menu trong game: bảng điều chỉnh bằng thao tác trực tiếp. -->
+    <string name="menu_tuning_tab_hud">HUD Modules (%1$d)</string>
+    <string name="menu_tuning_tab_menu">Menu trong game (%1$d)</string>
+    <string name="menu_tuning_title">Sắp xếp menu trong game</string>
+    <string name="menu_tuning_desc">Chọn một mục ở bên phải, rồi kéo hoặc chụm hai ngón để chỉnh nó ngay trong khung xem trước. Tắt công tắc để bỏ mục đó khỏi màn hình.</string>
+    <string name="menu_tuning_preview_title">Xem trước</string>
+    <string name="menu_tuning_preview_hint">Kéo để di chuyển \u00b7 chụm hai ngón để đổi kích thước</string>
+    <string name="menu_tuning_preview_empty">Bật một mục để thấy nó ở đây</string>
+    <string name="menu_tuning_scale">Kích thước</string>
+    <string name="menu_tuning_opacity">Độ mờ đục</string>
+    <string name="menu_tuning_position">X %1$s \u00b7 Y %2$s</string>
+    <string name="menu_tuning_reset_piece">Đặt lại mục này</string>
+    <string name="menu_tuning_reset_all">Đặt lại toàn bộ</string>
+    <string name="menu_tuning_done">Xong</string>
+    <string name="menu_tuning_saved">Đã lưu bố cục</string>
+    <string name="menu_tuning_not_running">Không có game nào đang chạy \u2014 khung xem trước hiển thị bố cục đã lưu. Bố cục sẽ áp dụng lần tới khi menu mở.</string>
     <string name="layout_editor_panel_title">Tùy chỉnh từng mục</string>
     <string name="layout_editor_panel_desc">Chọn một mục để chỉnh kích thước, độ mờ và vị trí. Tắt công tắc để ẩn mục đó. Thay đổi áp dụng ngay và được lưu lại.</string>
     <string name="layout_editor_piece_list">Các mục</string>
