@@ -69,6 +69,9 @@ object MenuTuningPanel {
 
         var tab = MenuTuningModel.Tab.HUD
         var selected: String = MenuTuningModel.HUD_PIECES.first().key
+        // Declared before the views that use it: a local variable must exist above its first
+        // reference, and the three renderers below are mutually recursive.
+        var renderAll: () -> Unit = {}
         var stored: MutableMap<String, MenuTuningModel.Placement> =
             MenuTuningModel.load().toMutableMap()
 
@@ -178,7 +181,7 @@ object MenuTuningPanel {
                             colors.onSurfaceVariantSummary
                         ) {
                             MenuTuningModel.resetAll()
-                            stored = MenuTuningModel.load().toMutableMap()
+                            stored.clear()
                             preview.refresh()
                             renderAll()
                             toast(activity, R.string.menu_tuning_saved)
@@ -195,11 +198,9 @@ object MenuTuningPanel {
 
         // ── Rendering ────────────────────────────────────────────────────────
         //
-        // These three renderers call each other (switching tab rebuilds both halves, and a
-        // switch inside a row redraws the detail column), so `renderAll` is declared as a
-        // variable first: a local fun cannot be referenced above its own declaration.
-
-        var renderAll: () -> Unit = {}
+        // The three renderers call each other (switching tab rebuilds both halves, and a switch
+        // inside a row redraws the detail column), which is why `renderAll` is the variable
+        // declared above rather than a local fun.
 
         fun renderTabs() {
             tabChips.removeAllViews()
