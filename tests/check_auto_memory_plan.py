@@ -101,10 +101,22 @@ for language, path in (("en", res / "values/strings.xml"), ("vi", res / "values-
                 "launch_plan_gc_learned", "launch_plan_resolution", "launch_plan_copy",
                 "launch_plan_copied"):
         assert f'name="{key}"' in body, f"{language} is missing {key}"
-    assert 'name="whats_new_version">v40<' in body, f"{language} notice is not v40"
+    assert 'name="whats_new_version">' in body, f"{language} is missing the notice version"
+
+# The notice must name the version being built, but hard-coding it here meant every release
+# broke this check, so the property file is the source of truth.
+import re as _re
 
 props = read(root / "TurtleLauncher/gradle.properties")
-assert "launcher_version_code=4000000" in props and "launcher_version_name=v40" in props
+code = _re.search(r"launcher_version_code=(\d+)", props)
+name = _re.search(r"launcher_version_name=(v\d+)", props)
+assert code and name, "gradle.properties has no launcher_version_code / launcher_version_name"
+assert int(code.group(1)) == int(name.group(1)[1:]) * 100000, \
+    f"versionCode {code.group(1)} does not match versionName {name.group(1)}"
+for language, path in (("en", res / "values/strings.xml"), ("vi", res / "values-vi/strings.xml")):
+    body = read(path)
+    assert f'name="whats_new_version">{name.group(1)}<' in body, \
+        f"{language} notice still names an older version than {name.group(1)}"
 
 test = read(root / "TurtleLauncher/src/test/java/com/endiq/turtlelauncher/launch/MemoryTunerTest.kt")
 assert "MemoryTuner.plan(" in test and "GcLearning.parse(" in test, \

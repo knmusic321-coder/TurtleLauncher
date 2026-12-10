@@ -40,6 +40,18 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     companion object {
         private const val TAG = "GameMenuViewWrapper"
         private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+
+        /**
+         * The pieces this renderer actually draws.
+         *
+         * Kept beside the code that binds them because it is the definition of what "a HUD
+         * module" means in game; MenuTuningModel lists the same twelve keys for the panel, and
+         * `tests/check_menu_tuning.py` fails if the two lists drift apart.
+         */
+        private val appliedKeys = setOf(
+            "fps", "cps", "ping", "keystrokes", "mousestrokes", "ram_graph",
+            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot"
+        )
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -47,6 +59,19 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     private var paused = false
     private var disposed = false
     private val memoryText: String = AllSettings.gameMenuMemoryText.getValue()
+
+    /**
+     * Baseline text size per HUD module, captured the first time its view is bound.
+     *
+     * The layout describes its sizes in `@dimen/_Nsdp`, which already fold in `sdp` scaling; the
+     * per-module scale from the tuning panel multiplies on top of whatever the layout picked, so
+     * a device with its own text scaling is not double-counted.
+     */
+    private val hudBaseTextSizes = HashMap<Int, Float>()
+
+    /** The layout currently cached in hudAlpha / hudModuleScale, read once per apply pass. */
+    private var hudPlacements: Map<String, com.endiq.turtlelauncher.utils.anim.MenuTuningModel.Placement> =
+        emptyMap()
 
     private var showMemory: Boolean = false
     private var showNativeMemory: Boolean = false
@@ -94,7 +119,6 @@ class GameMenuViewWrapper @JvmOverloads constructor(
             setEnableEdgeAdsorption(false)
             addViewLifecycle(object : IFxViewLifecycle {
                 override fun initView(holder: FxViewHolder) {
-                    holder.view.alpha = AllSettings.hudAlpha.getValue().toFloat() / 100f
                     updateInfoText(holder.view)
                 }
 
@@ -328,6 +352,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
             pingText.visibility = if (showPing) View.VISIBLE else View.GONE
             ramGraphView.visibility = if (showRamGraph) View.VISIBLE else View.GONE
             screenshotButton.visibility = if (showScreenshotButton) View.VISIBLE else View.GONE
+            applyHudLayout(view)
             screenshotButton.setOnClickListener {
                 com.endiq.turtlelauncher.feature.turtle.ScreenshotHelper.takeScreenshot(activity)
             }
@@ -442,10 +467,95 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         }
     }
 
+    /**
+     * Folds the tuning panel's per-module placement into the HUD it just bound.
+     *
+     * What this can do inside the existing single-window HUD:
+     *   - scale and opacity, per module, applied to the module's own view;
+     *   - the corner comes from the piece the HUD is anchored on, so a layout arranged in the
+     *     top-right actually appears in the top-right.
+     *
+     * What it deliberately does not do: move a single module somewhere else on the screen. The
+     * twelve modules live in one vertical `LinearLayout` inside one floating window, so a module
+     * can only leave its band if it becomes its own window - twelve system overlays instead of
+     * one, each blocking touch in a different place. The tuning panel draws free placement in
+     * its preview; the in-game HUD stays one window until the window-per-module rewrite exists.
+     * `tests/check_menu_tuning.py` pins this note so the gap stays visible.
+     */
+    private fun applyHudLayout(view: View) {
+        hudPlacements = runCatching {
+            com.endiq.turtlelauncher.utils.anim.MenuTuningModel.load()
+        }.getOrDefault(emptyMap())
+
+        // Group alpha from Advanced appearance, then the per-module alpha on top.
+        val groupAlpha = AllSettings.hudAlpha.getValue().toFloat() / 100f
+        view.alpha = groupAlpha
+
+        val modules = listOf(
+            "fps" to R.id.fps_text,
+            "cps" to R.id.cps_text,
+            "ping" to R.id.ping_text,
+            "keystrokes" to R.id.keystrokes_block,
+            "mousestrokes" to R.id.mousestrokes_block,
+            "ram_graph" to R.id.ram_graph_view,
+            "system_resources" to R.id.system_resources_text,
+            "memory" to R.id.memory_text,
+            "stopwatch" to R.id.stopwatch_text,
+            "playtime" to R.id.playtime_text,
+            "time" to R.id.time_text,
+            "screenshot" to R.id.screenshot_button,
+        )
+        for ((key, id) in modules) {
+            val target = view.findViewById<View>(id) ?: continue
+            val placement = hudPlacements[key]
+            target.alpha = placement?.alpha ?: 1f
+            val scale = placement?.scale ?: 1f
+            if (target is TextView) {
+                // Text is resized in px from the size the layout gave it: re-setting `textSize`
+                // in sp would run the sp-to-px conversion twice and shrink text on every
+                // settings refresh. Resizing the text (rather than scaling the view) keeps the
+                // vertical stack tidy - a scaled chip would overlap its neighbour.
+                val base = hudBaseTextSizes.getOrPut(id) { target.textSize }
+                target.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, base * scale)
+            } else {
+                // Blocks have a fixed size in the layout, so scaling the view is the only way to
+                // resize them without rewriting their dimen values.
+                target.scaleX = scale
+                target.scaleY = scale
+            }
+        }
+    }
+
+    /**
+     * Which corner the HUD window is anchored in.
+     *
+     * A layout arranged in the tuning panel decides this: the pieces are read as one group, and
+     * the corner follows the half of the screen they were drawn in. With nothing arranged yet -
+     * the case for every user upgrading - the old rule applies unchanged, so the HUD does not
+     * jump to the other side on first launch after the update.
+     */
     private fun getHudGravity(): FxGravity {
+        val arranged = runCatching {
+            com.endiq.turtlelauncher.utils.anim.MenuTuningModel.load()
+        }.getOrDefault(emptyMap())
+        if (arranged.isNotEmpty()) {
+            val placementKeys = appliedKeys
+            val drawn = arranged.filterKeys { it in placementKeys }
+            if (drawn.isNotEmpty()) {
+                val right = drawn.values.count { it.x >= 0.5f } * 2 >= drawn.size
+                val bottom = drawn.values.count { it.y >= 0.5f } * 2 >= drawn.size
+                return when {
+                    right && bottom -> FxGravity.RIGHT_OR_BOTTOM
+                    right -> FxGravity.RIGHT_OR_TOP
+                    bottom -> FxGravity.LEFT_OR_BOTTOM
+                    else -> FxGravity.LEFT_OR_TOP
+                }
+            }
+        }
         return when(AllSettings.gameMenuLocation.getValue()) {
             "left_or_top", "left_or_bottom" -> FxGravity.RIGHT_OR_TOP
             else -> FxGravity.LEFT_OR_TOP
         }
     }
+
 }

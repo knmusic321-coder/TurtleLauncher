@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v40</string>
-    <string name="whats_new_feature_1">📱 A home screen that fits a phone</string>
-    <string name="whats_new_feature_1_desc">The launch panel, the media slot, the version card and the dock now share one size ladder: compact steps on a screen under 400dp tall, roomier ones above. On a 640x360dp phone the column no longer runs into the dock or clips the launch button. The media slot has a fixed height, so the launch button stays in one place instead of moving when a picture is picked.</string>
-    <string name="whats_new_feature_2">🧩 Cards that stay inside their edge</string>
-    <string name="whats_new_feature_2_desc">A feature-plugin card and a version row keep their text in one column beside the icon, cut a long name with an ellipsis instead of letting it run off the card, and hold a 56dp height even with no description. The favourite and more buttons on a version row grew to a full thumb target.</string>
-    <string name="whats_new_feature_3">🖐 Dock tiles you can hit</string>
-    <string name="whats_new_feature_3_desc">Every quick-action tile is at least 44dp on a short screen, and the dock tightens its gaps with the screen instead of a fixed 4dp, so four actions still fit side by side on the narrowest phone held sideways.</string>
+    <string name="whats_new_version">v41</string>
+    <string name="whats_new_feature_1">🎯 Arrange the in-game menu by touch</string>
+    <string name="whats_new_feature_1_desc">Layout tuning \u2192 Adjust in the game menu now opens a preview of the menu instead of a list of offset sliders. Pick a piece, then drag it where you want it and pinch to resize: the piece moves under your finger, and the X / Y readout moves with it. A search-free switch beside each name takes that piece off the screen.</string>
+    <string name="whats_new_feature_2">🗂 One tab per surface</string>
+    <string name="whats_new_feature_2_desc">The twelve HUD modules and the menu island with its five group chips each have their own tab, so you are never scrolling past the other screen to find the one you are arranging.</string>
+    <string name="whats_new_feature_3">💾 Saved where the game can read it</string>
+    <string name="whats_new_feature_3_desc">The layout is stored as fractions of the screen, so it survives a rotation or a different phone, and it lands in the launcher settings file — which means a settings backup now carries your menu layout with it.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1977,6 +1977,25 @@
     <string name="layout_editor_item">This piece</string>
     <string name="layout_tuning_enable_title">Direct layout editing</string>
     <string name="layout_tuning_enable_desc">Turn off to lock the layout: holding a piece no longer opens its panel, and no editing mode waits after the game restarts.</string>
+
+    <!-- Adjust in the game menu, rebuilt as a direct-manipulation panel: the menu is drawn in
+         the preview and the pieces are dragged inside that drawing instead of being moved with
+         offset sliders. Every string here is chrome the panel itself renders. -->
+    <string name="menu_tuning_tab_hud">HUD Modules (%1$d)</string>
+    <string name="menu_tuning_tab_menu">Game menu (%1$d)</string>
+    <string name="menu_tuning_title">Arrange the in-game menu</string>
+    <string name="menu_tuning_desc">Pick a piece on the right, then drag or pinch it inside the preview. Turn its switch off to take it off the screen.</string>
+    <string name="menu_tuning_preview_title">Preview</string>
+    <string name="menu_tuning_preview_hint">Drag to place \u00b7 pinch to resize</string>
+    <string name="menu_tuning_preview_empty">Turn a piece on to see it here</string>
+    <string name="menu_tuning_scale">Scale</string>
+    <string name="menu_tuning_opacity">Opacity</string>
+    <string name="menu_tuning_position">X %1$s \u00b7 Y %2$s</string>
+    <string name="menu_tuning_reset_piece">Reset this piece</string>
+    <string name="menu_tuning_reset_all">Reset everything</string>
+    <string name="menu_tuning_done">Done</string>
+    <string name="menu_tuning_saved">Layout saved</string>
+    <string name="menu_tuning_not_running">No game is running \u2014 the preview shows the stored layout. It applies the next time the menu opens.</string>
     <string name="layout_editor_panel_title">Tune each piece</string>
     <string name="layout_editor_panel_desc">Pick a piece to set its size, opacity and position. Turn a switch off to hide that piece. Changes apply at once and are saved.</string>
     <string name="layout_editor_piece_list">Pieces</string>

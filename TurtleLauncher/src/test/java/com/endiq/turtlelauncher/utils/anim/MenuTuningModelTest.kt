@@ -1,0 +1,209 @@
+package com.endiq.turtlelauncher.utils.anim
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The rules behind "Adjust in the game menu".
+ *
+ * This panel replaces a sliders-only editor with direct manipulation on a preview, so the things
+ * worth pinning are the ones that would silently corrupt a user's layout: the stored format, the
+ * clamping that keeps a piece on screen, and the piece table the preview and the renderer both
+ * have to agree on.
+ *
+ * Deliberately no Android types are touched here - every assertion is about
+ * [MenuTuningModel], which is why this runs as an ordinary JVM unit test in CI.
+ */
+class MenuTuningModelTest {
+
+    // ── The piece table ──────────────────────────────────────────────────────
+
+    @Test
+    fun `every piece key is unique`() {
+        val keys = MenuTuningModel.ALL.map { it.key }
+        assertEquals(keys.size, keys.distinct().size)
+    }
+
+    @Test
+    fun `each tab reports the pieces it actually owns`() {
+        for (tab in MenuTuningModel.Tab.entries) {
+            val pieces = MenuTuningModel.piecesOf(tab)
+            assertTrue("$tab must not be empty", pieces.isNotEmpty())
+            assertTrue("$tab pieces must all be tagged $tab", pieces.all { it.tab == tab })
+            assertEquals(pieces.size, MenuTuningModel.countOf(tab))
+        }
+        // The two tabs together are the whole table: a piece the user cannot reach is a bug.
+        assertEquals(
+            MenuTuningModel.ALL.size,
+            MenuTuningModel.countOf(MenuTuningModel.Tab.HUD) +
+                MenuTuningModel.countOf(MenuTuningModel.Tab.MENU)
+        )
+    }
+
+    @Test
+    fun `the hud tab carries the modules the renderer draws`() {
+        // These keys are read by GameMenuViewWrapper; renaming one here without renaming it there
+        // would leave an orphaned setting and a piece that cannot be moved.
+        val expected = setOf(
+            "fps", "cps", "ping", "keystrokes", "mousestrokes", "ram_graph",
+            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot"
+        )
+        assertEquals(expected, MenuTuningModel.HUD_PIECES.map { it.key }.toSet())
+    }
+
+    @Test
+    fun `the menu tab carries the island and its group chips`() {
+        val expected = setOf(
+            "menu_island", "tab_debug", "tab_recording", "tab_control", "tab_hotbar", "tab_adb"
+        )
+        assertEquals(expected, MenuTuningModel.MENU_PIECES.map { it.key }.toSet())
+    }
+
+    @Test
+    fun `every hud module has a switch and the menu surface does not`() {
+        for (piece in MenuTuningModel.HUD_PIECES) {
+            assertTrue("${piece.key} needs a switch", MenuTuningModel.hasSwitch(piece.key))
+        }
+        // The island is always part of the menu - it must not be removable.
+        for (piece in MenuTuningModel.MENU_PIECES) {
+            assertFalse("${piece.key} must not be removable", MenuTuningModel.hasSwitch(piece.key))
+            assertTrue("${piece.key} must default to visible", MenuTuningModel.isVisible(piece.key))
+        }
+    }
+
+    @Test
+    fun `unknown pieces resolve to null instead of throwing`() {
+        assertNull(MenuTuningModel.piece("nope"))
+        assertNotNull(MenuTuningModel.piece("fps"))
+    }
+
+    // ── Clamping ─────────────────────────────────────────────────────────────
+
+    @Test
+    fun `sanitize keeps values inside the preview and the allowed ranges`() {
+        val wild = MenuTuningModel.sanitize(
+            MenuTuningModel.Placement(x = 4f, y = -2f, scale = 99f, alpha = 0f)
+        )
+        assertEquals(1f, wild.x, 0.0001f)
+        assertEquals(0f, wild.y, 0.0001f)
+        assertEquals(MenuTuningModel.MAX_SCALE, wild.scale, 0.0001f)
+        assertEquals(MenuTuningModel.MIN_ALPHA, wild.alpha, 0.0001f)
+    }
+
+    @Test
+    fun `sanitize replaces NaN and infinity, so a corrupt value cannot blank the screen`() {
+        val broken = MenuTuningModel.sanitize(
+            MenuTuningModel.Placement(
+                x = Float.NaN,
+                y = Float.POSITIVE_INFINITY,
+                scale = Float.NaN,
+                alpha = Float.NEGATIVE_INFINITY
+            )
+        )
+        assertFalse(broken.x.isNaN())
+        assertFalse(broken.y.isInfinite())
+        assertTrue(broken.scale in MenuTuningModel.MIN_SCALE..MenuTuningModel.MAX_SCALE)
+        assertTrue(broken.alpha in MenuTuningModel.MIN_ALPHA..MenuTuningModel.MAX_ALPHA)
+    }
+
+    @Test
+    fun `a value exactly on a boundary is kept`() {
+        val edge = MenuTuningModel.Placement(
+            x = 0f, y = 1f, scale = MenuTuningModel.MIN_SCALE, alpha = MenuTuningModel.MAX_ALPHA
+        )
+        assertEquals(edge, MenuTuningModel.sanitize(edge))
+    }
+
+    // ── Defaults ─────────────────────────────────────────────────────────────
+
+    @Test
+    fun `default slots stack pieces without overlapping`() {
+        val total = 6
+        val ys = (0 until total).map { MenuTuningModel.defaultPlacement(it, total).y }
+        assertEquals(ys.sorted(), ys)
+        assertEquals(ys.size, ys.distinct().size)
+        assertTrue(ys.all { it in 0f..1f })
+    }
+
+    @Test
+    fun `a single piece gets the default corner`() {
+        assertEquals(MenuTuningModel.Placement(), MenuTuningModel.defaultPlacement(0, 1))
+    }
+
+    @Test
+    fun `a stored placement wins over the default slot`() {
+        val stored = mapOf("fps" to MenuTuningModel.Placement(x = 0.7f, y = 0.3f))
+        val placement = MenuTuningModel.placementOf("fps", stored, index = 0, total = 12)
+        assertEquals(0.7f, placement.x, 0.0001f)
+        assertEquals(0.3f, placement.y, 0.0001f)
+    }
+
+    @Test
+    fun `an untouched piece falls back to its slot`() {
+        val placement = MenuTuningModel.placementOf("ping", emptyMap(), index = 2, total = 4)
+        assertEquals(MenuTuningModel.defaultPlacement(2, 4), placement)
+    }
+
+    // ── The stored format ────────────────────────────────────────────────────
+
+    @Test
+    fun `encode then decode round-trips a layout`() {
+        val original = mapOf(
+            "fps" to MenuTuningModel.Placement(0.25f, 0.5f, 1.5f, 0.8f),
+            "ping" to MenuTuningModel.Placement(0f, 1f, 1f, 1f)
+        )
+        val decoded = MenuTuningModel.decode(MenuTuningModel.encode(original))
+        assertEquals(original.keys, decoded.keys)
+        for ((key, expected) in original) {
+            val actual = decoded.getValue(key)
+            assertEquals(expected.x, actual.x, 0.001f)
+            assertEquals(expected.y, actual.y, 0.001f)
+            assertEquals(expected.scale, actual.scale, 0.001f)
+            assertEquals(expected.alpha, actual.alpha, 0.001f)
+        }
+    }
+
+    @Test
+    fun `a malformed or empty blob decodes to nothing instead of throwing`() {
+        // The launcher settings screen must still open after a half-written file.
+        assertEquals(emptyMap<String, MenuTuningModel.Placement>(), MenuTuningModel.decode(""))
+        assertEquals(emptyMap<String, MenuTuningModel.Placement>(), MenuTuningModel.decode("not json"))
+        assertEquals(emptyMap<String, MenuTuningModel.Placement>(), MenuTuningModel.decode("{}"))
+    }
+
+    @Test
+    fun `decoded values are clamped, so a hand-edited file cannot push a piece off screen`() {
+        val decoded = MenuTuningModel.decode("""{"fps":{"x":9,"y":-9,"s":50,"a":0}}""")
+        val fps = decoded.getValue("fps")
+        assertEquals(1f, fps.x, 0.0001f)
+        assertEquals(0f, fps.y, 0.0001f)
+        assertEquals(MenuTuningModel.MAX_SCALE, fps.scale, 0.0001f)
+        assertEquals(MenuTuningModel.MIN_ALPHA, fps.alpha, 0.0001f)
+    }
+
+    @Test
+    fun `encoding an empty layout is an empty object`() {
+        assertEquals("{}", MenuTuningModel.encode(emptyMap()))
+    }
+
+    @Test
+    fun `changed count only counts pieces that were actually touched`() {
+        val stored = mapOf("fps" to MenuTuningModel.Placement(x = 0.1f))
+        assertEquals(1, MenuTuningModel.changedCount(stored))
+        assertTrue(MenuTuningModel.isChanged("fps", stored))
+        assertFalse(MenuTuningModel.isChanged("ping", stored))
+    }
+
+    // ── The readout ──────────────────────────────────────────────────────────
+
+    @Test
+    fun `percent formats to one decimal and clamps`() {
+        assertEquals("12.5%", MenuTuningModel.percent(0.125f))
+        assertEquals("100.0%", MenuTuningModel.percent(2f))
+        assertEquals("0.0%", MenuTuningModel.percent(-1f))
+    }
+}
