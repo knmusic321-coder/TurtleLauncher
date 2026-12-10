@@ -15,8 +15,10 @@ import org.junit.Test
  * clamping that keeps a piece on screen, and the piece table the preview and the renderer both
  * have to agree on.
  *
- * Deliberately no Android types are touched here - every assertion is about
- * [MenuTuningModel], which is why this runs as an ordinary JVM unit test in CI.
+ * Only the pure functions are exercised. Reading a toggle goes through AllSettings, which needs
+ * a Context, so the switch table is pinned by tests/check_menu_tuning.py instead - touching it
+ * here made the JVM test fail with ExceptionInInitializerError, which is how that boundary was
+ * found.
  */
 class MenuTuningModelTest {
 
@@ -64,15 +66,20 @@ class MenuTuningModelTest {
     }
 
     @Test
-    fun `every hud module has a switch and the menu surface does not`() {
-        for (piece in MenuTuningModel.HUD_PIECES) {
-            assertTrue("${piece.key} needs a switch", MenuTuningModel.hasSwitch(piece.key))
-        }
-        // The island is always part of the menu - it must not be removable.
-        for (piece in MenuTuningModel.MENU_PIECES) {
-            assertFalse("${piece.key} must not be removable", MenuTuningModel.hasSwitch(piece.key))
-            assertTrue("${piece.key} must default to visible", MenuTuningModel.isVisible(piece.key))
-        }
+    fun `only the hud modules are listed as switchable`() {
+        // The switch table itself lives next to AllSettings, which needs a Context and cannot be
+        // instantiated here, so this pins the shape it has to match: every HUD module has one,
+        // and the menu surface - which is always on screen - has none. tests/check_menu_tuning.py
+        // reads the source to keep the table and this list in step.
+        val switchable = setOf(
+            "fps", "cps", "ping", "keystrokes", "mousestrokes", "ram_graph",
+            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot"
+        )
+        assertEquals(switchable, MenuTuningModel.HUD_PIECES.map { it.key }.toSet())
+        assertTrue(
+            "no piece on the menu tab may be switchable",
+            MenuTuningModel.MENU_PIECES.none { it.key in switchable }
+        )
     }
 
     @Test

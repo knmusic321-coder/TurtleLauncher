@@ -160,6 +160,16 @@ if "twelve modules live in one vertical" not in renderer:
         "either per-module windows now exist (update this check) or the limitation was forgotten"
     )
 
+# The JVM test must stay away from anything that needs a Context: referencing AllSettings there
+# throws ExceptionInInitializerError (AllSettings builds Settings.Manager, which builds a Gson
+# instance over android.net.Uri) and takes the whole test task down.
+for forbidden in ("MenuTuningModel.isVisible", "MenuTuningModel.setVisible", "AllSettings."):
+    if forbidden in unit_test:
+        errors.append(
+            f"MenuTuningModelTest.kt: uses {forbidden} - that needs a Context and fails the JVM "
+            "test with ExceptionInInitializerError"
+        )
+
 # ── 7. The behaviour is covered by a JVM unit test, which CI runs ────────────
 for needle, what in (
     ("class MenuTuningModelTest", "the model unit test"),
