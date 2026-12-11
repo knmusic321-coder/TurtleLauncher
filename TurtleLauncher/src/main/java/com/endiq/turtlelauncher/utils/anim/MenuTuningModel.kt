@@ -111,6 +111,7 @@ object MenuTuningModel {
             "playtime" to AllSettings.showPlaytimeHud,
             "time" to AllSettings.showTimeHud,
             "screenshot" to AllSettings.showScreenshotButtonHud,
+            "session_stats" to AllSettings.showSessionStatsHud,
             // The menu surface itself is always part of the menu; it has no switch.
         )
     }

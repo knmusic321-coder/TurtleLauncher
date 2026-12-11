@@ -206,6 +206,17 @@ for name, a, b in (("HudModules.ORDER", ordering, drawable),
     if a != b:
         errors.append(f"{name} does not match the modules the renderer draws: {sorted(a ^ b)}")
 
+# Every piece needs a switch, or it can never be turned on: the tuning panel would show it, the
+# renderer would skip it, and Settings would have no row to flip. That was a real v44 bug -
+# session_stats shipped with a preview entry and no toggle.
+toggles_block = model_source[model_source.index("private val TOGGLES"):]
+toggles_block = toggles_block[:toggles_block.index("fun isVisible")]
+for key in sorted(drawable):
+    if f'"{key}" to ' not in toggles_block:
+        errors.append(f"MenuTuningModel.kt: '{key}' has no switch, so it can never be turned on")
+if "showSessionStatsHud_layout" not in read(res / "layout/settings_fragment_hud.xml"):
+    errors.append("settings_fragment_hud.xml: the new module has no Settings row")
+
 # A module the renderer draws but thinkForHudVisibility() does not know about is a module that
 # never builds a window: it toggles on in Settings and nothing appears.
 visibility = renderer[renderer.index("private fun thinkForHudVisibility"):]
