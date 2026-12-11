@@ -859,6 +859,39 @@
     
             </androidx.appcompat.widget.LinearLayoutCompat>
 
+            <!-- Game tweaks: the rows are inflated from item_settings_switch, two groups each. -->
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/gameTweaksCategory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_12sdp"
+                android:background="@drawable/background_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_2sdp"
+                android:paddingVertical="@dimen/_12sdp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/_12sdp"
+                    android:text="@string/setting_category_game_tweaks"
+                    android:textColor="@color/turtle_primary_text"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/_12sdp"
+                    android:layout_marginTop="@dimen/_4sdp"
+                    android:text="@string/setting_game_tweaks_desc" />
+
+                <LinearLayout
+                    android:id="@+id/gameTweaksRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
         </androidx.appcompat.widget.LinearLayoutCompat>
 
     </ScrollView>

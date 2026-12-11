@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v45</string>
-    <string name="whats_new_feature_1">🎯 Each module has its own grab box</string>
-    <string name="whats_new_feature_1_desc">The preview used to drag the selected module from anywhere you touched. Now the finger has to land on the module itself, so the box you see is the box you can grab.</string>
-    <string name="whats_new_feature_2">🚧 A module cannot leave the screen</string>
-    <string name="whats_new_feature_2_desc">A drag or a pinch stops at the screen edge, and the in-game editor now keeps the whole module inside instead of letting a quarter of it hang off.</string>
-    <string name="whats_new_feature_3">📏 The size slider now changes the size</string>
-    <string name="whats_new_feature_3_desc">The module size percent was saved but nothing read it, so the HUD never changed. It now scales every module, and the preview applies the same number. The preview also keeps the screen\'s shape, so its size matches the game.</string>
+    <string name="whats_new_version">v46</string>
+    <string name="whats_new_feature_1">🧰 Eight game tweaks that really run</string>
+    <string name="whats_new_feature_1_desc">Settings → HUD now has a Game tweaks card: five options.txt values and three bundled resource packs. Each one is off by default, and turning it off puts your own value back.</string>
+    <string name="whats_new_feature_2">🌤️ Options: fullbright, no clouds, no bobbing, low particles, toggle sneak</string>
+    <string name="whats_new_feature_2_desc">Written into options.txt before the game starts, so they work on the next launch without a mod.</string>
+    <string name="whats_new_feature_3">🖼️ Packs: low fire, no pumpkin blur, no vignette</string>
+    <string name="whats_new_feature_3_desc">One small resource pack each, installed next to vanilla so it wins. The low fire texture is a simple short flame, not the vanilla art.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1566,6 +1566,26 @@
     <string name="hud_session_stats_keys">Keys: %1$d</string>
     <string name="hud_session_stats_clicks">Clicks: %1$d</string>
     <string name="setting_hud_session_stats_desc">This session\'s playtime plus the number of key presses and clicks the launcher counted. Nothing is read from the game world.</string>
+    <string name="setting_category_game_tweaks">Game tweaks</string>
+    <string name="setting_game_tweaks_desc">Each row writes an options.txt value or installs a small resource pack before the game starts. Every one starts off, and turning one off puts your own value back.</string>
+    <string name="setting_game_tweaks_group_options">Game options</string>
+    <string name="setting_game_tweaks_group_packs">Overlay packs</string>
+    <string name="setting_tweak_fullbright_title">Fullbright (max gamma)</string>
+    <string name="setting_tweak_fullbright_desc">Sets gamma to the game\'s own maximum (1.0) in options.txt, so dark places are visible. Applied on the next game launch.</string>
+    <string name="setting_tweak_no_clouds_title">No Clouds</string>
+    <string name="setting_tweak_no_clouds_desc">Turns clouds off (renderClouds:false).</string>
+    <string name="setting_tweak_no_view_bobbing_title">No View Bobbing</string>
+    <string name="setting_tweak_no_view_bobbing_desc">Stops the screen from moving while you walk (bobView:false).</string>
+    <string name="setting_tweak_low_particles_title">Low Ambient Particles</string>
+    <string name="setting_tweak_low_particles_desc">Sets particles to the minimum (particles:minimal).</string>
+    <string name="setting_tweak_toggle_sneak_title">Toggle Sneak</string>
+    <string name="setting_tweak_toggle_sneak_desc">Sneak stays on without holding the key (toggleCrouch). Needs Minecraft 1.20.5 or newer; older versions ignore the key.</string>
+    <string name="setting_tweak_low_fire_title">Low Fire Overlay</string>
+    <string name="setting_tweak_low_fire_desc">Installs a resource pack with a shorter fire texture, so the overlay covers less of the screen.</string>
+    <string name="setting_tweak_no_pumpkin_blur_title">No Pumpkin Blur</string>
+    <string name="setting_tweak_no_pumpkin_blur_desc">Installs a resource pack that makes the pumpkin overlay clear.</string>
+    <string name="setting_tweak_no_vignette_title">No Vignette</string>
+    <string name="setting_tweak_no_vignette_desc">Installs a resource pack that removes the dark corners around the screen.</string>
     <string name="setting_hud_screenshot_button_desc">Adds a one-tap screenshot shortcut to the in-game HUD.</string>
     <string name="setting_hud_module_scale_title">HUD Module Size</string>
     <string name="setting_hud_module_scale_desc">Scales the size of all in-game HUD modules.</string>

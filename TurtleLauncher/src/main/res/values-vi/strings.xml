@@ -1438,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v45</string>
-    <string name="whats_new_feature_1">🎯 Mỗi mô-đun có vùng chạm của riêng nó</string>
-    <string name="whats_new_feature_1_desc">Trước đây chạm vào bất kỳ đâu trong khung xem trước là kéo mô-đun đang chọn. Giờ ngón tay phải đặt đúng lên mô-đun, nên vùng bạn thấy chính là vùng bạn chạm được.</string>
-    <string name="whats_new_feature_2">🚧 Mô-đun không ra khỏi màn hình được nữa</string>
-    <string name="whats_new_feature_2_desc">Kéo hay chụm hai ngón đều dừng ở mép màn hình, và trình chỉnh trong game giữ nguyên cả mô-đun bên trong thay vì để một phần tư nằm ngoài.</string>
-    <string name="whats_new_feature_3">📏 Thanh kích thước giờ đổi kích thước thật</string>
-    <string name="whats_new_feature_3_desc">Phần trăm kích thước mô-đun được lưu nhưng không đoạn code nào đọc, nên HUD không hề đổi cỡ. Giờ nó phóng mọi mô-đun, và khung xem trước dùng đúng con số đó. Khung xem trước cũng giữ đúng hình dạng màn hình nên cỡ khớp với trong game.</string>
+    <string name="whats_new_version">v46</string>
+    <string name="whats_new_feature_1">🧰 Tám tinh chỉnh trong game chạy thật</string>
+    <string name="whats_new_feature_1_desc">Cài đặt → HUD có thêm thẻ Tinh chỉnh trong game: năm giá trị options.txt và ba gói tài nguyên đi kèm. Tất cả mặc định tắt, tắt đi thì giá trị cũ của bạn được trả lại.</string>
+    <string name="whats_new_feature_2">🌤️ Tuỳ chọn: fullbright, tắt mây, tắt rung, hạt thấp, ngồi bật/tắt</string>
+    <string name="whats_new_feature_2_desc">Ghi vào options.txt trước khi game chạy, nên có tác dụng từ lần mở game kế tiếp mà không cần mod.</string>
+    <string name="whats_new_feature_3">🖼️ Gói: lửa thấp, bỏ mờ bí ngô, bỏ tối bốn góc</string>
+    <string name="whats_new_feature_3_desc">Mỗi cái là một gói tài nguyên nhỏ, cài ngay sau vanilla để nó thắng. Hình lửa thấp là hình đơn giản do launcher vẽ, không phải hình gốc của game.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1499,6 +1499,26 @@
     <string name="hud_session_stats_keys">Phím: %1$d</string>
     <string name="hud_session_stats_clicks">Click: %1$d</string>
     <string name="setting_hud_session_stats_desc">Thời gian chơi của phiên này cùng số lần bấm phím và click mà launcher đếm được. Không đọc gì từ thế giới trong game.</string>
+    <string name="setting_category_game_tweaks">Tinh chỉnh trong game</string>
+    <string name="setting_game_tweaks_desc">Mỗi dòng ghi một giá trị vào options.txt hoặc cài một gói tài nguyên nhỏ trước khi game chạy. Tất cả đều mặc định tắt, và tắt đi thì giá trị cũ của bạn được trả lại.</string>
+    <string name="setting_game_tweaks_group_options">Tuỳ chọn của game</string>
+    <string name="setting_game_tweaks_group_packs">Gói hiển thị</string>
+    <string name="setting_tweak_fullbright_title">Fullbright (gamma tối đa)</string>
+    <string name="setting_tweak_fullbright_desc">Đặt gamma ở mức cao nhất của game (1.0) trong options.txt để thấy rõ chỗ tối. Áp dụng từ lần chạy game kế tiếp.</string>
+    <string name="setting_tweak_no_clouds_title">Tắt mây</string>
+    <string name="setting_tweak_no_clouds_desc">Tắt mây (renderClouds:false).</string>
+    <string name="setting_tweak_no_view_bobbing_title">Tắt rung màn hình</string>
+    <string name="setting_tweak_no_view_bobbing_desc">Màn hình không lắc khi đi bộ (bobView:false).</string>
+    <string name="setting_tweak_low_particles_title">Hạt ở mức thấp</string>
+    <string name="setting_tweak_low_particles_desc">Đặt hạt ở mức tối thiểu (particles:minimal).</string>
+    <string name="setting_tweak_toggle_sneak_title">Ngồi kiểu bật/tắt</string>
+    <string name="setting_tweak_toggle_sneak_desc">Ngồi mà không cần giữ phím (toggleCrouch). Cần Minecraft 1.20.5 trở lên; bản cũ bỏ qua khoá này.</string>
+    <string name="setting_tweak_low_fire_title">Lửa thấp</string>
+    <string name="setting_tweak_low_fire_desc">Cài một gói tài nguyên có hình lửa thấp hơn, nên lớp lửa che ít màn hình hơn.</string>
+    <string name="setting_tweak_no_pumpkin_blur_title">Bỏ mờ bí ngô</string>
+    <string name="setting_tweak_no_pumpkin_blur_desc">Cài gói tài nguyên làm lớp bí ngô trong suốt.</string>
+    <string name="setting_tweak_no_vignette_title">Bỏ tối bốn góc</string>
+    <string name="setting_tweak_no_vignette_desc">Cài gói tài nguyên xoá lớp tối ở bốn góc màn hình.</string>
     <string name="setting_hud_screenshot_button_desc">Thêm lối tắt chụp màn hình một chạm vào HUD trong game.</string>
     <string name="setting_hud_module_scale_title">Kích thước mô-đun HUD</string>
     <string name="setting_hud_module_scale_desc">Điều chỉnh kích thước mọi mô-đun HUD trong game.</string>

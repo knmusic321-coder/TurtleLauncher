@@ -165,7 +165,53 @@ class HudSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment_
             binding.hudAlpha,
             "%"
         )
+
+        renderGameTweaks()
     }
+
+    /**
+     * The game tweaks, in two groups: the vanilla options.txt keys and the resource packs.
+     *
+     * The rows are inflated from one small layout instead of eight copies in the XML, so adding a
+     * tweak is a line in [GameTweaks], not a block in three files.
+     */
+    private fun renderGameTweaks() {
+        val context = requireContext()
+        val rows = binding.gameTweaksRows
+        rows.removeAllViews()
+
+        fun header(textRes: Int) {
+            rows.addView(android.widget.TextView(context).apply {
+                setText(textRes)
+                setTextColor(context.getColor(R.color.turtle_primary_text))
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(dp(12), dp(10), dp(12), dp(2))
+            })
+        }
+
+        fun row(unit: com.endiq.turtlelauncher.setting.unit.BooleanSettingUnit,
+                titleRes: Int, descRes: Int) {
+            val view = layoutInflater.inflate(R.layout.item_settings_switch, rows, false)
+            view.findViewById<android.widget.TextView>(R.id.item_switch_title).setText(titleRes)
+            view.findViewById<android.widget.TextView>(R.id.item_switch_summary).setText(descRes)
+            SwitchSettingsWrapper(
+                context, unit, view,
+                view.findViewById(R.id.item_switch_switch)
+            )
+            rows.addView(view)
+        }
+
+        header(R.string.setting_game_tweaks_group_options)
+        for (option in com.endiq.turtlelauncher.feature.GameTweaks.OPTIONS) {
+            row(option.unit, option.titleRes, option.descRes)
+        }
+        header(R.string.setting_game_tweaks_group_packs)
+        for (pack in com.endiq.turtlelauncher.feature.GameTweaks.PACKS) {
+            row(pack.unit, pack.titleRes, pack.descRes)
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     override fun slideIn(animPlayer: AnimPlayer) {
         animPlayer.apply(AnimPlayer.Entry(binding.root, TurtleTransitions.enter()))

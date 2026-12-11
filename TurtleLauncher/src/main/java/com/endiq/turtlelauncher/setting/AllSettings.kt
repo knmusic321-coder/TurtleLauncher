@@ -460,6 +460,18 @@ class AllSettings {
         /** Battery percentage readout. */
         @JvmStatic val showSystemResourcesHud    = BooleanSettingUnit("showSystemResourcesHud", false)
         @JvmStatic val showTimeHud               = BooleanSettingUnit("showTimeHud", false)
+        /** Game tweaks the launcher can really apply: a vanilla options.txt value or a bundled
+         *  resource pack. See feature/GameTweaks. All default to OFF - they change how the game
+         *  looks, so the user turns each one on on purpose. */
+        @JvmStatic val tweakFullbright           = BooleanSettingUnit("tweakFullbright", false)
+        @JvmStatic val tweakNoClouds             = BooleanSettingUnit("tweakNoClouds", false)
+        @JvmStatic val tweakNoViewBobbing        = BooleanSettingUnit("tweakNoViewBobbing", false)
+        @JvmStatic val tweakLowParticles         = BooleanSettingUnit("tweakLowParticles", false)
+        @JvmStatic val tweakToggleSneak          = BooleanSettingUnit("tweakToggleSneak", false)
+        @JvmStatic val tweakLowFire              = BooleanSettingUnit("tweakLowFire", false)
+        @JvmStatic val tweakNoPumpkinBlur        = BooleanSettingUnit("tweakNoPumpkinBlur", false)
+        @JvmStatic val tweakNoVignette           = BooleanSettingUnit("tweakNoVignette", false)
+
         /** Persisted cumulative playtime in milliseconds, across all sessions. */
         @JvmStatic val totalPlaytimeMs           = LongSettingUnit("totalPlaytimeMs", 0L)
         /** Per-day playtime buckets (JSON, "yyyy-MM-dd" -> ms) backing the home screen's weekly chart. */
