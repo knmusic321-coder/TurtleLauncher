@@ -52,7 +52,8 @@ class MenuTuningModelTest {
         // would leave an orphaned setting and a piece that cannot be moved.
         val expected = setOf(
             "fps", "cps", "ping", "keystrokes", "mousestrokes", "ram_graph",
-            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot"
+            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot",
+            "session_stats"
         )
         assertEquals(expected, MenuTuningModel.HUD_PIECES.map { it.key }.toSet())
     }
@@ -73,7 +74,8 @@ class MenuTuningModelTest {
         // reads the source to keep the table and this list in step.
         val switchable = setOf(
             "fps", "cps", "ping", "keystrokes", "mousestrokes", "ram_graph",
-            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot"
+            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot",
+            "session_stats"
         )
         assertEquals(switchable, MenuTuningModel.HUD_PIECES.map { it.key }.toSet())
         assertTrue(

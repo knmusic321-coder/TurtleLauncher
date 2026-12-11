@@ -65,6 +65,10 @@ object MenuTuningModel {
         Piece("playtime", R.string.setting_hud_playtime_title, Tab.HUD),
         Piece("time", R.string.setting_hud_time_title, Tab.HUD),
         Piece("screenshot", R.string.setting_hud_screenshot_button_title, Tab.HUD),
+        // Session Stats is the one new module here, and it only claims what this session can
+        // prove: elapsed time and how many presses/clicks were counted. No block or death counts,
+        // no coordinates, no speed - the launcher cannot see the world, only its own inputs.
+        Piece("session_stats", R.string.setting_hud_session_stats_title, Tab.HUD),
     )
 
     /** The menu surface itself: the island, its group chips and the drag handle. */

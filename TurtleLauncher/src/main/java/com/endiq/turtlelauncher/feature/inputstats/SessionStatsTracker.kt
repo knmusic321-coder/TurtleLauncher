@@ -6,11 +6,15 @@ import com.endiq.turtlelauncher.setting.AllSettings
 object SessionStatsTracker {
     @Volatile private var sessionStartMs: Long = 0L
     @Volatile private var running: Boolean = false
+    @Volatile private var keyPresses: Long = 0L
+    @Volatile private var clicks: Long = 0L
 
     /** Call once when the game actually starts rendering. */
     @JvmStatic
     fun start() {
         sessionStartMs = System.currentTimeMillis()
+        keyPresses = 0L
+        clicks = 0L
         running = true
     }
 
@@ -31,6 +35,33 @@ object SessionStatsTracker {
     fun getSessionElapsedMs(): Long {
         if (!running || sessionStartMs == 0L) return 0L
         return System.currentTimeMillis() - sessionStartMs
+    }
+
+    /**
+     * Session statistics for the HUD.
+     *
+     * Everything here is derived from this session's clock - there is deliberately no block
+     * count, distance walked or death count, because this launcher has no way to observe the
+     * game's world. Reporting only what is actually known keeps the HUD honest.
+     */
+    @JvmStatic
+    fun getSessionKeyPresses(): Long = keyPresses
+
+    @JvmStatic
+    fun getSessionClicks(): Long = clicks
+
+    @JvmStatic
+    fun isRunning(): Boolean = running
+
+    /** Called from the input path; both counters reset when a session starts. */
+    @JvmStatic
+    fun recordKeyPress() {
+        if (running) keyPresses++
+    }
+
+    @JvmStatic
+    fun recordClick() {
+        if (running) clicks++
     }
 
     /** Cumulative playtime (ms) across all sessions, including the current one in progress. */

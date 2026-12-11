@@ -502,30 +502,77 @@ object MenuTuningPanel {
         }
 
         /**
-         * Where a piece is drawn.
+         * The module, drawn at the size the game will draw it.
          *
-         * A piece that owns a bar (the island, the keystroke blocks) is a wide band clamped to
-         * the preview edges, so the fraction becomes a position on the band's free travel. An
-         * inline piece (one label) is small enough to be placed anywhere in the preview, which is
-         * what makes a scattered HUD layout possible at all.
+         * The preview used to draw each piece as a rectangle whose size was guessed
+         * (`usableH * 0.045f` and so on) and then multiplied that guess by the user's scale, while
+         * the game drew the real view scaled by a separate mechanism. Two independent geometries
+         * cannot agree, which is why a module looked one size here and another in game - and why
+         * modules disagreed with each other.
+         *
+         * Now the size is `measured x scale`, the same formula the game applies, drawn through one
+         * factor: how much this preview is smaller than the screen. Only everything is smaller,
+         * together - never a different shape.
          */
-        private fun bandRect(piece: MenuTuningModel.Piece, placement: MenuTuningModel.Placement): RectF {
-            val density = resources.displayMetrics.density
-            val inset = 6f * density
-            val usableW = this.width - inset * 2
-            val usableH = this.height - inset * 2
-            val halfH = if (piece.spansRow) usableH * 0.10f else usableH * 0.045f
-            val halfW = if (piece.spansRow) usableW * 0.33f else usableW * 0.17f
-            val centreX = inset + halfW + (usableW - halfW * 2) * placement.x
-            val centreY = inset + halfH + (usableH - halfH * 2) * placement.y
-            val scale = placement.scale.coerceIn(MenuTuningModel.MIN_SCALE, MenuTuningModel.MAX_SCALE)
-            return RectF(
-                centreX - halfW * scale,
-                centreY - halfH * scale,
-                centreX + halfW * scale,
-                centreY + halfH * scale
+        private fun previewScale(): Float {
+            if (width <= 0 || height <= 0) return 1f
+            // Both axes by the same factor, so the preview keeps the screen's aspect ratio and a
+            // 0..1 fraction means the same pixel in both places. (Not a `lazy`: the first draw
+            // happens before layout, and a cached 1f would stay wrong for the life of the panel.)
+            val screen = com.endiq.turtlelauncher.utils.anim.HudModules.screenMetrics(context)
+            return minOf(
+                width.toFloat() / screen.widthPixels.toFloat(),
+                height.toFloat() / screen.heightPixels.toFloat()
             )
         }
+
+        /**
+         * Where a piece is drawn.
+         *
+         * A stored placement is a fraction of the *free travel* - the screen minus the module's
+         * own size - which is exactly what the game computes in HudModules.position. Using the
+         * same convention here is what makes a module land in the same spot in both places.
+         */
+        private fun bandRect(piece: MenuTuningModel.Piece, placement: MenuTuningModel.Placement): RectF {
+            val scale = placement.scale.coerceIn(MenuTuningModel.MIN_SCALE, MenuTuningModel.MAX_SCALE)
+            val ratio = previewScale()
+            val widthPx = (moduleWidth(piece) * scale * ratio).coerceAtLeast(8f)
+            val heightPx = (moduleHeight(piece) * scale * ratio).coerceAtLeast(8f)
+            val left = placement.x * (this.width - widthPx)
+            val top = placement.y * (this.height - heightPx)
+            return RectF(left, top, left + widthPx, top + heightPx)
+        }
+
+        /**
+         * The module's real size in screen pixels, measured from the layout the game inflates.
+         *
+         * Measured rather than guessed, so editing `hud_module_fps.xml` shows up in the preview
+         * without this panel knowing what any module looks like.
+         */
+        private fun moduleWidth(piece: MenuTuningModel.Piece): Float =
+            measured(piece).first.toFloat()
+
+        private fun moduleHeight(piece: MenuTuningModel.Piece): Float =
+            measured(piece).second.toFloat()
+
+        /** Measured sizes, cached: inflating a layout on every frame of a drag is not free. */
+        private val measureCache = HashMap<String, Pair<Int, Int>>()
+
+        private fun measured(piece: MenuTuningModel.Piece): Pair<Int, Int> =
+            measureCache.getOrPut(piece.key) {
+                val layoutId = com.endiq.turtlelauncher.utils.anim.HudModules.layoutOf(piece.key)
+                if (layoutId == null) {
+                    120 to 28
+                } else {
+                    val view = android.view.LayoutInflater.from(context)
+                        .inflate(layoutId, null, false)
+                    val spec = android.view.View.MeasureSpec.makeMeasureSpec(
+                        0, android.view.View.MeasureSpec.UNSPECIFIED
+                    )
+                    view.measure(spec, spec)
+                    view.measuredWidth to view.measuredHeight
+                }
+            }
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)

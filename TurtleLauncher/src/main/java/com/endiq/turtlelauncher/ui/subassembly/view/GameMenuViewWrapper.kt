@@ -52,7 +52,8 @@ class GameMenuViewWrapper @JvmOverloads constructor(
          */
         private val appliedKeys = setOf(
             "fps", "cps", "ping", "keystrokes", "mousestrokes", "ram_graph",
-            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot"
+            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot",
+            "session_stats"
         )
     }
 
@@ -61,15 +62,6 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     private var paused = false
     private var disposed = false
     private val memoryText: String = AllSettings.gameMenuMemoryText.getValue()
-
-    /**
-     * Baseline text size per HUD module, captured the first time its view is bound.
-     *
-     * The layout describes its sizes in `@dimen/_Nsdp`, which already fold in `sdp` scaling; the
-     * per-module scale from the tuning panel multiplies on top of whatever the layout picked, so
-     * a device with its own text scaling is not double-counted.
-     */
-    private val hudBaseTextSizes = HashMap<Int, Float>()
 
     /** The layout currently cached in hudAlpha / hudModuleScale, read once per apply pass. */
     private var hudPlacements: Map<String, com.endiq.turtlelauncher.utils.anim.MenuTuningModel.Placement> =
@@ -88,6 +80,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     private var showRamGraph: Boolean = false
     private var showPing: Boolean = false
     private var showScreenshotButton: Boolean = false
+    private var showSessionStats: Boolean = false
     private var buttonVisible: Boolean = false
 
     private var buttonScopeFx: IFxScopeControl? = null
@@ -139,29 +132,15 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         }.build().toControl(activity)
     }
 
-    /** Layout id per module. One file per module: that file *is* the module. */
-    private fun moduleLayout(key: String): Int = when (key) {
-        "fps" -> R.layout.hud_module_fps
-        "memory" -> R.layout.hud_module_memory
-        "cps" -> R.layout.hud_module_cps
-        "system_resources" -> R.layout.hud_module_system_resources
-        "time" -> R.layout.hud_module_time
-        "stopwatch" -> R.layout.hud_module_stopwatch
-        "playtime" -> R.layout.hud_module_playtime
-        "keystrokes" -> R.layout.hud_module_keystrokes
-        "mousestrokes" -> R.layout.hud_module_mousestrokes
-        "ping" -> R.layout.hud_module_ping
-        "ram_graph" -> R.layout.hud_module_ram_graph
-        else -> R.layout.hud_module_screenshot
-    }
-
     /**
-     * Builds (or rebuilds) one window per enabled module.
+     * One file per module: that file *is* the module.
      *
-     * A rebuild rather than a visibility toggle, because a module's window only exists while the
-     * module is on: toggling views inside one shared layout was what let a module be "off" in
-     * Settings and still drawn in the game.
+     * The mapping lives in [HudModules] so the tuning panel measures the same file the game
+     * inflates - that shared source is what makes the preview's size the game's size.
      */
+    private fun moduleLayout(key: String): Int =
+        HudModules.layoutOf(key) ?: R.layout.hud_module_screenshot
+
     private fun buildHudWindows() {
         moduleWindows.values.forEach { it.release() }
         moduleWindows.clear()
@@ -185,6 +164,9 @@ class GameMenuViewWrapper @JvmOverloads constructor(
                 view.isFocusable = false
                 view.isFocusableInTouchMode = false
             }
+            // One alpha, one place: the shared container used to also carry the group alpha,
+            // which multiplied to alpha^2 in game and made the HUD look different from the
+            // preview (which applies it once).
             view.alpha = groupAlpha() * moduleAlpha(key)
             applyModuleScale(key, view)
             moduleViews[key] = view
@@ -228,6 +210,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         "mousestrokes" -> showMousestrokes
         "ping" -> showPing
         "ram_graph" -> showRamGraph
+        "session_stats" -> showSessionStats
         else -> showScreenshotButton
     }
 
@@ -238,17 +221,26 @@ class GameMenuViewWrapper @JvmOverloads constructor(
 
     private fun moduleScale(key: String): Float = hudPlacements[key]?.scale ?: 1f
 
+    /**
+     * One scaling mechanism for every module: a view transform.
+     *
+     * This used to branch. TextViews were re-sized with `setTextSize`, everything else got
+     * `scaleX`/`scaleY`, so two modules carrying the same stored scale could still end up
+     * different sizes - the "the modules are not the same size as each other" report. It also
+     * made the preview unable to match the game, because the preview draws measured bounds and
+     * cannot know what `setTextSize` did.
+     *
+     * With a single transform the game's size for a module is exactly `measured × scale`, which
+     * is the formula the tuning preview draws. Pumping it is the only thing keeping them equal.
+     */
     private fun applyModuleScale(key: String, view: View) {
         val scale = moduleScale(key)
-        if (view is TextView) {
-            // Resized from the px size the layout chose, not re-set in sp: converting again would
-            // apply this device's font scale twice and shrink the HUD on every refresh.
-            val base = hudBaseTextSizes.getOrPut(view.id) { view.textSize }
-            view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, base * scale)
-        } else {
-            view.scaleX = scale
-            view.scaleY = scale
-        }
+        view.scaleX = scale
+        view.scaleY = scale
+        // A transform grows around the pivot, and the pivot defaults to the centre - which would
+        // slide a module away from the corner it was placed in as it got bigger. Pin the top-left.
+        view.pivotX = 0f
+        view.pivotY = 0f
     }
 
     /**
@@ -259,18 +251,36 @@ class GameMenuViewWrapper @JvmOverloads constructor(
      * nothing stored falls back to the slot it had in the old stacked column, which is what keeps
      * the HUD unchanged for someone who never opened the editor.
      */
+    /**
+     * The screen the game actually renders into.
+     *
+     * `resources.displayMetrics` is the *window* the launcher's own UI occupies; once a game is
+     * running, that is not the same rectangle the HUD is laid out over. Asking for the real
+     * display metrics is what keeps a stored fraction landing on the same pixel as the tuning
+     * preview, which also measures the real display.
+     */
+    private fun screenWidth(): Float = com.endiq.turtlelauncher.utils.anim.HudModules
+        .screenMetrics(activity).widthPixels.toFloat()
+
+    private fun screenHeight(): Float = com.endiq.turtlelauncher.utils.anim.HudModules
+        .screenMetrics(activity).heightPixels.toFloat()
+
     private fun positionX(key: String, view: View): Float {
-        val screen = activity.resources.displayMetrics.widthPixels.toFloat()
+        val screen = screenWidth()
         val stored = hudPlacements[key]
-        val width = view.measuredWidth.takeIf { it > 0 }?.toFloat() ?: view.width.toFloat()
+        // The size the module actually covers on screen: the transform scales it around the
+        // top-left pivot, so the drawn width is the measured width times the stored scale.
+        val width = (view.measuredWidth.takeIf { it > 0 }?.toFloat() ?: view.width.toFloat()) *
+            moduleScale(key)
         return if (stored == null) defaultX(width, screen)
         else HudModules.position(stored.x, width, screen)
     }
 
     private fun positionY(key: String, view: View): Float {
-        val screen = activity.resources.displayMetrics.heightPixels.toFloat()
+        val screen = screenHeight()
         val stored = hudPlacements[key]
-        val height = view.measuredHeight.takeIf { it > 0 }?.toFloat() ?: view.height.toFloat()
+        val height = (view.measuredHeight.takeIf { it > 0 }?.toFloat() ?: view.height.toFloat()) *
+            moduleScale(key)
         return if (stored == null) defaultY(key, screen)
         else HudModules.position(stored.y, height, screen)
     }
@@ -351,10 +361,11 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         }
     }
 
+    /** Any module on at all? Derived from the flags, so a new module cannot be forgotten here. */
     private fun thinkForHudVisibility() {
         val shouldShow = showMemory || showFPS || showCps || showKeystrokes || showMousestrokes ||
             showStopwatch || showPlaytime || showSystemResources || showTime ||
-            showRamGraph || showPing || showScreenshotButton
+            showRamGraph || showPing || showScreenshotButton || showSessionStats
 
         if (shouldShow) {
             buildHudWindows()
@@ -380,6 +391,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         showRamGraph = AllSettings.showRamGraphHud.getValue()
         showPing = AllSettings.showPingHud.getValue()
         showScreenshotButton = AllSettings.showScreenshotButtonHud.getValue()
+        showSessionStats = AllSettings.showSessionStatsHud.getValue()
     }
 
     /**
@@ -422,6 +434,10 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         val pingText = moduleViews["ping"] as? TextView
         val ramGraphView =
             moduleViews["ram_graph"] as? com.endiq.turtlelauncher.feature.turtle.RamGraphView
+        val sessionTimeText = moduleViews["session_stats"]?.findViewById<TextView>(R.id.session_stats_time)
+        val sessionKeysText = moduleViews["session_stats"]?.findViewById<TextView>(R.id.session_stats_keys)
+        val sessionClicksText =
+            moduleViews["session_stats"]?.findViewById<TextView>(R.id.session_stats_clicks)
         val keystrokes = moduleViews["keystrokes"]
         val mousestrokes = moduleViews["mousestrokes"]
 
@@ -481,6 +497,16 @@ class GameMenuViewWrapper @JvmOverloads constructor(
             if (showPlaytime && updateSlow && playtimeText != null) {
                 playtimeText.text =
                     "Playtime: ${SessionStatsTracker.formatDuration(SessionStatsTracker.getTotalPlaytimeMs())}"
+            }
+            if (showSessionStats && updateSlow) {
+                sessionTimeText?.text = activity.getString(
+                    R.string.hud_session_stats_time,
+                    SessionStatsTracker.formatDuration(SessionStatsTracker.getSessionElapsedMs())
+                )
+                sessionKeysText?.text =
+                    activity.getString(R.string.hud_session_stats_keys, SessionStatsTracker.getSessionKeyPresses())
+                sessionClicksText?.text =
+                    activity.getString(R.string.hud_session_stats_clicks, SessionStatsTracker.getSessionClicks())
             }
             if (showKeystrokes) {
                 val wHeld = InputStatsTracker.isKeyHeld(LwjglGlfwKeycode.GLFW_KEY_W.toInt())

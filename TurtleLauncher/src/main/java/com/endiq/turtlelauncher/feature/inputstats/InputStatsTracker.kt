@@ -18,6 +18,8 @@ object InputStatsTracker {
         if (isTrackedKey(keycode)) {
             heldKeys[keycode] = isDown
         }
+        // Counted here rather than from the HUD timer: only the input path sees every press.
+        if (isDown) SessionStatsTracker.recordKeyPress()
     }
 
     @JvmStatic
@@ -27,6 +29,8 @@ object InputStatsTracker {
         ) {
             heldMouseButtons[button] = isDown
         }
+
+        if (isDown) SessionStatsTracker.recordClick()
 
         if (button == LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT.toInt() && isDown) {
             synchronized(leftClickTimestamps) {

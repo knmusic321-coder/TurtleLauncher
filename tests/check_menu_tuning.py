@@ -26,6 +26,7 @@ the in-game HUD applies scale, opacity and the anchor corner. If someone later c
 "only the panel looks right", the check below fails instead of shipping a layout that lies.
 """
 from pathlib import Path
+import re
 
 repo = Path(__file__).resolve().parents[1]
 main = repo / "TurtleLauncher/src/main"
@@ -168,13 +169,64 @@ if "MenuTuningModel.load()" not in renderer:
     errors.append("GameMenuViewWrapper.kt: the HUD never reads hudModulePositions")
 
 # Every module must have its own layout file: that file is the module.
+#
+# The key -> layout map is looked up in one place only (HudModules.layoutOf), because the tuning
+# preview measures that same file to draw the module at its real size. A second copy of the map
+# in the renderer is how the preview and the game drifted apart in the first place, so its
+# absence is asserted rather than tolerated.
+hud_modules = read(java / "com/endiq/turtlelauncher/utils/anim/HudModules.kt")
 layout = res / "layout"
 for key in renderer_modules:
     module_layout = layout / f"hud_module_{key}.xml"
     if not module_layout.is_file():
         errors.append(f"res/layout/hud_module_{key}.xml is missing - the module has no window")
-    elif f"hud_module_{key}" not in renderer:
-        errors.append(f"GameMenuViewWrapper.kt: module '{key}' is not inflated from its layout")
+    elif f"hud_module_{key}" not in hud_modules:
+        errors.append(f"HudModules.kt: module '{key}' has no layout in layoutOf()")
+
+if "HudModules.layoutOf(key)" not in renderer:
+    errors.append("GameMenuViewWrapper.kt: modules are not inflated through HudModules.layoutOf")
+
+if "HudModules.layoutOf(piece.key)" not in read(
+    java / "com/endiq/turtlelauncher/utils/anim/MenuTuningPanel.kt"
+):
+    errors.append("MenuTuningPanel.kt: the preview does not measure the module's real layout")
+
+# The same key list lives in three places (the stack order, the panel's piece table and the
+# renderer's own set). They are compared here so adding a module means adding it everywhere,
+# instead of a module that toggles in Settings and draws nothing.
+model_source = read(java / "com/endiq/turtlelauncher/utils/anim/MenuTuningModel.kt")
+hud_pieces_block = model_source[model_source.index("val HUD_PIECES"):]
+hud_pieces_block = hud_pieces_block[:hud_pieces_block.index("val MENU_PIECES")]
+ordering = set(re.findall(r'"([a-z_]+)"', hud_modules[hud_modules.index("val ORDER"):]))
+drawable = set(re.findall(r'"([a-z_]+)"', renderer[renderer.index("private val appliedKeys"):]
+                          [:renderer[renderer.index("private val appliedKeys"):].index(")")]))
+for name, a, b in (("HudModules.ORDER", ordering, drawable),
+                   ("MenuTuningModel.HUD_PIECES", set(re.findall(
+                       r'Piece\("([a-z_]+)"', hud_pieces_block)), drawable)):
+    if a != b:
+        errors.append(f"{name} does not match the modules the renderer draws: {sorted(a ^ b)}")
+
+# A module the renderer draws but thinkForHudVisibility() does not know about is a module that
+# never builds a window: it toggles on in Settings and nothing appears.
+visibility = renderer[renderer.index("private fun thinkForHudVisibility"):]
+visibility = visibility[:visibility.index("private fun refreshState")]
+for flag in (
+    "showMemory", "showFPS", "showCps", "showKeystrokes", "showMousestrokes",
+    "showStopwatch", "showPlaytime", "showSystemResources", "showTime",
+    "showRamGraph", "showPing", "showScreenshotButton", "showSessionStats",
+):
+    if flag not in visibility:
+        errors.append(
+            f"GameMenuViewWrapper.kt: {flag} is missing from the 'is any module on?' check"
+        )
+
+# One scaling mechanism: a per-type branch here is what made two modules with the same stored
+# scale render at different sizes in game.
+if "view.scaleX = scale" not in renderer or "setTextSize(" in renderer:
+    errors.append(
+        "GameMenuViewWrapper.kt: scaling must be one transform for every module, not a "
+        "TextView/other branch"
+    )
 
 # The old limitation note must be gone now that the limitation is: leaving it would document a
 # bug that no longer exists, and would let a real regression hide behind it.

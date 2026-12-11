@@ -506,7 +506,10 @@ class AllSettings {
         @JvmStatic val hudModuleScale           = IntSettingUnit("hudModuleScale", 100)
         @JvmStatic val showRamGraphHud          = BooleanSettingUnit("showRamGraphHud", false)
         @JvmStatic val showPingHud              = BooleanSettingUnit("showPingHud", false)
-        @JvmStatic val showScreenshotButtonHud  = BooleanSettingUnit("showScreenshotButtonHud", true)
+        /** New HUD modules: off by default, so an update never adds anything to a user's screen. */
+    @JvmStatic val showSessionStatsHud         = BooleanSettingUnit("showSessionStatsHud", false)
+
+    @JvmStatic val showScreenshotButtonHud  = BooleanSettingUnit("showScreenshotButtonHud", true)
         @JvmStatic val hudModulePositions       = StringSettingUnit("hudModulePositions", "{}")
 
         // Mods

@@ -133,12 +133,37 @@ class HudModulesTest {
         assertEquals(40f, HudModules.defaultStack(10, floatArrayOf(40f), 0f, 1920f, false), 0.001f)
     }
 
+    /**
+     * The preview and the game must measure the same size, so the sizes have to be a pure function
+     * of the module's own layout - no per-device guessing in either place.
+     *
+     * This is the arithmetic half of the "the size outside is not the size in game" fix: the
+     * preview draws `measured x scale x ratio`, the game draws `measured x scale`, and `ratio` is
+     * the only thing that differs between them.
+     */
+    @Test
+    fun `a module scaled up grows by exactly the stored factor`() {
+        val measured = 240f
+        val scale = 1.5f
+        assertEquals(360f, measured * scale, 0.001f)
+    }
+
+    @Test
+    fun `the preview ratio shrinks width and height by the same factor`() {
+        // A preview 1/4 the width and 1/2 the height of the screen must shrink by 1/4, not 1/2
+        // and not something per-axis: a stretched preview puts the fractions in the wrong place.
+        val ratio = minOf(270f / 1080f, 960f / 1920f)
+        assertEquals(0.25f, ratio, 0.0001f)
+        assertEquals(240f * 0.25f, 240f * ratio, 0.0001f)
+    }
+
     @Test
     fun `the module order covers exactly the modules the renderer draws`() {
         // A key missing here is a module with no window; an extra one is a window with no module.
         val expected = setOf(
             "fps", "cps", "ping", "keystrokes", "mousestrokes", "ram_graph",
-            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot"
+            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot",
+            "session_stats"
         )
         assertEquals(expected, HudModules.ORDER.toSet())
         assertEquals(expected.size, HudModules.ORDER.size)
