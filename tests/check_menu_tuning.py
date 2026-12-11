@@ -26,6 +26,7 @@ the in-game HUD applies scale, opacity and the anchor corner. If someone later c
 "only the panel looks right", the check below fails instead of shipping a layout that lies.
 """
 from pathlib import Path
+import re
 
 repo = Path(__file__).resolve().parents[1]
 main = repo / "TurtleLauncher/src/main"
@@ -189,6 +190,21 @@ if "HudModules.layoutOf(piece.key)" not in read(
     java / "com/endiq/turtlelauncher/utils/anim/MenuTuningPanel.kt"
 ):
     errors.append("MenuTuningPanel.kt: the preview does not measure the module's real layout")
+
+# The same key list lives in three places (the stack order, the panel's piece table and the
+# renderer's own set). They are compared here so adding a module means adding it everywhere,
+# instead of a module that toggles in Settings and draws nothing.
+model_source = read(java / "com/endiq/turtlelauncher/utils/anim/MenuTuningModel.kt")
+hud_pieces_block = model_source[model_source.index("val HUD_PIECES"):]
+hud_pieces_block = hud_pieces_block[:hud_pieces_block.index("val MENU_PIECES")]
+ordering = set(re.findall(r'"([a-z_]+)"', hud_modules[hud_modules.index("val ORDER"):]))
+drawable = set(re.findall(r'"([a-z_]+)"', renderer[renderer.index("private val appliedKeys"):]
+                          [:renderer[renderer.index("private val appliedKeys"):].index(")")]))
+for name, a, b in (("HudModules.ORDER", ordering, drawable),
+                   ("MenuTuningModel.HUD_PIECES", set(re.findall(
+                       r'Piece\("([a-z_]+)"', hud_pieces_block)), drawable)):
+    if a != b:
+        errors.append(f"{name} does not match the modules the renderer draws: {sorted(a ^ b)}")
 
 # A module the renderer draws but thinkForHudVisibility() does not know about is a module that
 # never builds a window: it toggles on in Settings and nothing appears.
