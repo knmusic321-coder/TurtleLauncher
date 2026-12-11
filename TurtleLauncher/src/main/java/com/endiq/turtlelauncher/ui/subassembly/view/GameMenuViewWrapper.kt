@@ -42,19 +42,6 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     companion object {
         private const val TAG = "GameMenuViewWrapper"
         private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-
-        /**
-         * The pieces this renderer actually draws.
-         *
-         * Kept beside the code that binds them because it is the definition of what "a HUD
-         * module" means in game; MenuTuningModel lists the same twelve keys for the panel, and
-         * `tests/check_menu_tuning.py` fails if the two lists drift apart.
-         */
-        private val appliedKeys = setOf(
-            "fps", "cps", "ping", "keystrokes", "mousestrokes", "ram_graph",
-            "system_resources", "memory", "stopwatch", "playtime", "time", "screenshot",
-            "session_stats"
-        )
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -62,10 +49,6 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     private var paused = false
     private var disposed = false
     private val memoryText: String = AllSettings.gameMenuMemoryText.getValue()
-
-    /** The layout currently cached in hudAlpha / hudModuleScale, read once per apply pass. */
-    private var hudPlacements: Map<String, com.endiq.turtlelauncher.utils.anim.MenuTuningModel.Placement> =
-        emptyMap()
 
     private var showMemory: Boolean = false
     private var showNativeMemory: Boolean = false
@@ -86,13 +69,10 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     private var buttonScopeFx: IFxScopeControl? = null
 
     /**
-     * One floating window per HUD module.
+     * One window per HUD module.
      *
-     * Each module is inflated from its own small layout and owns one window, which is what makes
-     * the twelve modules independent: they can sit anywhere, and the in-game editor can drag one
-     * without touching the others. Before this, all twelve lived in one vertical `LinearLayout` in
-     * one window, so the settings preview could draw them apart while the game always stacked
-     * them - the mismatch this class used to document as a limitation.
+     * Each module is inflated from its own small layout and owns one window, so the modules are
+     * laid out independently instead of stacked inside one vertical `LinearLayout`.
      *
      * Touch is the whole risk in a HUD over a game. A FloatingX window cannot be made
      * transparent to it - the container is always `isClickable = true` - so the modules are
@@ -104,13 +84,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     private val moduleViews = LinkedHashMap<String, View>()
     private val moduleWindows = LinkedHashMap<String, HudModuleHandle>()
 
-    /** The live menu, so the tuning panel can offer the editor while a game is running. */
-    private val hostBridge = object : com.endiq.turtlelauncher.utils.anim.GameMenuHost.Host {
-        override fun openHudEditor() = this@GameMenuViewWrapper.openHudEditor()
-    }
-
     init {
-        com.endiq.turtlelauncher.utils.anim.GameMenuHost.current = hostBridge
         refreshState()
         thinkForButtonVisibility()
         if (showInfo && !paused && !disposed) thinkForHudVisibility()
@@ -132,12 +106,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         }.build().toControl(activity)
     }
 
-    /**
-     * One file per module: that file *is* the module.
-     *
-     * The mapping lives in [HudModules] so the tuning panel measures the same file the game
-     * inflates - that shared source is what makes the preview's size the game's size.
-     */
+    /** The layout a module is inflated from; the mapping lives in [HudModules]. */
     private fun moduleLayout(key: String): Int =
         HudModules.layoutOf(key) ?: R.layout.hud_module_screenshot
 
@@ -145,10 +114,6 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         moduleWindows.values.forEach { it.release() }
         moduleWindows.clear()
         moduleViews.clear()
-
-        hudPlacements = runCatching {
-            com.endiq.turtlelauncher.utils.anim.MenuTuningModel.load()
-        }.getOrDefault(emptyMap())
 
         // Only these two do something when tapped; the rest must stay transparent to touches.
         val interactive = setOf("screenshot", "ping")
@@ -164,11 +129,8 @@ class GameMenuViewWrapper @JvmOverloads constructor(
                 view.isFocusable = false
                 view.isFocusableInTouchMode = false
             }
-            // One alpha, one place: the shared container used to also carry the group alpha,
-            // which multiplied to alpha^2 in game and made the HUD look different from the
-            // preview (which applies it once).
-            view.alpha = groupAlpha() * moduleAlpha(key)
-            applyModuleScale(key, view)
+            view.alpha = groupAlpha()
+            applyModuleScale(view)
             moduleViews[key] = view
 
             content.addView(view)
@@ -187,9 +149,8 @@ class GameMenuViewWrapper @JvmOverloads constructor(
                     (view.parent as? android.view.ViewGroup)?.removeView(view)
                 }
             }
-            // Placed after a layout pass, not here: a stored position is a fraction of the screen
-            // minus the module's own size, and a view that has never been laid out has no size
-            // yet - measuring it as zero would put every module slightly off its edge.
+            // Placed after a layout pass: the default column needs each module's measured height,
+            // and a view that has never been laid out has none yet.
             view.post { place(key) }
         }
         bindModules()
@@ -214,12 +175,8 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         else -> showScreenshotButton
     }
 
-    /** Group opacity from Advanced appearance, multiplied by the module's own. */
+    /** Group opacity from Advanced appearance. */
     private fun groupAlpha(): Float = AllSettings.hudAlpha.getValue().toFloat() / 100f
-
-    private fun moduleAlpha(key: String): Float = hudPlacements[key]?.alpha ?: 1f
-
-    private fun moduleScale(key: String): Float = hudPlacements[key]?.scale ?: 1f
 
     /**
      * The Settings "module size" percent, which every module follows.
@@ -231,8 +188,8 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     private fun globalScale(): Float =
         (AllSettings.hudModuleScale.getValue() / 100f).takeIf { it > 0f } ?: 1f
 
-    /** What the module really covers: the stored scale times the global multiplier. */
-    private fun effectiveScale(key: String): Float = moduleScale(key) * globalScale()
+    /** What the module really covers: the global size multiplier from Settings. */
+    private fun effectiveScale(): Float = globalScale()
 
     /**
      * One scaling mechanism for every module: a view transform.
@@ -246,8 +203,8 @@ class GameMenuViewWrapper @JvmOverloads constructor(
      * With a single transform the game's size for a module is exactly `measured × scale`, which
      * is the formula the tuning preview draws. Pumping it is the only thing keeping them equal.
      */
-    private fun applyModuleScale(key: String, view: View) {
-        val scale = effectiveScale(key)
+    private fun applyModuleScale(view: View) {
+        val scale = effectiveScale()
         view.scaleX = scale
         view.scaleY = scale
         // A transform grows around the pivot, and the pivot defaults to the centre - which would
@@ -257,20 +214,11 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     }
 
     /**
-     * Where a module goes.
-     *
-     * The stored value is a fraction of the screen minus the module's own size, so a module parked
-     * on the right edge stores 1.0 and returns to that edge on a different screen. A module with
-     * nothing stored falls back to the slot it had in the old stacked column, which is what keeps
-     * the HUD unchanged for someone who never opened the editor.
-     */
-    /**
      * The screen the game actually renders into.
      *
      * `resources.displayMetrics` is the *window* the launcher's own UI occupies; once a game is
      * running, that is not the same rectangle the HUD is laid out over. Asking for the real
-     * display metrics is what keeps a stored fraction landing on the same pixel as the tuning
-     * preview, which also measures the real display.
+     * display metrics is what keeps the column in the corner of the screen the game draws into.
      */
     private fun screenWidth(): Float = com.endiq.turtlelauncher.utils.anim.HudModules
         .screenMetrics(activity).widthPixels.toFloat()
@@ -279,23 +227,15 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         .screenMetrics(activity).heightPixels.toFloat()
 
     private fun positionX(key: String, view: View): Float {
-        val screen = screenWidth()
-        val stored = hudPlacements[key]
         // The size the module actually covers on screen: the transform scales it around the
-        // top-left pivot, so the drawn width is the measured width times the stored scale.
+        // top-left pivot, so the drawn width is the measured width times the scale.
         val width = (view.measuredWidth.takeIf { it > 0 }?.toFloat() ?: view.width.toFloat()) *
-            effectiveScale(key)
-        return if (stored == null) defaultX(width, screen)
-        else HudModules.position(stored.x, width, screen)
+            effectiveScale()
+        return defaultX(width, screenWidth())
     }
 
     private fun positionY(key: String, view: View): Float {
-        val screen = screenHeight()
-        val stored = hudPlacements[key]
-        val height = (view.measuredHeight.takeIf { it > 0 }?.toFloat() ?: view.height.toFloat()) *
-            effectiveScale(key)
-        return if (stored == null) defaultY(key, screen)
-        else HudModules.position(stored.y, height, screen)
+        return defaultY(key, screenHeight())
     }
 
     private fun defaultX(width: Float, screenWidth: Float): Float {
@@ -329,11 +269,6 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         val view = moduleViews[key] ?: return
         val window = moduleWindows[key] ?: return
         window.moveTo(positionX(key, view), positionY(key, view))
-    }
-
-    /** Puts every module back, e.g. after the editor changed the layout. */
-    private fun placeAllModules() {
-        for (key in moduleViews.keys.toList()) place(key)
     }
 
     private fun startNewbieGuide(mainView: View) {
@@ -580,8 +515,6 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         refreshTask = object : Runnable {
             override fun run() {
                 if (disposed) return
-                // Reads keep running while the editor is open: the live numbers are what give
-                // each piece the size the user is dragging.
                 if (!paused) {
                     runCatching { refreshModules() }
                         .onFailure { android.util.Log.w(TAG, "HUD update failed", it) }
@@ -608,9 +541,6 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     }
 
     fun dispose() {
-        // Leaving the game while arranging modules would throw the drag away; closing the editor
-        // first is what makes "drag, then quit" keep the layout.
-        com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.closeIfActive()
         disposed = true
         onPause()
         moduleWindows.values.forEach { it.release() }
@@ -618,47 +548,6 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         moduleViews.clear()
         buttonScopeFx?.cancel()
         buttonScopeFx = null
-        if (com.endiq.turtlelauncher.utils.anim.GameMenuHost.current === hostBridge) {
-            com.endiq.turtlelauncher.utils.anim.GameMenuHost.current = null
-        }
-    }
-
-    /**
-     * Hands the live modules to the in-game editor.
-     *
-     * The editor drags these same views, so the arrangement it produces is literally what is on
-     * screen - there is no second layout that can disagree with it.
-     */
-    fun openHudEditor() {
-        if (moduleViews.isEmpty()) buildHudWindows()
-        val pieces = moduleViews.mapNotNull { (key, view) ->
-            val window = moduleWindows[key] ?: return@mapNotNull null
-            // `view.x`/`view.y` are the same coordinates the editor writes back. Screen
-            // coordinates were offset by the content view's own position, so the module jumped
-            // the first time it was picked up.
-            com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.HudWindowHost.Piece(
-                key = key,
-                view = view,
-                window = window,
-                originX = view.x,
-                originY = view.y
-            )
-        }
-        com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.open(
-            activity,
-            object : com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.HudWindowHost {
-                override fun editorPieces() = pieces
-
-                override fun applyEditorLayout(
-                    positions: Map<String, com.endiq.turtlelauncher.utils.anim.MenuTuningModel.Placement>
-                ) {
-                    // One settings write for the whole gesture, then a rebuild: the windows are
-                    // recreated from the stored values, so screen and file cannot disagree.
-                    com.endiq.turtlelauncher.utils.anim.MenuTuningModel.storeMany(positions)
-                    buildHudWindows()
-                }
-            }
-        )
     }
 
     private fun showPingTargetDialog() {
@@ -716,14 +605,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         }
     }
 
-    /**
-     * Which corner the untouched HUD column starts from.
-     *
-     * This no longer moves a window: every module carries its own position now. It only decides
-     * the edge the default column is built against for modules nobody has moved yet, so an
-     * update looks like the HUD the user already had. [AllSettings.gameMenuLocation] still reads
-     * as "the opposite corner", kept as-is so nobody's HUD flips sides on update.
-     */
+    /** Which corner the HUD column starts from. */
     private fun getHudGravity(): FxGravity {
         return when (AllSettings.gameMenuLocation.getValue()) {
             "left_or_top", "left_or_bottom" -> FxGravity.RIGHT_OR_TOP

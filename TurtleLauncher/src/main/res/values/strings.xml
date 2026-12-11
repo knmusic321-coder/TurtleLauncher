@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v46</string>
-    <string name="whats_new_feature_1">🧰 Eight game tweaks that really run</string>
-    <string name="whats_new_feature_1_desc">Settings → HUD now has a Game tweaks card: five options.txt values and three bundled resource packs. Each one is off by default, and turning it off puts your own value back.</string>
-    <string name="whats_new_feature_2">🌤️ Options: fullbright, no clouds, no bobbing, low particles, toggle sneak</string>
-    <string name="whats_new_feature_2_desc">Written into options.txt before the game starts, so they work on the next launch without a mod.</string>
-    <string name="whats_new_feature_3">🖼️ Packs: low fire, no pumpkin blur, no vignette</string>
-    <string name="whats_new_feature_3_desc">One small resource pack each, installed next to vanilla so it wins. The low fire texture is a simple short flame, not the vanilla art.</string>
+    <string name="whats_new_version">v47</string>
+    <string name="whats_new_feature_1">🧹 The in-game menu arranger is gone</string>
+    <string name="whats_new_feature_1_desc">The drag-and-pinch panel, the in-game editor and the saved per-module positions are removed. The HUD sits in its usual corner again, and its size still follows HUD Module Size in Settings.</string>
+    <string name="whats_new_feature_2">↩️ Adjust in the game menu is the old sheet again</string>
+    <string name="whats_new_feature_2_desc">That row opens the piece sheet it opened before: pick a piece, then set its size, opacity and position.</string>
+    <string name="whats_new_feature_3">✅ Everything else stays</string>
+    <string name="whats_new_feature_3_desc">The HUD modules, Session Stats and the eight game tweaks are unchanged.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -2004,29 +2004,6 @@
     <string name="layout_tuning_enable_title">Direct layout editing</string>
     <string name="layout_tuning_enable_desc">Turn off to lock the layout: holding a piece no longer opens its panel, and no editing mode waits after the game restarts.</string>
 
-    <!-- Adjust in the game menu, rebuilt as a direct-manipulation panel: the menu is drawn in
-         the preview and the pieces are dragged inside that drawing instead of being moved with
-         offset sliders. Every string here is chrome the panel itself renders. -->
-    <string name="menu_tuning_tab_hud">HUD Modules (%1$d)</string>
-    <string name="menu_tuning_tab_menu">Game menu (%1$d)</string>
-    <string name="hud_editor_hint">Drag a module to move it · tap one to finish</string>
-    <string name="hud_editor_done">Done</string>
-    <string name="hud_editor_cancel">Cancel</string>
-    <string name="menu_tuning_drag_in_game">Drag on screen in game</string>
-    <string name="menu_tuning_drag_in_game_desc">Opens the editor over the game: each module is dragged on its own</string>
-    <string name="menu_tuning_title">Arrange the in-game menu</string>
-    <string name="menu_tuning_desc">Pick a piece on the right, then drag or pinch it inside the preview. Turn its switch off to take it off the screen.</string>
-    <string name="menu_tuning_preview_title">Preview</string>
-    <string name="menu_tuning_preview_hint">Drag to place \u00b7 pinch to resize</string>
-    <string name="menu_tuning_preview_empty">Turn a piece on to see it here</string>
-    <string name="menu_tuning_scale">Scale</string>
-    <string name="menu_tuning_opacity">Opacity</string>
-    <string name="menu_tuning_position">X %1$s \u00b7 Y %2$s</string>
-    <string name="menu_tuning_reset_piece">Reset this piece</string>
-    <string name="menu_tuning_reset_all">Reset everything</string>
-    <string name="menu_tuning_done">Done</string>
-    <string name="menu_tuning_saved">Layout saved</string>
-    <string name="menu_tuning_not_running">No game is running \u2014 the preview shows the stored layout. It applies the next time the menu opens.</string>
     <string name="layout_editor_panel_title">Tune each piece</string>
     <string name="layout_editor_panel_desc">Pick a piece to set its size, opacity and position. Turn a switch off to hide that piece. Changes apply at once and are saved.</string>
     <string name="layout_editor_piece_list">Pieces</string>

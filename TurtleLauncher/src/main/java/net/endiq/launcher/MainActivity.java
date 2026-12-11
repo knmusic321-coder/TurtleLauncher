@@ -421,12 +421,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     // Group 16: holding the handle still (instead of dragging the panel) opens
                     // the tuning panel for this menu, the same panel Settings opens outside a
                     // game.
-                    // Inside a game this opens the preview with a row that hands over to the
-                    // drag editor, which moves the real HUD windows (see
-                    // LayoutTuning.openGameMenuInGame). Opening from Settings keeps the preview
-                    // only, since there is no game to drag over.
                     mMenuHold = () -> com.endiq.turtlelauncher.utils.anim.LayoutTuning
-                            .openGameMenuInGame(MainActivity.this);
+                            .openGameMenu(MainActivity.this);
                     dragHandle.postDelayed(mMenuHold, 550L);
                     return true;
                 case MotionEvent.ACTION_MOVE: {

@@ -757,39 +757,12 @@ object LayoutTuning {
     }
 
     /**
-     * Settings row and in-game entry point for the menu layout.
-     *
-     * This used to open a sheet of offset sliders ("horizontal offset -32 dp"), which asked the
-     * user to describe the arrangement in numbers. It now hands over to [MenuTuningPanel], which
-     * draws the menu and lets the pieces be dragged and pinched where they will appear. The
-     * sliders are gone on purpose - two ways to set the same value is how a layout ends up
-     * disagreeing with itself.
-     *
-     * Still works with no game running: that panel reads the stored values, and a running game
-     * only makes the numbers apply sooner.
+     * Settings row for the in-game menu. The panel works on the stored values, so it opens
+     * even when no game is running - a running game only adds the live view behind it.
      */
     @JvmStatic
     fun openGameMenu(activity: Activity) {
-        MenuTuningPanel.show(activity)
-    }
-
-    /**
-     * The in-game entry point: hand over to the editor that drags the real windows.
-     *
-     * Two panels for one feature is deliberate. Settings can be opened with no game running, where
-     * there is nothing to drag - the preview is the only thing that can show a layout there. From
-     * inside a game the exact editor is better in every way, and it is the only one that can make
-     * the settings and the screen agree, because it moves the windows the game actually draws.
-     */
-    @JvmStatic
-    fun openGameMenuInGame(activity: Activity) {
-        val host = GameMenuHost.current
-        if (host == null) {
-            // No wrapper alive (the menu was opened outside a game): the preview still works.
-            MenuTuningPanel.show(activity)
-            return
-        }
-        MenuTuningPanel.show(activity) { host.openHudEditor() }
+        openPanel(activity, GAME, null)
     }
 
     /** Master switch: off means no hold-to-tune listener and no editor anywhere. */
