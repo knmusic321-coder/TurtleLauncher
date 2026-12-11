@@ -164,7 +164,6 @@ class HudSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment_
             binding.hudAlpha,
             "%"
         )
-    }
 
         renderGameTweaks()
     }
