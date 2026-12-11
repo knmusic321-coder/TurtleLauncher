@@ -91,14 +91,33 @@ class MenuTuningModelTest {
     // ── Clamping ─────────────────────────────────────────────────────────────
 
     @Test
-    fun `sanitize keeps values inside the preview and the allowed ranges`() {
+    fun `sanitize keeps scale and alpha in range`() {
         val wild = MenuTuningModel.sanitize(
-            MenuTuningModel.Placement(x = 4f, y = -2f, scale = 99f, alpha = 0f)
+            MenuTuningModel.Placement(x = 0.5f, y = 0.5f, scale = 99f, alpha = 0f)
         )
-        assertEquals(1f, wild.x, 0.0001f)
-        assertEquals(0f, wild.y, 0.0001f)
         assertEquals(MenuTuningModel.MAX_SCALE, wild.scale, 0.0001f)
         assertEquals(MenuTuningModel.MIN_ALPHA, wild.alpha, 0.0001f)
+    }
+
+    @Test
+    fun `sanitize leaves a position that rounds past the edge alone`() {
+        // A module dragged against the right edge is stored as a fraction of the screen minus its
+        // own width, and the arithmetic can land a hair over 1. Clamping it back to 1 snapped the
+        // module a few pixels inward on every reopen - the drift this feature exists to remove.
+        val edge = MenuTuningModel.Placement(x = 1.02f, y = -0.01f, scale = 1f, alpha = 1f)
+        val clean = MenuTuningModel.sanitize(edge)
+        assertEquals(1.02f, clean.x, 0.0001f)
+        assertEquals(-0.01f, clean.y, 0.0001f)
+    }
+
+    @Test
+    fun `sanitize still rejects a position that is not a position`() {
+        // The bound is generous, not absent: a corrupt file cannot place a module light-years out.
+        val wild = MenuTuningModel.sanitize(
+            MenuTuningModel.Placement(x = 500f, y = -500f, scale = 1f, alpha = 1f)
+        )
+        assertTrue("x=${wild.x}", wild.x <= 4f)
+        assertTrue("y=${wild.y}", wild.y >= -4f)
     }
 
     @Test
@@ -186,8 +205,9 @@ class MenuTuningModelTest {
     fun `decoded values are clamped, so a hand-edited file cannot push a piece off screen`() {
         val decoded = MenuTuningModel.decode("""{"fps":{"x":9,"y":-9,"s":50,"a":0}}""")
         val fps = decoded.getValue("fps")
-        assertEquals(1f, fps.x, 0.0001f)
-        assertEquals(0f, fps.y, 0.0001f)
+        // 9 is past the hard bound on a stored fraction (4), so it is pulled back to it.
+        assertEquals(4f, fps.x, 0.0001f)
+        assertEquals(-4f, fps.y, 0.0001f)
         assertEquals(MenuTuningModel.MAX_SCALE, fps.scale, 0.0001f)
         assertEquals(MenuTuningModel.MIN_ALPHA, fps.alpha, 0.0001f)
     }
