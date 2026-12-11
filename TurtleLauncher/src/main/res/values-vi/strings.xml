@@ -1438,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v47</string>
-    <string name="whats_new_feature_1">🧹 Đã bỏ phần sắp xếp menu trong game</string>
-    <string name="whats_new_feature_1_desc">Bảng kéo–chụm, trình chỉnh trong game và vị trí từng mục đã lưu đều bị gỡ. HUD trở lại góc quen thuộc, và kích thước vẫn theo mục Kích thước mô-đun HUD trong Cài đặt.</string>
-    <string name="whats_new_feature_2">↩️ Mục chỉnh menu trong game trở lại như cũ</string>
-    <string name="whats_new_feature_2_desc">Mục đó mở lại bảng từng mục như trước: chọn một mục, rồi chỉnh kích thước, độ mờ và vị trí.</string>
+    <string name="whats_new_version">v48</string>
+    <string name="whats_new_feature_1">🧹 Đã xoá hẳn phần chỉnh bố cục</string>
+    <string name="whats_new_feature_1_desc">Mục Chỉnh bố cục, màn hình của nó, trình chỉnh, bảng kéo–chụm và vị trí từng mục đã lưu đều bị gỡ, cả ngoài lẫn trong game.</string>
+    <string name="whats_new_feature_2">↩️ Menu trong game trở lại bản v30</string>
+    <string name="whats_new_feature_2_desc">Một cửa sổ HUD ở góc, đúng các dòng cũ và đúng màn hình cài đặt HUD cũ. Game vẫn nhận mọi cú chạm không trúng nút chụp màn hình.</string>
     <string name="whats_new_feature_3">✅ Các phần khác giữ nguyên</string>
-    <string name="whats_new_feature_3_desc">Các mô-đun HUD, Session Stats và tám tinh chỉnh trong game không đổi.</string>
+    <string name="whats_new_feature_3_desc">Tám tinh chỉnh trong game, bảng menu trong game và phần còn lại của launcher không đổi.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1494,11 +1494,6 @@
     <string name="setting_hud_ping_title">Ping mạng</string>
     <string name="setting_hud_ping_desc">Hiện độ trễ kết nối (ms) tới máy chủ hiện tại.</string>
     <string name="setting_hud_screenshot_button_title">Nút chụp màn hình</string>
-    <string name="setting_hud_session_stats_title">Thống kê phiên chơi</string>
-    <string name="hud_session_stats_time">Phiên: %1$s</string>
-    <string name="hud_session_stats_keys">Phím: %1$d</string>
-    <string name="hud_session_stats_clicks">Click: %1$d</string>
-    <string name="setting_hud_session_stats_desc">Thời gian chơi của phiên này cùng số lần bấm phím và click mà launcher đếm được. Không đọc gì từ thế giới trong game.</string>
     <string name="setting_category_game_tweaks">Tinh chỉnh trong game</string>
     <string name="setting_game_tweaks_desc">Mỗi dòng ghi một giá trị vào options.txt hoặc cài một gói tài nguyên nhỏ trước khi game chạy. Tất cả đều mặc định tắt, và tắt đi thì giá trị cũ của bạn được trả lại.</string>
     <string name="setting_game_tweaks_group_options">Tuỳ chọn của game</string>
@@ -1907,43 +1902,7 @@
     <string name="appearance_paused_by_glass">Tạm dừng khi bật liquid glass</string>
 
     <!-- Tùy chỉnh bố cục (nhóm 16): chỉnh ngay trên màn hình. -->
-    <string name="settings_row_layout_tuning_title">Tùy chỉnh bố cục</string>
-    <string name="settings_row_layout_tuning_desc">Kéo, phóng to và ẩn từng mục ngay trên trang chính và trong game</string>
-    <string name="setting_category_layout_tuning">Tùy chỉnh bố cục</string>
-    <string name="layout_tuning_home_title">Chỉnh trực tiếp trên trang chính</string>
-    <string name="layout_tuning_home_desc">Kéo để dời, chụm hai ngón để phóng to, hoặc giữ im một mục để mở bảng chỉnh nâng cao riêng của mục đó. Giữ vào đảo trên cùng để mở chế độ chỉnh.</string>
-    <string name="layout_tuning_game_title">Chỉnh trực tiếp trong menu trong game</string>
-    <string name="layout_tuning_game_desc">Mở bảng chỉnh ngay tại đây, không cần vào game. Bật tắt từng mục, chỉnh kích thước, độ mờ và vị trí; giá trị hiện lên menu khi bạn mở menu trong game.</string>
-    <string name="layout_tuning_reset_title">Đặt lại bố cục</string>
-    <string name="layout_tuning_reset_desc">Đưa mọi mục đã dời, phóng to hay ẩn về mặc định</string>
-    <string name="layout_tuning_summary">Giữ im một mục để chỉnh, hoặc kéo thả ngay trên màn hình</string>
-    <string name="layout_tuning_summary_changed">%1$d mục đã chỉnh · giữ im một mục để chỉnh tiếp</string>
-    <string name="layout_editor_hint">Kéo để dời · chụm hai ngón để phóng to · giữ im một mục để mở bảng riêng</string>
-    <string name="layout_editor_done">Xong</string>
-    <string name="layout_editor_add">Thêm</string>
-    <string name="layout_editor_add_title">Đưa mục đã ẩn trở lại</string>
-    <string name="layout_editor_nothing_hidden">Không có mục nào bị ẩn</string>
-    <string name="layout_editor_hidden">Đã ẩn. Bấm Thêm để đưa lại.</string>
-    <string name="layout_editor_started">Chế độ chỉnh bố cục: kéo, chụm, giữ im một mục để chỉnh riêng</string>
-    <string name="layout_editor_item">Mục này</string>
-    <string name="layout_tuning_enable_title">Bật chỉnh bố cục trực tiếp</string>
-    <string name="layout_tuning_enable_desc">Tắt để khoá bố cục: giữ im một mục sẽ không mở bảng chỉnh, và không còn chế độ chỉnh nào chờ sẵn khi vào lại game.</string>
 
-    <string name="layout_editor_panel_title">Tùy chỉnh từng mục</string>
-    <string name="layout_editor_panel_desc">Chọn một mục để chỉnh kích thước, độ mờ và vị trí. Tắt công tắc để ẩn mục đó. Thay đổi áp dụng ngay và được lưu lại.</string>
-    <string name="layout_editor_piece_list">Các mục</string>
-    <string name="layout_editor_opacity_title">Độ mờ</string>
-    <string name="layout_editor_item_title">Tùy chỉnh nâng cao: %1$s</string>
-    <string name="layout_editor_offset_x">Dịch ngang</string>
-    <string name="layout_editor_offset_y">Dịch dọc</string>
-    <string name="layout_editor_scale_title">Kích thước</string>
-    <string name="layout_editor_hide_item">Ẩn mục này</string>
-    <string name="layout_editor_reset_item">Đặt lại mục này</string>
-    <string name="layout_editor_island">Đảo trên cùng</string>
-    <string name="layout_editor_panel">Bảng chạy game</string>
-    <string name="layout_editor_dock">Thanh nút nhanh</string>
-    <string name="layout_editor_version">Thẻ phiên bản</string>
-    <string name="layout_editor_profile">Cài đặt phiên bản</string>
     <string name="appearance_title">Giao diện nâng cao</string>
     <string name="appearance_subtitle">Hình khối, khoảng cách, chữ, bề mặt và chuyển động — áp dụng cho mọi màn hình.</string>
     <string name="appearance_section_shape">Hình khối</string>

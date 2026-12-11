@@ -352,13 +352,6 @@ class AllSettings {
         /** How far the sheen and the rim take the colour of the wallpaper behind them (0 = a
          *  plain white reflection, 1 = the glass mirrors the backdrop's own light). */
         @JvmStatic val liquidGlassReflection     = FloatSettingUnit("liquidGlassReflection", 0.55f)
-        // ── Layout tuning (Settings -> Layout tuning, group 16) ─────────────────
-        // The layout is no longer six float settings: it is arranged by hand on the screen and
-        // stored per view id by utils/anim/LayoutTuning (SharedPreferences "layout_direct").
-        /** Master switch for the whole feature. On so the layout people already arranged keeps
-         *  working; off removes every hold-to-tune listener and stops the editor, so a layout
-         *  cannot be moved by accident and no editing mode waits after the game restarts. */
-        @JvmStatic val directLayoutEditing       = BooleanSettingUnit("directLayoutEditing", true)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)
@@ -518,11 +511,7 @@ class AllSettings {
         @JvmStatic val hudModuleScale           = IntSettingUnit("hudModuleScale", 100)
         @JvmStatic val showRamGraphHud          = BooleanSettingUnit("showRamGraphHud", false)
         @JvmStatic val showPingHud              = BooleanSettingUnit("showPingHud", false)
-        /** New HUD modules: off by default, so an update never adds anything to a user's screen. */
-    @JvmStatic val showSessionStatsHud         = BooleanSettingUnit("showSessionStatsHud", false)
-
-    @JvmStatic val showScreenshotButtonHud  = BooleanSettingUnit("showScreenshotButtonHud", true)
-        @JvmStatic val hudModulePositions       = StringSettingUnit("hudModulePositions", "{}")
+        @JvmStatic val showScreenshotButtonHud  = BooleanSettingUnit("showScreenshotButtonHud", true)
 
         // Mods
         @JvmStatic val forgeConflictDetection   = BooleanSettingUnit("forgeConflictDetection", true)

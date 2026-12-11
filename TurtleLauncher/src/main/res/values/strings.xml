@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v47</string>
-    <string name="whats_new_feature_1">🧹 The in-game menu arranger is gone</string>
-    <string name="whats_new_feature_1_desc">The drag-and-pinch panel, the in-game editor and the saved per-module positions are removed. The HUD sits in its usual corner again, and its size still follows HUD Module Size in Settings.</string>
-    <string name="whats_new_feature_2">↩️ Adjust in the game menu is the old sheet again</string>
-    <string name="whats_new_feature_2_desc">That row opens the piece sheet it opened before: pick a piece, then set its size, opacity and position.</string>
+    <string name="whats_new_version">v48</string>
+    <string name="whats_new_feature_1">🧹 Layout tuning is gone completely</string>
+    <string name="whats_new_feature_1_desc">The Layout tuning row, its screen, the editor, the drag-and-pinch panel and the saved per-piece positions are removed, inside and outside the game.</string>
+    <string name="whats_new_feature_2">↩️ The in-game menu is the v30 one again</string>
+    <string name="whats_new_feature_2_desc">One HUD window in the corner, the same rows and the same HUD settings screen. The game keeps every touch that misses the screenshot button.</string>
     <string name="whats_new_feature_3">✅ Everything else stays</string>
-    <string name="whats_new_feature_3_desc">The HUD modules, Session Stats and the eight game tweaks are unchanged.</string>
+    <string name="whats_new_feature_3_desc">The eight game tweaks, the in-game menu panel and the rest of the launcher are unchanged.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1561,11 +1561,6 @@
     <string name="setting_hud_ping_title">Network Ping</string>
     <string name="setting_hud_ping_desc">Shows connection latency (ms) to the current server.</string>
     <string name="setting_hud_screenshot_button_title">Screenshot Button</string>
-    <string name="setting_hud_session_stats_title">Session Stats</string>
-    <string name="hud_session_stats_time">Session: %1$s</string>
-    <string name="hud_session_stats_keys">Keys: %1$d</string>
-    <string name="hud_session_stats_clicks">Clicks: %1$d</string>
-    <string name="setting_hud_session_stats_desc">This session\'s playtime plus the number of key presses and clicks the launcher counted. Nothing is read from the game world.</string>
     <string name="setting_category_game_tweaks">Game tweaks</string>
     <string name="setting_game_tweaks_desc">Each row writes an options.txt value or installs a small resource pack before the game starts. Every one starts off, and turning one off puts your own value back.</string>
     <string name="setting_game_tweaks_group_options">Game options</string>
@@ -1982,43 +1977,7 @@
     <string name="appearance_paused_by_glass">Paused while liquid glass is on</string>
 
     <!-- Layout tuning (group 16): the layout is arranged on the screen itself. -->
-    <string name="settings_row_layout_tuning_title">Layout tuning</string>
-    <string name="settings_row_layout_tuning_desc">Drag, resize and hide pieces right on the home screen and in game</string>
-    <string name="setting_category_layout_tuning">Layout tuning</string>
-    <string name="layout_tuning_home_title">Adjust on the home screen</string>
-    <string name="layout_tuning_home_desc">Drag a piece to move it, pinch with two fingers to resize, or hold it still to open that piece\'s own advanced panel. Holding the island opens the editor.</string>
-    <string name="layout_tuning_game_title">Adjust in the game menu</string>
-    <string name="layout_tuning_game_desc">Opens the tuning panel right here, no game needed. Switch each piece on or off, set its size, opacity and position; the values land on the menu when it opens in game.</string>
-    <string name="layout_tuning_reset_title">Reset layout</string>
-    <string name="layout_tuning_reset_desc">Puts every moved, resized and hidden piece back</string>
-    <string name="layout_tuning_summary">Hold a piece to tune it, or drag it on screen</string>
-    <string name="layout_tuning_summary_changed">%1$d pieces changed · hold one to adjust it</string>
-    <string name="layout_editor_hint">Drag to move · pinch to resize · hold a piece for its own panel</string>
-    <string name="layout_editor_done">Done</string>
-    <string name="layout_editor_add">Add</string>
-    <string name="layout_editor_add_title">Put a hidden piece back</string>
-    <string name="layout_editor_nothing_hidden">Nothing is hidden</string>
-    <string name="layout_editor_hidden">Hidden. Use Add to bring it back.</string>
-    <string name="layout_editor_started">Layout editor: drag, pinch, hold a piece to tune it</string>
-    <string name="layout_editor_item">This piece</string>
-    <string name="layout_tuning_enable_title">Direct layout editing</string>
-    <string name="layout_tuning_enable_desc">Turn off to lock the layout: holding a piece no longer opens its panel, and no editing mode waits after the game restarts.</string>
 
-    <string name="layout_editor_panel_title">Tune each piece</string>
-    <string name="layout_editor_panel_desc">Pick a piece to set its size, opacity and position. Turn a switch off to hide that piece. Changes apply at once and are saved.</string>
-    <string name="layout_editor_piece_list">Pieces</string>
-    <string name="layout_editor_opacity_title">Opacity</string>
-    <string name="layout_editor_item_title">Advanced tuning: %1$s</string>
-    <string name="layout_editor_offset_x">Horizontal offset</string>
-    <string name="layout_editor_offset_y">Vertical offset</string>
-    <string name="layout_editor_scale_title">Size</string>
-    <string name="layout_editor_hide_item">Hide this piece</string>
-    <string name="layout_editor_reset_item">Reset this piece</string>
-    <string name="layout_editor_island">Top island</string>
-    <string name="layout_editor_panel">Launch panel</string>
-    <string name="layout_editor_dock">Quick dock</string>
-    <string name="layout_editor_version">Version card</string>
-    <string name="layout_editor_profile">Instance settings</string>
     <string name="appearance_title">Advanced appearance</string>
     <string name="appearance_subtitle">Shape, spacing, type, surfaces and motion — applied to every screen.</string>
     <string name="appearance_section_shape">Shape</string>

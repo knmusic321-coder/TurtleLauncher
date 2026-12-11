@@ -124,7 +124,6 @@ class HudSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment_
         SwitchSettingsWrapper(context, AllSettings.showRamGraphHud, binding.showRamGraphHudLayout, binding.showRamGraphHud)
         SwitchSettingsWrapper(context, AllSettings.showPingHud, binding.showPingHudLayout, binding.showPingHud)
         SwitchSettingsWrapper(context, AllSettings.showScreenshotButtonHud, binding.showScreenshotButtonHudLayout, binding.showScreenshotButtonHud)
-        SwitchSettingsWrapper(context, AllSettings.showSessionStatsHud, binding.showSessionStatsHudLayout, binding.showSessionStatsHud)
         // Independent HUD Dragging removed outright (was here) - see GameMenuViewWrapper.kt
         SeekBarSettingsWrapper(
             context,
@@ -165,6 +164,7 @@ class HudSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment_
             binding.hudAlpha,
             "%"
         )
+    }
 
         renderGameTweaks()
     }

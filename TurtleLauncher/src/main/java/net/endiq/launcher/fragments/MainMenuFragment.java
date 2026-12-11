@@ -75,31 +75,7 @@ public class MainMenuFragment extends FragmentWithAnim {
     private ActivityResultLauncher<String> panelVideoPicker;
     /** Whether the dynamic island at the top of the screen is currently opened. */
     private boolean islandExpanded;
-    private int layoutEditorTries;
     private final net.endiq.launcher.progresskeeper.TaskCountListener tasksBadgeListener = this::updateTasksBadge;
-
-    /**
-     * Starts the direct layout editor only once this screen is the one on screen. The pop back
-     * from Settings can resume the fragment before its view is attached, and binding there hit
-     * the previous page - the editor then had nothing to move until the screen was reopened.
-     */
-    private final Runnable layoutEditorStarter = new Runnable() {
-        @Override
-        public void run() {
-            if (binding == null || !isAdded() || !isResumed() || getActivity() == null) return;
-            View root = binding.getRoot();
-            boolean ready = root.isAttachedToWindow() && root.isShown()
-                    && root.getWidth() > 0 && root.getHeight() > 0;
-            if (!ready && layoutEditorTries++ < 20) {
-                root.postDelayed(this, 100L);
-                return;
-            }
-            layoutEditorTries = 0;
-            if (ready) {
-                com.endiq.turtlelauncher.utils.anim.LayoutTuning.edit(requireActivity(), root);
-            }
-        }
-    };
 
     public MainMenuFragment() {
         super(R.layout.fragment_launcher);
@@ -216,13 +192,8 @@ public class MainMenuFragment extends FragmentWithAnim {
         com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
         // The panels only get their size a frame after they are created, and a pane can only
         // sample the wallpaper behind its real bounds: ask once more when the layout is done.
-        binding.getRoot().post(() -> {
-            com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
-            // Settings -> Layout tuning (group 16): the direct editor's offsets, sizes and
-            // hidden pieces, applied once the folded layout knows its own bounds. Holding a
-            // piece still opens its own advanced panel from here on.
-            com.endiq.turtlelauncher.utils.anim.LayoutTuning.apply(binding.getRoot());
-        });
+        binding.getRoot().post(() ->
+            com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot()));
 
         populateFeaturePlugins();
         refreshCurrentVersion();
@@ -236,13 +207,6 @@ public class MainMenuFragment extends FragmentWithAnim {
      * instead of being covered.
      */
     private void setupDynamicIsland() {
-        // Group 16 entry point: holding the island opens the direct layout editor, so the home
-        // screen is arranged by hand here instead of through sliders in Settings.
-        binding.islandHeader.setOnLongClickListener(v -> {
-            layoutEditorTries = 0;
-            binding.getRoot().post(layoutEditorStarter);
-            return true;
-        });
         binding.islandHeader.setOnClickListener(v -> {
             islandExpanded = !islandExpanded;
             ViewGroup root = (ViewGroup) binding.homeTopBar.getParent();
@@ -281,23 +245,6 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.panelMediaVideo.resumePlayback();
         // The glass switch may have been flipped while this screen was in the background.
         com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
-        com.endiq.turtlelauncher.utils.anim.LayoutTuning.apply(binding.getRoot());
-        // Group 16 asked for the direct editor before walking back here: open it once this
-        // fragment's own view is attached and laid out.
-        if (com.endiq.turtlelauncher.utils.anim.LayoutTuning.takeHome()) {
-            layoutEditorTries = 0;
-            binding.getRoot().post(layoutEditorStarter);
-        }
-    }
-
-    @Override
-    public void onPause() {
-        // A hint bar left on the window would float over the next screen. Only the editor is
-        // stopped; the hold-to-open-panel listeners come back for the next resume.
-        if (binding != null) binding.getRoot().removeCallbacks(layoutEditorStarter);
-        layoutEditorTries = 0;
-        com.endiq.turtlelauncher.utils.anim.LayoutTuning.stop();
-        super.onPause();
     }
 
     /**

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.endiq.turtlelauncher.feature.turtle.RamGraphView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/ram_graph_view"
-    android:layout_width="@dimen/_96sdp"
-    android:layout_height="@dimen/_36sdp" />

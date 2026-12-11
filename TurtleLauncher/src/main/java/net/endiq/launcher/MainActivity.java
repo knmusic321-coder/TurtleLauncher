@@ -348,7 +348,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 // Built before it is attached, so it had no size on the first pass: draw the
                 // panes again now that the drawer has given it real bounds.
                 com.endiq.turtlelauncher.utils.anim.LiquidGlass.panel(mGameMenuBinding.getRoot());
-                com.endiq.turtlelauncher.utils.anim.LayoutTuning.apply(mGameMenuBinding.getRoot());
             });
             mMenuSettingsInitListener = new MenuSettingsInitListener(mGameMenuBinding);
 
@@ -406,8 +405,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
     }
 
-    private float mMenuDragLastX, mMenuDragLastY, mMenuDownX, mMenuDownY;
-    private Runnable mMenuHold;
+    private float mMenuDragLastX, mMenuDragLastY;
     private void setupMenuDragHandle() {
         View dragHandle = mGameMenuBinding.menuDragHandle;
         View panelRoot = mGameMenuBinding.getRoot();
@@ -416,27 +414,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 case MotionEvent.ACTION_DOWN:
                     mMenuDragLastX = event.getRawX();
                     mMenuDragLastY = event.getRawY();
-                    mMenuDownX = event.getRawX();
-                    mMenuDownY = event.getRawY();
-                    // Group 16: holding the handle still (instead of dragging the panel) opens
-                    // the tuning panel for this menu, the same panel Settings opens outside a
-                    // game.
-                    mMenuHold = () -> com.endiq.turtlelauncher.utils.anim.LayoutTuning
-                            .openGameMenu(MainActivity.this);
-                    dragHandle.postDelayed(mMenuHold, 550L);
                     return true;
                 case MotionEvent.ACTION_MOVE: {
                     float dx = event.getRawX() - mMenuDragLastX;
                     float dy = event.getRawY() - mMenuDragLastY;
                     mMenuDragLastX = event.getRawX();
                     mMenuDragLastY = event.getRawY();
-
-                    if (mMenuHold != null &&
-                            (Math.abs(event.getRawX() - mMenuDownX) > 12 ||
-                                    Math.abs(event.getRawY() - mMenuDownY) > 12)) {
-                        dragHandle.removeCallbacks(mMenuHold);
-                        mMenuHold = null;
-                    }
 
                     float newX = panelRoot.getTranslationX() + dx;
                     float newY = panelRoot.getTranslationY() + dy;
@@ -457,10 +440,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     return true;
                 }
                 default:
-                    if (mMenuHold != null) {
-                        dragHandle.removeCallbacks(mMenuHold);
-                        mMenuHold = null;
-                    }
                     return false;
             }
         });
@@ -499,18 +478,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public void onResume() {
         super.onResume();
         if (mGameMenuWrapper != null) mGameMenuWrapper.onResume();
-        if (mGameMenuBinding != null) {
-            com.endiq.turtlelauncher.utils.anim.LayoutTuning.apply(mGameMenuBinding.getRoot());
-        }
         if (AllStaticSettings.enableGyro) mGyroControl.enable();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1);
     }
 
     @Override
     protected void onPause() {
-        // Leaving the game ends the direct layout editor: its hint bar and touch bindings must
-        // not follow the user out of this screen.
-        com.endiq.turtlelauncher.utils.anim.LayoutTuning.stop();
         if (mGameMenuWrapper != null) mGameMenuWrapper.onPause();
         mGyroControl.disable();
         if (CallbackBridge.isGrabbing()){

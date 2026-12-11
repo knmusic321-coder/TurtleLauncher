@@ -132,35 +132,13 @@ require(dialog, "LinearLayout.LayoutParams(MATCH, dp(activity, 18))",
 require(dialog, "requestDisallowInterceptTouchEvent(true)",
         "a slider keeping the gesture instead of handing it to the scrolling column")
 
-# Group 16: both layouts are arranged by hand on the live screens.
-tuning = read(main / "com/endiq/turtlelauncher/utils/anim/LayoutTuning.kt")
-require(tuning, "R.id.play_layout", "the launch panel being draggable")
-require(tuning, "R.id.quick_actions_rail", "the dock being draggable")
-require(tuning, "R.id.tab_btn_debug", "the in-game menu pieces being draggable")
-require(tuning, "ScaleGestureDetector", "pinch to resize")
-require(tuning, "setOnTouchListener", "the pieces taking the gesture")
-require(tuning, "private fun hide(view: View)", "taking a piece off the screen")
-require(tuning, ".putBoolean(key(view.id, \"h\"), true)", "the hidden piece staying hidden")
-require(tuning, "private fun addSheet", "putting a hidden piece back")
-require(tuning, "private fun clampX", "a piece never leaving its parent")
-require(tuning, "isAttachedToWindow && root.isShown", "the editor waiting for the screen it is editing")
-require(tuning, "requestDisallowInterceptTouchEvent", "a drag not being stolen by a scrolling parent")
-require(tuning, "LOCK_MODE_LOCKED_OPEN", "the in-game drawer staying open while a piece is dragged")
-require(tuning, "private fun openPanel", "the tuning panel opening on hold and from Settings")
-require(tuning, "layout_editor_item_title", "the panel naming the piece it tunes")
-require(tuning, "MiuixSwitch", "a switch per piece inside the panel")
-require(tuning, "layout_editor_piece_list", "the panel listing every piece")
-require(tuning, "layout_editor_opacity_title", "opacity beside size and position")
-require(tuning, "fun openGameMenu", "the in-game panel opening without a running game")
-require(tuning, "AllSettings.directLayoutEditing.getValue()", "the master switch gating the editor")
-require(tuning, "popBackStack(null, 0)", "walking back to the home screen instead of closing it")
-require(tuning, "onViewDetachedFromWindow", "the editor ending with the screen it edits")
-require(read(root / "TurtleLauncher/src/main/java/com/endiq/turtlelauncher/setting/AllSettings.kt"),
-        'BooleanSettingUnit("directLayoutEditing", true)', "the layout lock switch")
-require(read(res / "layout/settings_fragment_layout_tuning.xml"),
-        '@+id/layoutTuningGame_layout', "the in-game layout row")
-require(read(root / "TurtleLauncher/src/main/java/net/endiq/launcher/MainActivity.java"), "LayoutTuning",
-        "the in-game menu applying the layout values")
+# The in-game HUD is back to the v30 single window, hosted in the content view so the game
+# keeps every touch that misses the screenshot button.
+wrapper = read(main / "com/endiq/turtlelauncher/ui/subassembly/view/GameMenuViewWrapper.kt")
+require(wrapper, "R.layout.view_game_info_hud", "the one HUD layout")
+require(wrapper, "content.addView(view", "the HUD placed in the content view")
+if "LayoutTuning" in wrapper:
+    errors.append("GameMenuViewWrapper.kt: the layout editor is back in the HUD")
 
 # With the glass on, the launcher's own appearance knobs must stop reaching the screen.
 require(read(main / "com/endiq/turtlelauncher/feature/theme/Appearance.kt"), "paneOwnsTheLook",
