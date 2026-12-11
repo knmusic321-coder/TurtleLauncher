@@ -14,7 +14,6 @@ import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.NewbieGuideUtils
 import com.endiq.turtlelauncher.utils.file.FileTools.Companion.formatFileSize
 import com.endiq.turtlelauncher.utils.platform.MemoryUtils
-import com.petterp.floatingx.assist.FxDisplayMode
 import com.petterp.floatingx.assist.FxGravity
 import com.petterp.floatingx.assist.helper.FxScopeHelper
 import com.petterp.floatingx.listener.IFxViewLifecycle
@@ -31,6 +30,7 @@ import android.os.SystemClock
 import android.app.ActivityManager
 import android.content.Context
 import com.endiq.turtlelauncher.feature.turtle.HudRefreshPolicy
+import com.endiq.turtlelauncher.utils.anim.HudModuleHandle
 import com.endiq.turtlelauncher.utils.anim.HudModules
 
 class GameMenuViewWrapper @JvmOverloads constructor(
@@ -101,12 +101,15 @@ class GameMenuViewWrapper @JvmOverloads constructor(
      * one window, so the settings preview could draw them apart while the game always stacked
      * them - the mismatch this class used to document as a limitation.
      *
-     * Touch is the cost, and it is paid twice: every window runs in [FxDisplayMode.DisplayOnly] so
-     * its container never intercepts a gesture, and a module is only left clickable when it does
-     * something (screenshot, ping target). Everything else passes taps through to the game.
+     * Touch is the whole risk in a HUD over a game. A FloatingX window cannot be made
+     * transparent to it - the container is always `isClickable = true` - so the modules are
+     * parented into the activity's content view instead, left non-clickable, and positioned
+     * absolutely. A non-clickable view does not consume a touch, so the game keeps everything that
+     * does not land on the screenshot button or the ping readout. This is what replaced the
+     * floating windows after "cannot do anything in game".
      */
     private val moduleViews = LinkedHashMap<String, View>()
-    private val moduleWindows = LinkedHashMap<String, IFxScopeControl>()
+    private val moduleWindows = LinkedHashMap<String, HudModuleHandle>()
 
     /** The live menu, so the tuning panel can offer the editor while a game is running. */
     private val hostBridge = object : com.endiq.turtlelauncher.utils.anim.GameMenuHost.Host {
@@ -160,7 +163,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
      * Settings and still drawn in the game.
      */
     private fun buildHudWindows() {
-        moduleWindows.values.forEach { it.cancel() }
+        moduleWindows.values.forEach { it.release() }
         moduleWindows.clear()
         moduleViews.clear()
 
@@ -170,10 +173,13 @@ class GameMenuViewWrapper @JvmOverloads constructor(
 
         // Only these two do something when tapped; the rest must stay transparent to touches.
         val interactive = setOf("screenshot", "ping")
+        val content = activity.findViewById<android.view.ViewGroup>(android.R.id.content)
         for (key in HudModules.ORDER) {
             if (!isModuleEnabled(key)) continue
             val view = activity.layoutInflater.inflate(moduleLayout(key), null)
             if (key !in interactive) {
+                // A clickable view consumes the touch even when nothing listens; this is what
+                // makes the rest of the HUD invisible to the finger.
                 view.isClickable = false
                 view.isLongClickable = false
                 view.isFocusable = false
@@ -183,21 +189,31 @@ class GameMenuViewWrapper @JvmOverloads constructor(
             applyModuleScale(key, view)
             moduleViews[key] = view
 
-            val window = FxScopeHelper.Builder().apply {
-                setLayoutView(view)
-                setGravity(FxGravity.LEFT_OR_TOP)
-                setEnableEdgeAdsorption(false)
-                setEnableAnimation(false)
-                setDisplayMode(FxDisplayMode.DisplayOnly)
-            }.build().toControl(activity)
-            moduleWindows[key] = window
-            window.show()
+            content.addView(view)
+            val params = view.layoutParams as? android.widget.FrameLayout.LayoutParams
+            if (params != null) {
+                params.gravity = android.view.Gravity.TOP or android.view.Gravity.START
+                view.layoutParams = params
+            }
+            moduleWindows[key] = object : HudModuleHandle {
+                override fun moveTo(x: Float, y: Float) {
+                    view.x = x
+                    view.y = y
+                }
+
+                override fun release() {
+                    (view.parent as? android.view.ViewGroup)?.removeView(view)
+                }
+            }
             // Placed after a layout pass, not here: a stored position is a fraction of the screen
             // minus the module's own size, and a view that has never been laid out has no size
             // yet - measuring it as zero would put every module slightly off its edge.
             view.post { place(key) }
         }
         bindModules()
+        // The modules and their toggles just changed, so the loop's interval and its existence
+        // have to be decided here - this is the only place that knows what is on screen.
+        if (showInfo) startHudTimer()
     }
 
     private fun isModuleEnabled(key: String): Boolean = when (key) {
@@ -289,7 +305,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     private fun place(key: String) {
         val view = moduleViews[key] ?: return
         val window = moduleWindows[key] ?: return
-        window.move(positionX(key, view), positionY(key, view), false)
+        window.moveTo(positionX(key, view), positionY(key, view))
     }
 
     /** Puts every module back, e.g. after the editor changed the layout. */
@@ -343,7 +359,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         if (shouldShow) {
             buildHudWindows()
         } else {
-            moduleWindows.values.forEach { it.cancel() }
+            moduleWindows.values.forEach { it.release() }
             moduleWindows.clear()
             moduleViews.clear()
             cancelInfoTimer()
@@ -504,34 +520,40 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         // Guarded: one failing widget read (e.g. a native bridge call) must not kill the timer.
         runCatching { tick() }
             .onFailure { android.util.Log.w(TAG, "HUD update failed", it) }
+    }
 
-        if (showInfo) {
-            val needsTimer = showMemory || showFPS || showCps || showKeystrokes || showMousestrokes ||
-                showStopwatch || showPlaytime || showSystemResources || showTime || showPing || showRamGraph
-            if (needsTimer) {
-                val interval = HudRefreshPolicy.intervalMs(
-                    AllSettings.gameMenuInfoRefreshRate.getValue().toLong(),
-                    showKeystrokes || showMousestrokes
-                )
-                refreshTask = object : Runnable {
-                    override fun run() {
-                        if (disposed) return
-                        // Reads keep running while the editor is open: the live numbers are what
-                        // give each piece the size the user is dragging.
-                        if (!paused) {
-                            runCatching { refreshModules() }
-                                .onFailure { android.util.Log.w(TAG, "HUD update failed", it) }
-                        }
-                        // Always reschedule. This used to return without re-posting when a tick
-                        // landed before the floating view had attached (common on slow devices
-                        // during game startup) or while paused, which killed every HUD readout -
-                        // FPS included - for the rest of the session. cancelInfoTimer() (from
-                        // onPause/dispose) is the single stop path.
-                        handler.postDelayed(this, interval)
-                    }
-                }.also { handler.postDelayed(it, interval) }
+    /**
+     * The single HUD refresh loop.
+     *
+     * Started by [buildHudWindows] instead of being created inside the binding pass, and guarded
+     * so a rebuild does not leave a second loop running. Two loops would mean two `postDelayed`
+     * chains updating the same views forever, and cancelInfoTimer() could only stop the last.
+     */
+    private fun startHudTimer() {
+        cancelInfoTimer()
+        val needsTimer = showMemory || showFPS || showCps || showKeystrokes || showMousestrokes ||
+            showStopwatch || showPlaytime || showSystemResources || showTime || showPing || showRamGraph
+        if (!needsTimer) return
+        val interval = HudRefreshPolicy.intervalMs(
+            AllSettings.gameMenuInfoRefreshRate.getValue().toLong(),
+            showKeystrokes || showMousestrokes
+        )
+        refreshTask = object : Runnable {
+            override fun run() {
+                if (disposed) return
+                // Reads keep running while the editor is open: the live numbers are what give
+                // each piece the size the user is dragging.
+                if (!paused) {
+                    runCatching { refreshModules() }
+                        .onFailure { android.util.Log.w(TAG, "HUD update failed", it) }
+                }
+                // Always reschedule. This used to return without re-posting when a tick landed
+                // before the floating view had attached (common on slow devices during game
+                // startup) or while paused, which killed every HUD readout - FPS included - for
+                // the rest of the session. cancelInfoTimer() is the single stop path.
+                handler.postDelayed(this, interval)
             }
-        }
+        }.also { handler.postDelayed(it, interval) }
     }
 
     /** Lifecycle-owned polling: no HUD work or ping sockets while the game is hidden. */
@@ -552,7 +574,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.closeIfActive()
         disposed = true
         onPause()
-        moduleWindows.values.forEach { it.cancel() }
+        moduleWindows.values.forEach { it.release() }
         moduleWindows.clear()
         moduleViews.clear()
         buttonScopeFx?.cancel()

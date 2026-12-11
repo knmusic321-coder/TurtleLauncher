@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v42</string>
-    <string name="whats_new_feature_1">🎯 Every HUD module is now its own piece</string>
-    <string name="whats_new_feature_1_desc">The HUD used to be one block: twelve readouts stacked in a single window, movable only as a whole. That is why the layout arranged in Settings never matched the game. Each module now has its own window, so it can be dragged wherever you want it and the game shows exactly what Settings arranged.</string>
-    <string name="whats_new_feature_2">✋ Drag the real modules, in the game</string>
-    <string name="whats_new_feature_2_desc">Hold the menu handle, then choose "Drag on screen in game": every module can be dragged on its own over the running game, at its real size. Tap a module or press Done to finish. Positions are stored as fractions of the screen, so a layout arranged here comes back correctly after a rotation or on another phone.</string>
-    <string name="whats_new_feature_3">🪟 Liquid glass advanced settings: two panes</string>
-    <string name="whats_new_feature_3_desc">The preview and the parameters now sit side by side and are visible at the same time, so a value can be judged against the pane as it changes. The parameter column has empty space above and below its sliders, and a slider keeps its own gesture, so scrolling the list no longer changes the wrong value.</string>
+    <string name="whats_new_version">v43</string>
+    <string name="whats_new_feature_1">🛠 Advanced liquid glass no longer crashes</string>
+    <string name="whats_new_feature_1_desc">The sheet added the same row to its column twice, which Android refuses - so the screen closed the moment it opened. Fixed, and the check now fails if any row is ever added twice again.</string>
+    <string name="whats_new_feature_2">👆 The game responds again while the HUD is on</string>
+    <string name="whats_new_feature_2_desc">The HUD sat in floating windows whose container is always clickable, so it was an invisible sheet over the game that swallowed every tap. The modules are now plain views that do not take touches, so only the screenshot button and the ping readout react - everything else reaches the game.</string>
+    <string name="whats_new_feature_3">⏱ Readouts that actually update</string>
+    <string name="whats_new_feature_3_desc">The refresh loop could be started more than once, leaving several loops fighting over the same views. It is now started once per rebuild, and a rebuild cancels the previous one first.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>

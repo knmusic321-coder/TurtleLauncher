@@ -202,8 +202,10 @@ object LiquidGlassDialog {
             repaint()
         }
         reduceRow.setOnClickListener { reduceToggle.isChecked = !reduceToggle.isChecked }
-        column.addView(reduceRow)
-
+        // Exactly once. Adding the same view twice throws IllegalStateException at runtime
+        // ("The specified child already has a parent"), which is what crashed the advanced
+        // sheet on every open; the duplicate came from an earlier edit that de-duplicated the
+        // wrong pair of lines.
         column.addView(reduceRow)
 
         // Breathing room at the top of the scroll content, so the first slider can be dragged

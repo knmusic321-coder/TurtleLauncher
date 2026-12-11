@@ -1438,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v42</string>
-    <string name="whats_new_feature_1">🎯 Mỗi mục HUD giờ là một khối riêng</string>
-    <string name="whats_new_feature_1_desc">Trước đây HUD là một khối: mười hai mục xếp trong một cửa sổ duy nhất, chỉ dời được cả cụm. Đó là lý do bố cục chỉnh trong Cài đặt không bao giờ khớp với trong game. Giờ mỗi mục có cửa sổ riêng, nên kéo được tới bất kỳ đâu và trong game hiện đúng như những gì Cài đặt đã sắp.</string>
-    <string name="whats_new_feature_2">✋ Kéo chính các mục, ngay trong game</string>
-    <string name="whats_new_feature_2_desc">Giữ tay cầm của menu rồi chọn "Kéo trực tiếp trong game": từng mục được kéo riêng ngay trên game đang chạy, đúng kích thước thật. Chạm vào một mục hoặc bấm Xong để kết thúc. Vị trí lưu theo tỉ lệ màn hình nên bố cục vẫn đúng sau khi xoay máy hay đổi điện thoại.</string>
-    <string name="whats_new_feature_3">🪟 Liquid glass nâng cao: hai bảng</string>
-    <string name="whats_new_feature_3_desc">Khung xem trước và phần thông số giờ nằm cạnh nhau và hiện cùng lúc, nên nhìn được tấm kính đổi ngay khi kéo. Cột thông số chừa khoảng trống trên và dưới các thanh trượt, và thanh trượt giữ riêng thao tác của nó, nên cuộn danh sách không còn làm đổi nhầm thông số.</string>
+    <string name="whats_new_version">v43</string>
+    <string name="whats_new_feature_1">🛠 Thông số nâng cao của liquid glass không còn văng</string>
+    <string name="whats_new_feature_1_desc">Bảng này thêm cùng một hàng vào cột hai lần, Android không cho phép — nên vừa mở là văng. Đã sửa, và từ giờ có kiểm tra tự động báo lỗi nếu một hàng bị thêm hai lần.</string>
+    <string name="whats_new_feature_2">👆 Bật HUD vẫn thao tác được trong game</string>
+    <string name="whats_new_feature_2_desc">HUD trước đây nằm trong cửa sổ nổi mà khung chứa luôn nhận chạm, thành một tấm vô hình phủ lên game nuốt mọi cú chạm. Giờ các mục là view thường, không nhận chạm, nên chỉ nút chụp màn hình và ô ping phản hồi — còn lại chạm tới được game.</string>
+    <string name="whats_new_feature_3">⏱ Số liệu cập nhật đúng</string>
+    <string name="whats_new_feature_3_desc">Vòng cập nhật có thể bị khởi động nhiều lần, để nhiều vòng cùng tranh nhau ghi vào một view. Giờ mỗi lần dựng lại chỉ có một vòng, và vòng cũ bị huỷ trước.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>

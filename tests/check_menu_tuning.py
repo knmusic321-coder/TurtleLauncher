@@ -153,8 +153,8 @@ renderer = read(java / "com/endiq/turtlelauncher/ui/subassembly/view/GameMenuVie
 for needle, what in (
     ("private fun buildHudWindows()",
      "one floating window per module - without it the game cannot show what the panel arranges"),
-    ("FxDisplayMode.DisplayOnly",
-     "the windows not intercepting touches, so the game keeps taps that miss a module"),
+    ("isClickable = false",
+     "a module not consuming touches - a clickable view eats the tap even with no listener"),
     ("private val moduleViews", "the live module views"),
     ("private val moduleWindows", "the handle to move each module's window"),
     ("HudModules.position(",
@@ -189,7 +189,7 @@ editor = read(java / "com/endiq/turtlelauncher/utils/anim/HudLayoutEditor.kt")
 modules = read(java / "com/endiq/turtlelauncher/utils/anim/HudModules.kt")
 for needle, what in (
     ("MotionEvent.ACTION_MOVE", "a module following the finger"),
-    ("window.move(", "the module's own window being moved"),
+    ("window.moveTo(", "the module being moved"),
     ("keepReachable", "a module being kept on screen"),
     ("fun finish(save: Boolean)", "the drag being committed or discarded"),
     ("setOnTouchListener(null)", "the editor removing its listener so the HUD stops eating taps"),
@@ -232,6 +232,49 @@ for needle, what in (
 ):
     if needle not in unit_test:
         errors.append(f"MenuTuningModelTest.kt: missing {what} (`{needle}`)")
+
+
+# ── 8. The two crashes that shipped in v42 ──────────────────────────────────
+#
+# (a) LiquidGlassDialog added the same row twice: ViewGroup.addView throws
+#     "The specified child already has a parent" and the advanced sheet died on every open.
+# (b) The HUD was drawn in FloatingX windows, whose container is always clickable - a
+#     transparent sheet over the game that swallowed every tap ("cannot do anything in game").
+# Neither is visible in a screenshot, so both are pinned here.
+dialog = read(java / "com/endiq/turtlelauncher/ui/dialog/LiquidGlassDialog.kt")
+seen_adds = {}
+for index, line in enumerate(dialog.splitlines(), 1):
+    marker = ".addView("
+    if marker in line:
+        name = line.split(marker, 1)[1].split(",")[0].split(")")[0].strip()
+        if name.isidentifier():
+            seen_adds.setdefault(name, []).append(index)
+for name, lines in seen_adds.items():
+    if len(lines) > 1:
+        errors.append(
+            f"LiquidGlassDialog.kt: '{name}' is added to a parent more than once (lines {lines})"
+            " - addView throws 'The specified child already has a parent'"
+        )
+
+if "FxScopeHelper" in renderer.split("getHudWindow", 1)[-1] and "hud_window" in renderer:
+    errors.append("GameMenuViewWrapper.kt: the HUD still uses floating windows, which eat touches")
+
+for needle, what in (
+    ("HudModuleHandle", "the module handle the renderer and the editor share"),
+    ("content.addView(view)", "modules being parented so they cannot swallow touches"),
+    ("android.R.id.content", "the activity's own content view as the parent"),
+    ("override fun release()", "a module being removed when it is turned off"),
+    ("private fun startHudTimer()", "one refresh loop, started once per rebuild"),
+):
+    if needle not in renderer:
+        errors.append(f"GameMenuViewWrapper.kt: missing {what} (`{needle}`)")
+
+if "cancelInfoTimer()" not in renderer[renderer.index("private fun startHudTimer()"):
+                                      renderer.index("private fun startHudTimer()") + 400]:
+    errors.append(
+        "GameMenuViewWrapper.kt: startHudTimer does not cancel the previous loop, so a rebuild"
+        " leaves two loops updating the same views"
+    )
 
 if errors:
     print("Menu tuning (in-game layout panel) check failed:")
