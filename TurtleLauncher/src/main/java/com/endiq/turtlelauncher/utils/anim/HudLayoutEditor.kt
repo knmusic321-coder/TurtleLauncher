@@ -47,7 +47,8 @@ object HudLayoutEditor {
         onFinished: (dirty: Boolean) -> Unit = {}
     ) {
         if (session != null) return
-        session = Session(context.applicationContext, windows, onFinished).also { it.start() }
+        val activity = context as? android.app.Activity ?: return
+        session = Session(activity.applicationContext, activity, windows, onFinished).also { it.start() }
     }
 
     /** Closes the editor, keeping and saving whatever was dragged. */
@@ -95,6 +96,7 @@ object HudLayoutEditor {
 
     private class Session(
         private val context: Context,
+        private val activity: android.app.Activity,
         private val host: HudWindowHost,
         private val onFinished: (Boolean) -> Unit
     ) {
@@ -239,7 +241,7 @@ object HudLayoutEditor {
                 setEnableEdgeAdsorption(false)
                 setEnableAnimation(false)
                 setDisplayMode(FxDisplayMode.DisplayOnly)
-            }.build().toControl(context)
+            }.build().toControl(activity)
             scope.show()
             bar = scope
         }
