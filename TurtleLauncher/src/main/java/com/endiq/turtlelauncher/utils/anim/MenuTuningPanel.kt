@@ -60,8 +60,14 @@ object MenuTuningPanel {
      * Opens the panel. Works with or without a running game: the preview always shows the stored
      * layout, which is the whole point of being able to arrange it from Settings.
      */
+    /**
+     * @param onOpenInGame offered as a row when the panel was opened from a running game, so the
+     * user can switch from the approximation to the real thing. Null from Settings, where there
+     * is no game to drag over.
+     */
     @JvmStatic
-    fun show(context: Context) {
+    @JvmOverloads
+    fun show(context: Context, onOpenInGame: (() -> Unit)? = null) {
         val activity = context as? android.app.Activity ?: return
         if (activity.isFinishing || activity.isDestroyed) return
         val colors = MiuixTheme.colors(activity)
@@ -169,6 +175,47 @@ object MenuTuningPanel {
                 }
             )
             addView(body, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            // The preview is an approximation on purpose - it draws each module as a band, at a
+            // size this dialog picked. The editor below is the exact half: the real widgets, at
+            // their real size, over the running game, dragged one at a time. Both are offered
+            // because the panel can be opened from Settings with no game running, where the
+            // in-game editor has nothing to drag.
+            if (onOpenInGame != null) {
+                addView(
+                    LinearLayout(activity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        background = activity.getDrawable(R.drawable.background_liquid_chip)
+                        setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10))
+                        addView(
+                            label(
+                                activity,
+                                activity.getString(R.string.menu_tuning_drag_in_game),
+                                colors.onSurface, MiuixTheme.TypeScale.BODY.sizeSp, true
+                            )
+                        )
+                        addView(
+                            label(
+                                activity,
+                                activity.getString(R.string.menu_tuning_drag_in_game_desc),
+                                colors.onSurfaceVariantSummary,
+                                MiuixTheme.TypeScale.CAPTION.sizeSp, false
+                            )
+                        )
+                        setOnClickListener {
+                            dialog.dismiss()
+                            onOpenInGame.invoke()
+                        }
+                    },
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        marginStart = dp(activity, 10)
+                        marginEnd = dp(activity, 10)
+                        topMargin = dp(activity, 6)
+                    }
+                )
+            }
             addView(
                 LinearLayout(activity).apply {
                     orientation = LinearLayout.HORIZONTAL

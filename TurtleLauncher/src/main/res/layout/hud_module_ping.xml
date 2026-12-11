@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One HUD module, one window: see HudModuleWindows in GameMenuViewWrapper. Splitting the old
+     single vertical layout into a file per module is what lets each one be moved on its own. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/ping_text"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/background_game_menu"
+    android:paddingHorizontal="@dimen/_6sdp"
+    android:paddingVertical="@dimen/_2sdp"
+    android:text="Ping: -- ms"
+    android:textColor="@android:color/white"
+    tools:ignore="HardcodedText" />
+

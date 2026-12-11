@@ -134,6 +134,8 @@ for key in (
     "menu_tuning_scale", "menu_tuning_opacity", "menu_tuning_position",
     "menu_tuning_reset_piece", "menu_tuning_reset_all", "menu_tuning_done",
     "menu_tuning_saved", "menu_tuning_not_running",
+    "hud_editor_hint", "hud_editor_done", "hud_editor_cancel",
+    "menu_tuning_drag_in_game", "menu_tuning_drag_in_game_desc",
 ):
     if f'name="{key}"' not in strings:
         errors.append(f"res/values/strings.xml: missing '{key}'")
@@ -141,23 +143,74 @@ for key in (
         errors.append(f"res/values-vi/strings.xml: missing '{key}'")
 
 # ── 6. The in-game HUD reads what the panel writes ──────────────────────────
+#
+# The first version of this feature arranged a layout the game could not reproduce: all twelve
+# modules still lived in one vertical LinearLayout in one window, so the settings preview drew
+# them apart and the game stacked them. The module registry below is what closed that gap, and
+# these assertions are what stop it from coming back.
 renderer = read(java / "com/endiq/turtlelauncher/ui/subassembly/view/GameMenuViewWrapper.kt")
-if "fun applyHudLayout" not in renderer:
-    errors.append(
-        "GameMenuViewWrapper.kt: the in-game HUD does not read the saved layout, so the panel "
-        "would arrange a layout that never appears in game"
-    )
+
+for needle, what in (
+    ("private fun buildHudWindows()",
+     "one floating window per module - without it the game cannot show what the panel arranges"),
+    ("FxDisplayMode.DisplayOnly",
+     "the windows not intercepting touches, so the game keeps taps that miss a module"),
+    ("private val moduleViews", "the live module views"),
+    ("private val moduleWindows", "the handle to move each module's window"),
+    ("HudModules.position(",
+     "a stored fraction being turned back into a screen position"),
+    ("fun openHudEditor()", "the in-game editor being reachable from the running menu"),
+):
+    if needle not in renderer:
+        errors.append(f"GameMenuViewWrapper.kt: missing {what} (`{needle}`)")
+
 if "MenuTuningModel.load()" not in renderer:
     errors.append("GameMenuViewWrapper.kt: the HUD never reads hudModulePositions")
+
+# Every module must have its own layout file: that file is the module.
+layout = res / "layout"
 for key in renderer_modules:
-    if f'"{key}" to R.id.' not in renderer:
-        errors.append(f"GameMenuViewWrapper.kt: module '{key}' has no view binding to lay out")
-# The honest note about the one-window limitation must survive: it is the difference between a
-# documented gap and a bug report.
-if "twelve modules live in one vertical" not in renderer:
+    module_layout = layout / f"hud_module_{key}.xml"
+    if not module_layout.is_file():
+        errors.append(f"res/layout/hud_module_{key}.xml is missing - the module has no window")
+    elif f"hud_module_{key}" not in renderer:
+        errors.append(f"GameMenuViewWrapper.kt: module '{key}' is not inflated from its layout")
+
+# The old limitation note must be gone now that the limitation is: leaving it would document a
+# bug that no longer exists, and would let a real regression hide behind it.
+if "twelve modules live in one vertical" in renderer:
     errors.append(
-        "GameMenuViewWrapper.kt: the note explaining that all modules share one window is gone - "
-        "either per-module windows now exist (update this check) or the limitation was forgotten"
+        "GameMenuViewWrapper.kt: the note about all modules sharing one window is stale - "
+        "per-module windows exist now"
+    )
+
+# (7.) The in-game editor itself: drag, absolute positioning, one settings write.
+editor = read(java / "com/endiq/turtlelauncher/utils/anim/HudLayoutEditor.kt")
+modules = read(java / "com/endiq/turtlelauncher/utils/anim/HudModules.kt")
+for needle, what in (
+    ("MotionEvent.ACTION_MOVE", "a module following the finger"),
+    ("window.move(", "the module's own window being moved"),
+    ("keepReachable", "a module being kept on screen"),
+    ("fun finish(save: Boolean)", "the drag being committed or discarded"),
+    ("setOnTouchListener(null)", "the editor removing its listener so the HUD stops eating taps"),
+):
+    if needle not in editor:
+        errors.append(f"HudLayoutEditor.kt: missing {what} (`{needle}`)")
+
+for needle, what in (
+    ("fun fraction(", "position -> stored fraction"),
+    ("fun position(", "stored fraction -> position"),
+    ("fun keepReachable(", "the on-screen guard"),
+    ("fun defaultStack(", "the upgrade path keeping the old column"),
+):
+    if needle not in modules:
+        errors.append(f"HudModules.kt: missing {what} (`{needle}`)")
+
+# storeMany: one settings write for a whole gesture, not one per module.
+if "fun storeMany(" not in model:
+    errors.append(
+        "MenuTuningModel.kt: storeMany is gone - the editor would rewrite the settings file once "
+        "per module and could leave half an arrangement on disk"
     )
 
 # The JVM test must stay away from anything that needs a Context: referencing AllSettings there
