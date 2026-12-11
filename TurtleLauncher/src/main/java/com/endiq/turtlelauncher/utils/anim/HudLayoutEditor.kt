@@ -11,7 +11,6 @@ import com.endiq.turtlelauncher.R
 import com.petterp.floatingx.assist.FxDisplayMode
 import com.petterp.floatingx.assist.FxGravity
 import com.petterp.floatingx.assist.helper.FxScopeHelper
-import com.petterp.floatingx.listener.control.IFxScopeControl
 import kotlin.math.abs
 
 /**
@@ -24,9 +23,10 @@ import kotlin.math.abs
  *
  * Touch is the whole risk in a HUD over a game, and it is handled in two layers:
  *
- *  - each window runs in [FxDisplayMode.DisplayOnly], so the container itself never intercepts;
- *  - only the module's own view carries the drag listener, and every other module is left
- *    non-clickable, so a tap on the game still goes to the game.
+ *  - the modules are plain views in the activity's content view, not floating windows, so they
+ *    do not sit in a clickable container that would swallow the game's touches;
+ *  - only the edited module's own view carries the drag listener, and the listener is removed
+ *    when the editor closes.
  *
  * A tap (as opposed to a drag) on a module ends editing, which is the escape hatch when the
  * buttons are hard to reach with a game running underneath.
@@ -88,7 +88,7 @@ object HudLayoutEditor {
         class Piece(
             val key: String,
             val view: View,
-            val window: IFxScopeControl,
+            val window: HudModuleHandle,
             val originX: Float,
             val originY: Float
         )
@@ -162,9 +162,9 @@ object HudLayoutEditor {
                             )
                             draggable.x = kept.first
                             draggable.y = kept.second
-                            // The container is in DisplayOnly mode, so this is the only thing
-                            // that moves the window; move() clamps to the screen for us.
-                            draggable.piece.window.move(draggable.x, draggable.y, false)
+                            // The module is a plain view, so assigning its position is all it
+                            // takes; keepReachable above has already kept it on screen.
+                            draggable.piece.window.moveTo(draggable.x, draggable.y)
                         }
                         true
                     }
@@ -172,7 +172,7 @@ object HudLayoutEditor {
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         if (dragging) {
                             dirty = true
-                            draggable.piece.window.move(draggable.x, draggable.y, false)
+                            draggable.piece.window.moveTo(draggable.x, draggable.y)
                         } else {
                             finish(save = true)
                         }
