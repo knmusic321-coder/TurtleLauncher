@@ -34,8 +34,15 @@ object HudModules {
         return (position / travel).coerceIn(0f, 1f)
     }
 
-    /** The inverse of [fraction]: where a stored value puts the module on this screen. */
+    /**
+     * The inverse of [fraction]: where a stored value puts the module on this screen.
+     *
+     * A screen with no size yet (before the first layout pass) gives 0, the same as [fraction]:
+     * with no screen there is no position, and inventing one would place a module against a
+     * window that has not been measured.
+     */
     fun position(fraction: Float, moduleSize: Float, screenSize: Float): Float {
+        if (screenSize <= 0f) return 0f
         val travel = (screenSize - moduleSize).coerceAtLeast(1f)
         return fraction.coerceIn(0f, 1f) * travel
     }
