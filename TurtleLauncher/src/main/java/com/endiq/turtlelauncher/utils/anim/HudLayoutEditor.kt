@@ -11,6 +11,7 @@ import com.endiq.turtlelauncher.R
 import com.petterp.floatingx.assist.FxDisplayMode
 import com.petterp.floatingx.assist.FxGravity
 import com.petterp.floatingx.assist.helper.FxScopeHelper
+import com.petterp.floatingx.listener.control.IFxScopeControl
 import kotlin.math.abs
 
 /**
