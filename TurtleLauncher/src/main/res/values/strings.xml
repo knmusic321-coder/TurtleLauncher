@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v43</string>
-    <string name="whats_new_feature_1">🛠 Advanced liquid glass no longer crashes</string>
-    <string name="whats_new_feature_1_desc">The sheet added the same row to its column twice, which Android refuses - so the screen closed the moment it opened. Fixed, and the check now fails if any row is ever added twice again.</string>
-    <string name="whats_new_feature_2">👆 The game responds again while the HUD is on</string>
-    <string name="whats_new_feature_2_desc">The HUD sat in floating windows whose container is always clickable, so it was an invisible sheet over the game that swallowed every tap. The modules are now plain views that do not take touches, so only the screenshot button and the ping readout react - everything else reaches the game.</string>
-    <string name="whats_new_feature_3">⏱ Readouts that actually update</string>
-    <string name="whats_new_feature_3_desc">The refresh loop could be started more than once, leaving several loops fighting over the same views. It is now started once per rebuild, and a rebuild cancels the previous one first.</string>
+    <string name="whats_new_version">v44</string>
+    <string name="whats_new_feature_1">📐 HUD module sizes now match in game</string>
+    <string name="whats_new_feature_1_desc">The tuning preview guessed each module\'s size while the game drew the real view, so a module looked one size in the panel and another in game. The preview now measures the same layout file the game inflates, and one scale factor is used everywhere - including in game, where text was previously resized by a different mechanism than everything else.</string>
+    <string name="whats_new_feature_2">📊 New module: Session Stats</string>
+    <string name="whats_new_feature_2_desc">This session\'s playtime, plus how many keys you pressed and how many clicks came through. It reports only what the launcher can really measure, so it will never show a number that is not true.</string>
+    <string name="whats_new_feature_3">🧭 The preview has the shape of the game screen</string>
+    <string name="whats_new_feature_3_desc">The preview used to shrink only horizontally, so a position dragged there landed somewhere slightly different in game. It now keeps the screen\'s aspect ratio, which means X/Y are the same fraction in both.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1561,6 +1561,11 @@
     <string name="setting_hud_ping_title">Network Ping</string>
     <string name="setting_hud_ping_desc">Shows connection latency (ms) to the current server.</string>
     <string name="setting_hud_screenshot_button_title">Screenshot Button</string>
+    <string name="setting_hud_session_stats_title">Session Stats</string>
+    <string name="hud_session_stats_time">Session: %1$s</string>
+    <string name="hud_session_stats_keys">Keys: %1$d</string>
+    <string name="hud_session_stats_clicks">Clicks: %1$d</string>
+    <string name="setting_hud_session_stats_desc">This session\'s playtime plus the number of key presses and clicks the launcher counted. Nothing is read from the game world.</string>
     <string name="setting_hud_screenshot_button_desc">Adds a one-tap screenshot shortcut to the in-game HUD.</string>
     <string name="setting_hud_module_scale_title">HUD Module Size</string>
     <string name="setting_hud_module_scale_desc">Scales the size of all in-game HUD modules.</string>

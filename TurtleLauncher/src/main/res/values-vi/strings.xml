@@ -1438,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v43</string>
-    <string name="whats_new_feature_1">🛠 Thông số nâng cao của liquid glass không còn văng</string>
-    <string name="whats_new_feature_1_desc">Bảng này thêm cùng một hàng vào cột hai lần, Android không cho phép — nên vừa mở là văng. Đã sửa, và từ giờ có kiểm tra tự động báo lỗi nếu một hàng bị thêm hai lần.</string>
-    <string name="whats_new_feature_2">👆 Bật HUD vẫn thao tác được trong game</string>
-    <string name="whats_new_feature_2_desc">HUD trước đây nằm trong cửa sổ nổi mà khung chứa luôn nhận chạm, thành một tấm vô hình phủ lên game nuốt mọi cú chạm. Giờ các mục là view thường, không nhận chạm, nên chỉ nút chụp màn hình và ô ping phản hồi — còn lại chạm tới được game.</string>
-    <string name="whats_new_feature_3">⏱ Số liệu cập nhật đúng</string>
-    <string name="whats_new_feature_3_desc">Vòng cập nhật có thể bị khởi động nhiều lần, để nhiều vòng cùng tranh nhau ghi vào một view. Giờ mỗi lần dựng lại chỉ có một vòng, và vòng cũ bị huỷ trước.</string>
+    <string name="whats_new_version">v44</string>
+    <string name="whats_new_feature_1">📐 Kích thước module HUD khớp với trong game</string>
+    <string name="whats_new_feature_1_desc">Khung xem trước đoán kích thước từng module trong khi game vẽ view thật, nên ngoài này một cỡ mà vô game lại một cỡ. Giờ khung xem trước đo đúng file layout mà game dùng, và chỉ có một hệ số tỉ lệ duy nhất — kể cả trong game, nơi chữ trước đây được phóng bằng cơ chế khác với các thành phần còn lại.</string>
+    <string name="whats_new_feature_2">📊 Module mới: Thống kê phiên chơi</string>
+    <string name="whats_new_feature_2_desc">Thời gian chơi của phiên này, số lần bấm phím và số click. Chỉ báo những gì launcher thật sự đo được, nên sẽ không bao giờ hiện một con số không đúng.</string>
+    <string name="whats_new_feature_3">🧭 Khung xem trước có đúng hình dạng màn hình game</string>
+    <string name="whats_new_feature_3_desc">Trước đây khung xem trước chỉ thu nhỏ theo chiều ngang, nên kéo một module ở đây thì vô game lại lệch một chút. Giờ nó giữ đúng tỉ lệ màn hình, nghĩa là X/Y là cùng một tỉ lệ ở cả hai bên.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1494,6 +1494,11 @@
     <string name="setting_hud_ping_title">Ping mạng</string>
     <string name="setting_hud_ping_desc">Hiện độ trễ kết nối (ms) tới máy chủ hiện tại.</string>
     <string name="setting_hud_screenshot_button_title">Nút chụp màn hình</string>
+    <string name="setting_hud_session_stats_title">Thống kê phiên chơi</string>
+    <string name="hud_session_stats_time">Phiên: %1$s</string>
+    <string name="hud_session_stats_keys">Phím: %1$d</string>
+    <string name="hud_session_stats_clicks">Click: %1$d</string>
+    <string name="setting_hud_session_stats_desc">Thời gian chơi của phiên này cùng số lần bấm phím và click mà launcher đếm được. Không đọc gì từ thế giới trong game.</string>
     <string name="setting_hud_screenshot_button_desc">Thêm lối tắt chụp màn hình một chạm vào HUD trong game.</string>
     <string name="setting_hud_module_scale_title">Kích thước mô-đun HUD</string>
     <string name="setting_hud_module_scale_desc">Điều chỉnh kích thước mọi mô-đun HUD trong game.</string>

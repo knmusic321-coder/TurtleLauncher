@@ -99,9 +99,46 @@ object HudModules {
         return start + offset
     }
 
+    /**
+     * The layout a module is inflated from.
+     *
+     * Kept here, next to the order, so the renderer and the tuning panel cannot disagree about
+     * which layout a key means: the panel measures the same file the game inflates, which is what
+     * makes the preview's proportions the game's proportions.
+     */
+    fun layoutOf(key: String): Int? = when (key) {
+        "fps" -> com.endiq.turtlelauncher.R.layout.hud_module_fps
+        "memory" -> com.endiq.turtlelauncher.R.layout.hud_module_memory
+        "cps" -> com.endiq.turtlelauncher.R.layout.hud_module_cps
+        "system_resources" -> com.endiq.turtlelauncher.R.layout.hud_module_system_resources
+        "time" -> com.endiq.turtlelauncher.R.layout.hud_module_time
+        "stopwatch" -> com.endiq.turtlelauncher.R.layout.hud_module_stopwatch
+        "playtime" -> com.endiq.turtlelauncher.R.layout.hud_module_playtime
+        "keystrokes" -> com.endiq.turtlelauncher.R.layout.hud_module_keystrokes
+        "mousestrokes" -> com.endiq.turtlelauncher.R.layout.hud_module_mousestrokes
+        "ping" -> com.endiq.turtlelauncher.R.layout.hud_module_ping
+        "ram_graph" -> com.endiq.turtlelauncher.R.layout.hud_module_ram_graph
+        "screenshot" -> com.endiq.turtlelauncher.R.layout.hud_module_screenshot
+        "session_stats" -> com.endiq.turtlelauncher.R.layout.hud_module_session_stats
+        else -> null
+    }
+
+    /**
+     * The display the game renders into, which is not necessarily the launcher's window.
+     *
+     * [net.endiq.launcher.Tools.getDisplayMetrics] already knows the rules - real metrics on R+,
+     * and the notch subtracted unless the user asked to ignore it. The HUD, the tuning preview and
+     * the stored fractions all have to agree on one number, so they all ask here.
+     */
+    fun screenMetrics(context: android.content.Context): android.util.DisplayMetrics {
+        val activity = context as? com.endiq.turtlelauncher.ui.activity.BaseActivity
+        return if (activity != null) net.endiq.launcher.Tools.getDisplayMetrics(activity)
+        else context.resources.displayMetrics
+    }
+
     /** The stored key for each module, in the order they are stacked before any dragging. */
     val ORDER = listOf(
         "fps", "memory", "cps", "system_resources", "time", "stopwatch", "playtime",
-        "keystrokes", "mousestrokes", "ping", "ram_graph", "screenshot"
+        "keystrokes", "mousestrokes", "ping", "ram_graph", "screenshot", "session_stats"
     )
 }
