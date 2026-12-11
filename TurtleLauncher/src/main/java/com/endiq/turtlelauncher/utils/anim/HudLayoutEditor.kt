@@ -131,7 +131,6 @@ object HudLayoutEditor {
             var dragging = false
             val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
 
-            view.setTag(R.id.hud_editor_tag, true)
             view.setOnTouchListener { touched, event ->
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
@@ -234,13 +233,15 @@ object HudLayoutEditor {
             }
 
             // DisplayOnly: the bar must not block the game or the modules around it.
-            bar = FxScopeHelper.Builder().apply {
+            val scope = FxScopeHelper.Builder().apply {
                 setLayoutView(barView)
                 setGravity(FxGravity.BOTTOM_OR_CENTER)
                 setEnableEdgeAdsorption(false)
                 setEnableAnimation(false)
                 setDisplayMode(FxDisplayMode.DisplayOnly)
-            }.build().toControl(context).apply { show() }
+            }.build().toControl(context)
+            scope.show()
+            bar = scope
         }
 
         fun finish(save: Boolean) {
@@ -252,7 +253,6 @@ object HudLayoutEditor {
                 // The listener is what makes a module swallow touches; it must not survive the
                 // editor, or the HUD would keep eating taps aimed at the game.
                 draggable.piece.view.setOnTouchListener(null)
-                draggable.piece.view.setTag(R.id.hud_editor_tag, null)
             }
             if (save && dirty) {
                 val metrics = context.resources.displayMetrics
