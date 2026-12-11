@@ -53,7 +53,14 @@ assert "if (paused || disposed || !view.isAttachedToWindow) return" not in wrapp
 task = wrapper.index("override fun run()")
 task_body = wrapper[task:wrapper.index("handler.postDelayed(this, interval)", task)]
 assert "if (disposed) return" in task_body
-assert wrapper.count("runCatching { updateInfoText() }") >= 2, \
+# The reads moved from one shared layout into a per-module pass (refreshModules), because each HUD
+# module is its own window now. The guard has to follow them: a single failing widget read must
+# still not kill the timer, and the timer must still always reschedule.
+assert wrapper.count("runCatching { refreshModules() }") >= 1, \
     "HUD updates must be guarded so one failing widget read cannot kill the HUD"
+assert wrapper.count("runCatching { tick() }") >= 1, \
+    "the per-module read pass must be guarded as a whole"
+assert "if (disposed) return" in wrapper[wrapper.index("override fun run()"):
+                                         wrapper.index("handler.postDelayed(this, interval)")]
 
 print("UI lifecycle guards passed: no Glide/bind work for a destroyed activity; HUD loop self-heals")

@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v41</string>
-    <string name="whats_new_feature_1">🎯 Arrange the in-game menu by touch</string>
-    <string name="whats_new_feature_1_desc">Layout tuning \u2192 Adjust in the game menu now opens a preview of the menu instead of a list of offset sliders. Pick a piece, then drag it where you want it and pinch to resize: the piece moves under your finger, and the X / Y readout moves with it. A search-free switch beside each name takes that piece off the screen.</string>
-    <string name="whats_new_feature_2">🗂 One tab per surface</string>
-    <string name="whats_new_feature_2_desc">The twelve HUD modules and the menu island with its five group chips each have their own tab, so you are never scrolling past the other screen to find the one you are arranging.</string>
-    <string name="whats_new_feature_3">💾 Saved where the game can read it</string>
-    <string name="whats_new_feature_3_desc">The layout is stored as fractions of the screen, so it survives a rotation or a different phone, and it lands in the launcher settings file — which means a settings backup now carries your menu layout with it.</string>
+    <string name="whats_new_version">v42</string>
+    <string name="whats_new_feature_1">🎯 Every HUD module is now its own piece</string>
+    <string name="whats_new_feature_1_desc">The HUD used to be one block: twelve readouts stacked in a single window, movable only as a whole. That is why the layout arranged in Settings never matched the game. Each module now has its own window, so it can be dragged wherever you want it and the game shows exactly what Settings arranged.</string>
+    <string name="whats_new_feature_2">✋ Drag the real modules, in the game</string>
+    <string name="whats_new_feature_2_desc">Hold the menu handle, then choose "Drag on screen in game": every module can be dragged on its own over the running game, at its real size. Tap a module or press Done to finish. Positions are stored as fractions of the screen, so a layout arranged here comes back correctly after a rotation or on another phone.</string>
+    <string name="whats_new_feature_3">🪟 Liquid glass advanced settings: two panes</string>
+    <string name="whats_new_feature_3_desc">The preview and the parameters now sit side by side and are visible at the same time, so a value can be judged against the pane as it changes. The parameter column has empty space above and below its sliders, and a slider keeps its own gesture, so scrolling the list no longer changes the wrong value.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1953,6 +1953,7 @@
     <string name="liquid_glass_gloss">Gloss</string>
     <string name="liquid_glass_reflection">Background reflection</string>
     <string name="liquid_glass_preview">Live preview - the real pane, redrawn as you drag</string>
+    <string name="liquid_glass_source">Source image (what the glass is bending)</string>
     <string name="appearance_paused_by_glass">Paused while liquid glass is on</string>
 
     <!-- Layout tuning (group 16): the layout is arranged on the screen itself. -->
@@ -1983,6 +1984,11 @@
          offset sliders. Every string here is chrome the panel itself renders. -->
     <string name="menu_tuning_tab_hud">HUD Modules (%1$d)</string>
     <string name="menu_tuning_tab_menu">Game menu (%1$d)</string>
+    <string name="hud_editor_hint">Drag a module to move it · tap one to finish</string>
+    <string name="hud_editor_done">Done</string>
+    <string name="hud_editor_cancel">Cancel</string>
+    <string name="menu_tuning_drag_in_game">Drag on screen in game</string>
+    <string name="menu_tuning_drag_in_game_desc">Opens the editor over the game: each module is dragged on its own</string>
     <string name="menu_tuning_title">Arrange the in-game menu</string>
     <string name="menu_tuning_desc">Pick a piece on the right, then drag or pinch it inside the preview. Turn its switch off to take it off the screen.</string>
     <string name="menu_tuning_preview_title">Preview</string>

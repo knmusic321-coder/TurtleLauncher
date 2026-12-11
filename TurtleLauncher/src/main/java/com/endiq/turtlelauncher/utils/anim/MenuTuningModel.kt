@@ -143,12 +143,25 @@ object MenuTuningModel {
     const val MAX_ALPHA = 1.0f
 
     /** Keeps a stored value usable even when the file was hand-edited or written by a bug. */
+    /**
+     * Keeps a placement usable without moving it.
+     *
+     * [x] and [y] are deliberately **not** clamped to 0..1 any more. They still mean "fraction of
+     * the screen", but a HUD module is no longer drawn inside the preview - it is placed by the
+     * in-game editor at an absolute position and then stored as that fraction, and a module near
+     * the right or bottom edge can round to slightly past 1. Clamping would snap it back a few
+     * pixels on every reopen, which is exactly the "settings do not match the game" complaint.
+     * The absolute range is bounded instead, and the editor clamps to the screen it actually has.
+     */
     fun sanitize(placement: Placement): Placement = Placement(
-        x = placement.x.finite().coerceIn(0f, 1f),
-        y = placement.y.finite().coerceIn(0f, 1f),
+        x = placement.x.finite().coerceIn(-MAX_FRACTION, MAX_FRACTION),
+        y = placement.y.finite().coerceIn(-MAX_FRACTION, MAX_FRACTION),
         scale = placement.scale.finite().coerceIn(MIN_SCALE, MAX_SCALE),
         alpha = placement.alpha.finite().coerceIn(MIN_ALPHA, MAX_ALPHA)
     )
+
+    /** Hard bound on a stored fraction: anything past this is a corrupt value, not a position. */
+    private const val MAX_FRACTION = 4f
 
     private fun Float.finite(): Float = if (isNaN() || isInfinite()) 0f else this
 
@@ -260,6 +273,23 @@ object MenuTuningModel {
     fun store(key: String, placement: Placement, unit: StringSettingUnit = AllSettings.hudModulePositions) {
         val next = load().toMutableMap()
         next[key] = sanitize(placement)
+        unit.put(encode(next)).save()
+    }
+
+    /**
+     * Saves several pieces at once.
+     *
+     * The in-game editor moves every module in one gesture, and writing each one separately would
+     * rewrite the whole settings file once per piece - and, worse, a failure halfway through
+     * would leave half an arrangement on disk. One encode, one write.
+     */
+    fun storeMany(
+        placements: Map<String, Placement>,
+        unit: StringSettingUnit = AllSettings.hudModulePositions
+    ) {
+        if (placements.isEmpty()) return
+        val next = load().toMutableMap()
+        placements.forEach { (key, placement) -> next[key] = sanitize(placement) }
         unit.put(encode(next)).save()
     }
 

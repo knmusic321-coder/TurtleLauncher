@@ -773,6 +773,25 @@ object LayoutTuning {
         MenuTuningPanel.show(activity)
     }
 
+    /**
+     * The in-game entry point: hand over to the editor that drags the real windows.
+     *
+     * Two panels for one feature is deliberate. Settings can be opened with no game running, where
+     * there is nothing to drag - the preview is the only thing that can show a layout there. From
+     * inside a game the exact editor is better in every way, and it is the only one that can make
+     * the settings and the screen agree, because it moves the windows the game actually draws.
+     */
+    @JvmStatic
+    fun openGameMenuInGame(activity: Activity) {
+        val host = GameMenuHost.current
+        if (host == null) {
+            // No wrapper alive (the menu was opened outside a game): the preview still works.
+            MenuTuningPanel.show(activity)
+            return
+        }
+        MenuTuningPanel.show(activity) { host.openHudEditor() }
+    }
+
     /** Master switch: off means no hold-to-tune listener and no editor anywhere. */
     private fun enabled(context: Context) = AllSettings.directLayoutEditing.getValue()
 

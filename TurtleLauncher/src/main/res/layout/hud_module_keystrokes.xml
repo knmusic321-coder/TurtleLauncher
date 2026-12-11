@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keystrokes: WASD cluster + Space bar, each key coloured while held. Its own window, so it can
+     sit away from the readouts instead of being one row in a shared column. -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/keystrokes_block"
+    android:layout_width="@dimen/_84sdp"
+    android:layout_height="@dimen/_56sdp">
+
+    <TextView
+        android:id="@+id/key_w"
+        android:layout_width="@dimen/_24sdp"
+        android:layout_height="@dimen/_24sdp"
+        android:layout_centerHorizontal="true"
+        android:background="@drawable/background_game_menu"
+        android:gravity="center"
+        android:text="W"
+        android:textColor="@android:color/white"
+        android:textSize="10sp"
+        tools:ignore="HardcodedText" />
+
+    <TextView
+        android:id="@+id/key_a"
+        android:layout_width="@dimen/_24sdp"
+        android:layout_height="@dimen/_24sdp"
+        android:layout_below="@id/key_w"
+        android:layout_alignParentStart="true"
+        android:layout_marginTop="2dp"
+        android:background="@drawable/background_game_menu"
+        android:gravity="center"
+        android:text="A"
+        android:textColor="@android:color/white"
+        android:textSize="10sp"
+        tools:ignore="HardcodedText" />
+
+    <TextView
+        android:id="@+id/key_s"
+        android:layout_width="@dimen/_24sdp"
+        android:layout_height="@dimen/_24sdp"
+        android:layout_below="@id/key_w"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="2dp"
+        android:background="@drawable/background_game_menu"
+        android:gravity="center"
+        android:text="S"
+        android:textColor="@android:color/white"
+        android:textSize="10sp"
+        tools:ignore="HardcodedText" />
+
+    <TextView
+        android:id="@+id/key_d"
+        android:layout_width="@dimen/_24sdp"
+        android:layout_height="@dimen/_24sdp"
+        android:layout_below="@id/key_w"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="2dp"
+        android:background="@drawable/background_game_menu"
+        android:gravity="center"
+        android:text="D"
+        android:textColor="@android:color/white"
+        android:textSize="10sp"
+        tools:ignore="HardcodedText" />
+
+    <TextView
+        android:id="@+id/key_space"
+        android:layout_width="@dimen/_84sdp"
+        android:layout_height="@dimen/_16sdp"
+        android:layout_below="@id/key_a"
+        android:layout_marginTop="2dp"
+        android:background="@drawable/background_game_menu"
+        android:gravity="center"
+        android:text="SPACE"
+        android:textColor="@android:color/white"
+        android:textSize="8sp"
+        tools:ignore="HardcodedText" />
+
+</RelativeLayout>

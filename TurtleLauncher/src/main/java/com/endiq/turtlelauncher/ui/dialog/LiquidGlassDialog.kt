@@ -97,16 +97,28 @@ object LiquidGlassDialog {
                 colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false)
         )
 
-        // ── The live pane, in its own frame and outside the scroll view. ─────
-        val previewHolder = LinearLayout(activity).apply {
+        // ── Two panes, side by side and on screen at the same time. ──────────
+        //
+        // The pane used to sit above one long list, so the preview was always visible but the
+        // sliders ran off the bottom; the list could also be scrolled by starting the drag on a
+        // slider, which is how the wrong parameter got changed. Splitting the sheet in two fixes
+        // both: the preview keeps its own left column (it never scrolls), and the right column
+        // scrolls within a box that has empty padding above and below its sliders, so a drag can
+        // start on bare glass instead of on a thumb.
+        val body = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(activity, 12), 0, 0)
+        }
+
+        val previewColumn = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             background = activity.getDrawable(R.drawable.background_liquid_island)
             setPadding(dp(activity, 16), dp(activity, 12), dp(activity, 16), dp(activity, 12))
+            addView(
+                text(activity, activity.getString(R.string.liquid_glass_preview),
+                    colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false)
+            )
         }
-        previewHolder.addView(
-            text(activity, activity.getString(R.string.liquid_glass_preview),
-                colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false)
-        )
         val demo = demo(activity)
         val slice = RectF(0f, 0f, demo.width.toFloat(), demo.height.toFloat())
         val preview = View(activity).apply {
@@ -114,14 +126,29 @@ object LiquidGlassDialog {
                 demo, slice, GlassPaneDrawable.spec(dp(activity, 60).toFloat(), dp(activity, 24).toFloat())
             )
         }
-        previewHolder.addView(preview, LinearLayout.LayoutParams(MATCH, dp(activity, 116)).apply {
+        previewColumn.addView(preview, LinearLayout.LayoutParams(MATCH, 0, 1f).apply {
             topMargin = dp(activity, 8)
         })
-        sheet.addView(previewHolder, LinearLayout.LayoutParams(MATCH, WRAP).apply {
-            topMargin = dp(activity, 12)
+        // The same picture the pane refracts, small and unfiltered, so there is something to
+        // compare the glass against on a device where the preview ends up tall and thin.
+        val reference = android.widget.ImageView(activity).apply {
+            setImageBitmap(demo)
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            alpha = 0.9f
+        }
+        previewColumn.addView(
+            text(activity, activity.getString(R.string.liquid_glass_source),
+                colors.onSurfaceVariantSummary, MiuixTheme.TypeScale.CAPTION.sizeSp, false),
+            LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(activity, 10) }
+        )
+        previewColumn.addView(reference, LinearLayout.LayoutParams(MATCH, dp(activity, 54)).apply {
+            topMargin = dp(activity, 4)
+        })
+        body.addView(previewColumn, LinearLayout.LayoutParams(0, MATCH, 1f).apply {
+            marginEnd = dp(activity, 12)
         })
 
-        // ── Everything that only has to be scrolled: the switch and the sliders. ──
+        // ── Right column: the switch and the sliders, scrolled on its own. ─────
         val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
 
         val toggle = MiuixSwitch(activity).apply { isChecked = enabled }
@@ -144,11 +171,15 @@ object LiquidGlassDialog {
 
         val previewRadius = dp(activity, 24).toFloat()
         val repaint = {
+            // The pane is not square any more: it fills a tall column, and the spec is built from
+            // the shorter side so the lens curvature stays correct at any shape.
             val side = minOf(
-                preview.width.takeIf { it > 0 } ?: dp(activity, 280),
-                preview.height.takeIf { it > 0 } ?: dp(activity, 116)
+                preview.width.takeIf { it > 0 } ?: dp(activity, 240),
+                preview.height.takeIf { it > 0 } ?: dp(activity, 300)
             )
-            preview.background = GlassPaneDrawable(demo, slice, spec(knobs, side.toFloat(), previewRadius, reduceTransparency))
+            preview.background = GlassPaneDrawable(
+                demo, slice, spec(knobs, side.toFloat(), previewRadius, reduceTransparency)
+            )
         }
         repaint()
 
@@ -173,10 +204,14 @@ object LiquidGlassDialog {
         reduceRow.setOnClickListener { reduceToggle.isChecked = !reduceToggle.isChecked }
         column.addView(reduceRow)
 
+        column.addView(reduceRow)
+
+        // Breathing room at the top of the scroll content, so the first slider can be dragged
+        // downward without the list grabbing the gesture instead. This is the "leave a little
+        // empty space" the sliders need to be findable without changing the wrong one.
+        column.addView(View(activity), LinearLayout.LayoutParams(MATCH, dp(activity, 18)))
+
         knobs.forEach { knob ->
-            // Each parameter lives in its own frosted card: large rounded corners, generous
-            // padding and a faint glass surface, so a long list of sliders reads as a stack of
-            // glass tiles rather than one flat wall of controls.
             val row = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 background = activity.getDrawable(R.drawable.background_liquid_chip)
@@ -202,13 +237,20 @@ object LiquidGlassDialog {
                     knob.draft = knob.spec.min +
                         (knob.spec.max - knob.spec.min) * (progress / 100f)
                     value.text = knob.text()
-                    // The pane in its own frame is re-rendered from the draft right away.
+                    // The pane in the other column is re-rendered from the draft right away.
                     repaint()
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
                 override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
             })
+            // A press on the slider must reach the slider, not start a scroll of the column -
+            // otherwise a long flick over a thumb scrolls the list and changes nothing, or worse,
+            // changes the next slider when the finger lands.
+            slider.setOnTouchListener { view, _ ->
+                view.parent.requestDisallowInterceptTouchEvent(true)
+                false
+            }
 
             row.addView(header)
             row.addView(slider, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -217,11 +259,20 @@ object LiquidGlassDialog {
             })
         }
 
+        // And the same breathing room at the end, so the last slider is not pinned to the edge.
+        column.addView(View(activity), LinearLayout.LayoutParams(MATCH, dp(activity, 18)))
+
         val scroll = ScrollView(activity).apply {
             isVerticalScrollBarEnabled = false
+            // Fading edges say "there is more below" without a scrollbar over the glass.
+            isFillViewport = true
             addView(column)
         }
-        sheet.addView(scroll, LinearLayout.LayoutParams(MATCH, 0, 1f))
+        sheet.addView(
+            body,
+            LinearLayout.LayoutParams(MATCH, 0, 1f)
+        )
+        body.addView(scroll, LinearLayout.LayoutParams(0, MATCH, 1f))
 
         val actions = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL

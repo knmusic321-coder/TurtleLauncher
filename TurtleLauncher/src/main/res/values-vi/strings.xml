@@ -1438,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v41</string>
-    <string name="whats_new_feature_1">🎯 Sắp menu trong game bằng tay</string>
-    <string name="whats_new_feature_1_desc">Chỉnh bố cục \u2192 Chỉnh trực tiếp trong menu trong game giờ mở khung xem trước của menu thay vì danh sách thanh trượt lệch. Chọn một mục, rồi kéo tới chỗ muốn đặt và chụm hai ngón để đổi kích thước: mục đó di chuyển theo ngón tay, và dòng X / Y chạy theo cùng. Công tắc cạnh mỗi tên đưa mục đó ra khỏi màn hình.</string>
-    <string name="whats_new_feature_2">🗂 Mỗi bề mặt một tab</string>
-    <string name="whats_new_feature_2_desc">Mười hai mục HUD và menu island cùng năm chip nhóm có tab riêng, nên bạn không phải cuộn qua màn hình còn lại để tìm đúng mục đang chỉnh.</string>
-    <string name="whats_new_feature_3">💾 Lưu ở nơi game đọc được</string>
-    <string name="whats_new_feature_3_desc">Bố cục được lưu theo tỉ lệ màn hình, nên đổi chiều xoay hay đổi máy vẫn đúng, và nằm trong tệp cài đặt của launcher — nghĩa là bản sao lưu cài đặt giờ mang theo cả bố cục menu của bạn.</string>
+    <string name="whats_new_version">v42</string>
+    <string name="whats_new_feature_1">🎯 Mỗi mục HUD giờ là một khối riêng</string>
+    <string name="whats_new_feature_1_desc">Trước đây HUD là một khối: mười hai mục xếp trong một cửa sổ duy nhất, chỉ dời được cả cụm. Đó là lý do bố cục chỉnh trong Cài đặt không bao giờ khớp với trong game. Giờ mỗi mục có cửa sổ riêng, nên kéo được tới bất kỳ đâu và trong game hiện đúng như những gì Cài đặt đã sắp.</string>
+    <string name="whats_new_feature_2">✋ Kéo chính các mục, ngay trong game</string>
+    <string name="whats_new_feature_2_desc">Giữ tay cầm của menu rồi chọn "Kéo trực tiếp trong game": từng mục được kéo riêng ngay trên game đang chạy, đúng kích thước thật. Chạm vào một mục hoặc bấm Xong để kết thúc. Vị trí lưu theo tỉ lệ màn hình nên bố cục vẫn đúng sau khi xoay máy hay đổi điện thoại.</string>
+    <string name="whats_new_feature_3">🪟 Liquid glass nâng cao: hai bảng</string>
+    <string name="whats_new_feature_3_desc">Khung xem trước và phần thông số giờ nằm cạnh nhau và hiện cùng lúc, nên nhìn được tấm kính đổi ngay khi kéo. Cột thông số chừa khoảng trống trên và dưới các thanh trượt, và thanh trượt giữ riêng thao tác của nó, nên cuộn danh sách không còn làm đổi nhầm thông số.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1878,6 +1878,7 @@
     <string name="liquid_glass_gloss">Ánh bóng</string>
     <string name="liquid_glass_reflection">Phản xạ nền</string>
     <string name="liquid_glass_preview">Xem trước trực tiếp - đúng tấm kính thật, đổi ngay khi kéo</string>
+    <string name="liquid_glass_source">Ảnh gốc (thứ mà tấm kính đang bẻ cong)</string>
     <string name="appearance_paused_by_glass">Tạm dừng khi bật liquid glass</string>
 
     <!-- Tùy chỉnh bố cục (nhóm 16): chỉnh ngay trên màn hình. -->
@@ -1906,6 +1907,11 @@
     <!-- Chỉnh trực tiếp trong menu trong game: bảng điều chỉnh bằng thao tác trực tiếp. -->
     <string name="menu_tuning_tab_hud">HUD Modules (%1$d)</string>
     <string name="menu_tuning_tab_menu">Menu trong game (%1$d)</string>
+    <string name="hud_editor_hint">Kéo một mục để dời chỗ · chạm vào một mục để xong</string>
+    <string name="hud_editor_done">Xong</string>
+    <string name="hud_editor_cancel">Hủy</string>
+    <string name="menu_tuning_drag_in_game">Kéo trực tiếp trong game</string>
+    <string name="menu_tuning_drag_in_game_desc">Mở trình chỉnh ngay trên game: mỗi mục được kéo riêng</string>
     <string name="menu_tuning_title">Sắp xếp menu trong game</string>
     <string name="menu_tuning_desc">Chọn một mục ở bên phải, rồi kéo hoặc chụm hai ngón để chỉnh nó ngay trong khung xem trước. Tắt công tắc để bỏ mục đó khỏi màn hình.</string>
     <string name="menu_tuning_preview_title">Xem trước</string>

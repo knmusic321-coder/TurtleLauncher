@@ -14,6 +14,7 @@ import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.NewbieGuideUtils
 import com.endiq.turtlelauncher.utils.file.FileTools.Companion.formatFileSize
 import com.endiq.turtlelauncher.utils.platform.MemoryUtils
+import com.petterp.floatingx.assist.FxDisplayMode
 import com.petterp.floatingx.assist.FxGravity
 import com.petterp.floatingx.assist.helper.FxScopeHelper
 import com.petterp.floatingx.listener.IFxViewLifecycle
@@ -30,6 +31,7 @@ import android.os.SystemClock
 import android.app.ActivityManager
 import android.content.Context
 import com.endiq.turtlelauncher.feature.turtle.HudRefreshPolicy
+import com.endiq.turtlelauncher.utils.anim.HudModules
 
 class GameMenuViewWrapper @JvmOverloads constructor(
     private val activity: Activity,
@@ -89,9 +91,30 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     private var buttonVisible: Boolean = false
 
     private var buttonScopeFx: IFxScopeControl? = null
-    private var hudScopeFx: IFxScopeControl? = null
+
+    /**
+     * One floating window per HUD module.
+     *
+     * Each module is inflated from its own small layout and owns one window, which is what makes
+     * the twelve modules independent: they can sit anywhere, and the in-game editor can drag one
+     * without touching the others. Before this, all twelve lived in one vertical `LinearLayout` in
+     * one window, so the settings preview could draw them apart while the game always stacked
+     * them - the mismatch this class used to document as a limitation.
+     *
+     * Touch is the cost, and it is paid twice: every window runs in [FxDisplayMode.DisplayOnly] so
+     * its container never intercepts a gesture, and a module is only left clickable when it does
+     * something (screenshot, ping target). Everything else passes taps through to the game.
+     */
+    private val moduleViews = LinkedHashMap<String, View>()
+    private val moduleWindows = LinkedHashMap<String, IFxScopeControl>()
+
+    /** The live menu, so the tuning panel can offer the editor while a game is running. */
+    private val hostBridge = object : com.endiq.turtlelauncher.utils.anim.GameMenuHost.Host {
+        override fun openHudEditor() = this@GameMenuViewWrapper.openHudEditor()
+    }
 
     init {
+        com.endiq.turtlelauncher.utils.anim.GameMenuHost.current = hostBridge
         refreshState()
         thinkForButtonVisibility()
         if (showInfo && !paused && !disposed) thinkForHudVisibility()
@@ -113,21 +136,165 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         }.build().toControl(activity)
     }
 
-    private fun getHudWindow(): IFxScopeControl {
-        return FxScopeHelper.Builder().apply {
-            setLayout(R.layout.view_game_info_hud)
-            setEnableEdgeAdsorption(false)
-            addViewLifecycle(object : IFxViewLifecycle {
-                override fun initView(holder: FxViewHolder) {
-                    updateInfoText(holder.view)
-                }
+    /** Layout id per module. One file per module: that file *is* the module. */
+    private fun moduleLayout(key: String): Int = when (key) {
+        "fps" -> R.layout.hud_module_fps
+        "memory" -> R.layout.hud_module_memory
+        "cps" -> R.layout.hud_module_cps
+        "system_resources" -> R.layout.hud_module_system_resources
+        "time" -> R.layout.hud_module_time
+        "stopwatch" -> R.layout.hud_module_stopwatch
+        "playtime" -> R.layout.hud_module_playtime
+        "keystrokes" -> R.layout.hud_module_keystrokes
+        "mousestrokes" -> R.layout.hud_module_mousestrokes
+        "ping" -> R.layout.hud_module_ping
+        "ram_graph" -> R.layout.hud_module_ram_graph
+        else -> R.layout.hud_module_screenshot
+    }
 
-                override fun detached(view: View) {
-                    cancelInfoTimer()
-                }
-            })
-            setGravity(getHudGravity())
-        }.build().toControl(activity)
+    /**
+     * Builds (or rebuilds) one window per enabled module.
+     *
+     * A rebuild rather than a visibility toggle, because a module's window only exists while the
+     * module is on: toggling views inside one shared layout was what let a module be "off" in
+     * Settings and still drawn in the game.
+     */
+    private fun buildHudWindows() {
+        moduleWindows.values.forEach { it.cancel() }
+        moduleWindows.clear()
+        moduleViews.clear()
+
+        hudPlacements = runCatching {
+            com.endiq.turtlelauncher.utils.anim.MenuTuningModel.load()
+        }.getOrDefault(emptyMap())
+
+        // Only these two do something when tapped; the rest must stay transparent to touches.
+        val interactive = setOf("screenshot", "ping")
+        for (key in HudModules.ORDER) {
+            if (!isModuleEnabled(key)) continue
+            val view = activity.layoutInflater.inflate(moduleLayout(key), null)
+            if (key !in interactive) {
+                view.isClickable = false
+                view.isLongClickable = false
+                view.isFocusable = false
+                view.isFocusableInTouchMode = false
+            }
+            view.alpha = groupAlpha() * moduleAlpha(key)
+            applyModuleScale(key, view)
+            moduleViews[key] = view
+
+            val window = FxScopeHelper.Builder().apply {
+                setLayoutView(view)
+                setGravity(FxGravity.LEFT_OR_TOP)
+                setEnableEdgeAdsorption(false)
+                setEnableAnimation(false)
+                setDisplayMode(FxDisplayMode.DisplayOnly)
+            }.build().toControl(activity)
+            moduleWindows[key] = window
+            window.show()
+            // Placed after a layout pass, not here: a stored position is a fraction of the screen
+            // minus the module's own size, and a view that has never been laid out has no size
+            // yet - measuring it as zero would put every module slightly off its edge.
+            view.post { place(key) }
+        }
+        bindModules()
+    }
+
+    private fun isModuleEnabled(key: String): Boolean = when (key) {
+        "fps" -> showFPS
+        "memory" -> showMemory
+        "cps" -> showCps
+        "system_resources" -> showSystemResources
+        "time" -> showTime
+        "stopwatch" -> showStopwatch
+        "playtime" -> showPlaytime
+        "keystrokes" -> showKeystrokes
+        "mousestrokes" -> showMousestrokes
+        "ping" -> showPing
+        "ram_graph" -> showRamGraph
+        else -> showScreenshotButton
+    }
+
+    /** Group opacity from Advanced appearance, multiplied by the module's own. */
+    private fun groupAlpha(): Float = AllSettings.hudAlpha.getValue().toFloat() / 100f
+
+    private fun moduleAlpha(key: String): Float = hudPlacements[key]?.alpha ?: 1f
+
+    private fun moduleScale(key: String): Float = hudPlacements[key]?.scale ?: 1f
+
+    private fun applyModuleScale(key: String, view: View) {
+        val scale = moduleScale(key)
+        if (view is TextView) {
+            // Resized from the px size the layout chose, not re-set in sp: converting again would
+            // apply this device's font scale twice and shrink the HUD on every refresh.
+            val base = hudBaseTextSizes.getOrPut(view.id) { view.textSize }
+            view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, base * scale)
+        } else {
+            view.scaleX = scale
+            view.scaleY = scale
+        }
+    }
+
+    /**
+     * Where a module goes.
+     *
+     * The stored value is a fraction of the screen minus the module's own size, so a module parked
+     * on the right edge stores 1.0 and returns to that edge on a different screen. A module with
+     * nothing stored falls back to the slot it had in the old stacked column, which is what keeps
+     * the HUD unchanged for someone who never opened the editor.
+     */
+    private fun positionX(key: String, view: View): Float {
+        val screen = activity.resources.displayMetrics.widthPixels.toFloat()
+        val stored = hudPlacements[key]
+        val width = view.measuredWidth.takeIf { it > 0 }?.toFloat() ?: view.width.toFloat()
+        return if (stored == null) defaultX(width, screen)
+        else HudModules.position(stored.x, width, screen)
+    }
+
+    private fun positionY(key: String, view: View): Float {
+        val screen = activity.resources.displayMetrics.heightPixels.toFloat()
+        val stored = hudPlacements[key]
+        val height = view.measuredHeight.takeIf { it > 0 }?.toFloat() ?: view.height.toFloat()
+        return if (stored == null) defaultY(key, screen)
+        else HudModules.position(stored.y, height, screen)
+    }
+
+    private fun defaultX(width: Float, screenWidth: Float): Float {
+        val gravity = getHudGravity()
+        val right = gravity == FxGravity.RIGHT_OR_TOP || gravity == FxGravity.RIGHT_OR_BOTTOM
+        return if (right) (screenWidth - width).coerceAtLeast(0f) else 0f
+    }
+
+    /** The old column, reproduced as positions: same order, same gaps, same corner. */
+    private fun defaultY(key: String, screenHeight: Float): Float {
+        val index = HudModules.ORDER.indexOf(key)
+        if (index < 0) return 0f
+        val gravity = getHudGravity()
+        val bottom = gravity == FxGravity.LEFT_OR_BOTTOM || gravity == FxGravity.RIGHT_OR_BOTTOM
+        val density = activity.resources.displayMetrics.density
+        val gap = 2f * density
+        val fallback = 18f * density
+        val heights = FloatArray(index)
+        for (i in 0 until index) {
+            val view = moduleViews[HudModules.ORDER[i]]
+            val measured = (view?.measuredHeight ?: 0).toFloat()
+            heights[i] = if (measured > 0f) measured else fallback
+        }
+        // defaultStack already returns an absolute y for the chosen corner; adding a top offset
+        // on top of it would double-count the column height.
+        return HudModules.defaultStack(index, heights, gap, screenHeight, bottom)
+    }
+
+    /** One module's window, once the view has a size. */
+    private fun place(key: String) {
+        val view = moduleViews[key] ?: return
+        val window = moduleWindows[key] ?: return
+        window.move(positionX(key, view), positionY(key, view), false)
+    }
+
+    /** Puts every module back, e.g. after the editor changed the layout. */
+    private fun placeAllModules() {
+        for (key in moduleViews.keys.toList()) place(key)
     }
 
     private fun startNewbieGuide(mainView: View) {
@@ -174,17 +341,11 @@ class GameMenuViewWrapper @JvmOverloads constructor(
             showRamGraph || showPing || showScreenshotButton
 
         if (shouldShow) {
-            if (hudScopeFx != null) {
-                updateInfoText()
-            } else {
-                hudScopeFx = getHudWindow().apply {
-                    updateInfoText()
-                    show()
-                }
-            }
+            buildHudWindows()
         } else {
-            hudScopeFx?.cancel()
-            hudScopeFx = null
+            moduleWindows.values.forEach { it.cancel() }
+            moduleWindows.clear()
+            moduleViews.clear()
             cancelInfoTimer()
         }
     }
@@ -205,42 +366,55 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         showScreenshotButton = AllSettings.showScreenshotButtonHud.getValue()
     }
 
-    private fun updateInfoText() {
-        hudScopeFx?.getView()?.apply {
-            updateInfoText(this)
+    /**
+     * Wires the module windows that need an action.
+     *
+     * This and [refreshModules] replace the old single-window `updateInfoText(view)`: the lookups
+     * happen once per rebuild here, and the reads happen on the timer there. Splitting them is
+     * what lets each module live in its own window - there is no single view to search any more.
+     */
+    private fun bindModules() {
+        (moduleViews["screenshot"] as? TextView)?.setOnClickListener {
+            com.endiq.turtlelauncher.feature.turtle.ScreenshotHelper.takeScreenshot(activity)
+        }
+        (moduleViews["ping"] as? TextView)?.let { pingText ->
+            pingText.contentDescription = activity.getString(R.string.hud_ping_target)
+            pingText.setOnClickListener { showPingTargetDialog() }
+        }
+        if (showPing) {
+            com.endiq.turtlelauncher.feature.turtle.PingTracker.start()
+        } else {
+            com.endiq.turtlelauncher.feature.turtle.PingTracker.stop()
         }
     }
 
-    private fun updateInfoText(view: View) {
-        cancelInfoTimer()
-
-        val memoryText: TextView = view.findViewById(R.id.memory_text)
-        val fpsText: TextView = view.findViewById(R.id.fps_text)
-        val cpsText: TextView = view.findViewById(R.id.cps_text)
-        val systemResourcesText: TextView = view.findViewById(R.id.system_resources_text)
-        val timeText: TextView = view.findViewById(R.id.time_text)
-        val stopwatchText: TextView = view.findViewById(R.id.stopwatch_text)
-        val playtimeText: TextView = view.findViewById(R.id.playtime_text)
-        val pingText: TextView = view.findViewById(R.id.ping_text)
-        val ramGraphView: com.endiq.turtlelauncher.feature.turtle.RamGraphView = view.findViewById(R.id.ram_graph_view)
-        val screenshotButton: TextView = view.findViewById(R.id.screenshot_button)
-
-        val keystrokesBlock: View = view.findViewById(R.id.keystrokes_block)
-        val keyW: TextView = view.findViewById(R.id.key_w)
-        val keyA: TextView = view.findViewById(R.id.key_a)
-        val keyS: TextView = view.findViewById(R.id.key_s)
-        val keyD: TextView = view.findViewById(R.id.key_d)
-        val keySpace: TextView = view.findViewById(R.id.key_space)
-
-        val mousestrokesBlock: View = view.findViewById(R.id.mousestrokes_block)
-        val mouseLeft: TextView = view.findViewById(R.id.mouse_left)
-        val mouseRight: TextView = view.findViewById(R.id.mouse_right)
+    /**
+     * One read pass over the modules that are on screen.
+     *
+     * Each branch reads the same source as before; what changed is that a module is reached
+     * through its own window from [moduleViews] instead of by id in one shared layout, and every
+     * branch is skipped when its module is off.
+     */
+    private fun refreshModules() {
+        val memoryText = moduleViews["memory"] as? TextView
+        val fpsText = moduleViews["fps"] as? TextView
+        val cpsText = moduleViews["cps"] as? TextView
+        val systemResourcesText = moduleViews["system_resources"] as? TextView
+        val timeText = moduleViews["time"] as? TextView
+        val stopwatchText = moduleViews["stopwatch"] as? TextView
+        val playtimeText = moduleViews["playtime"] as? TextView
+        val pingText = moduleViews["ping"] as? TextView
+        val ramGraphView =
+            moduleViews["ram_graph"] as? com.endiq.turtlelauncher.feature.turtle.RamGraphView
+        val keystrokes = moduleViews["keystrokes"]
+        val mousestrokes = moduleViews["mousestrokes"]
 
         val heldColor = android.graphics.Color.parseColor("#9CCF93") // Status: Success, when held
         val idleColor = android.graphics.Color.parseColor("#33F2F5F0") // faint white when idle
 
         val keyStates = mutableMapOf<TextView, Boolean>()
-        fun setKeyColor(key: TextView, held: Boolean) {
+        fun setKeyColor(key: TextView?, held: Boolean) {
+            if (key == null) return
             if (keyStates.put(key, held) != held) {
                 key.setBackgroundColor(if (held) heldColor else idleColor)
             }
@@ -251,7 +425,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         var lastBatteryUpdate = -1L
         var batteryPercent = -1
 
-        fun updateInfoText() {
+        fun tick() {
             val now = SystemClock.uptimeMillis()
             val updateSlow = lastSlowUpdate < 0 || now - lastSlowUpdate >= 1000L
             if (updateSlow) lastSlowUpdate = now
@@ -260,7 +434,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
                 lastBatteryUpdate = now
                 batteryPercent = getBatteryPercent()
             }
-            if (showMemory && updateSlow) {
+            if (showMemory && updateSlow && memoryText != null) {
                 val nativeSuffix = if (showNativeMemory) {
                     val nativeMb = MemoryUtils.getNativeHeapAllocated() / (1024 * 1024)
                     " (N: ${nativeMb}M)"
@@ -271,29 +445,26 @@ class GameMenuViewWrapper @JvmOverloads constructor(
                 }
                 memoryText.text = memoryString
             }
-            if (showFPS && updateSlow) {
-                val fpsString = "FPS: ${CallbackBridge.getCurrentFps()}"
-                fpsText.text = fpsString
+            if (showFPS && updateSlow && fpsText != null) {
+                fpsText.text = "FPS: ${CallbackBridge.getCurrentFps()}"
             }
-            if (showCps && updateSlow) {
-                val cpsString = "CPS: ${InputStatsTracker.getCps()}"
-                cpsText.text = cpsString
+            if (showCps && updateSlow && cpsText != null) {
+                cpsText.text = "CPS: ${InputStatsTracker.getCps()}"
             }
-            if (showSystemResources && updateSlow) {
-                val batteryString = if (batteryPercent >= 0) "Battery: $batteryPercent%" else "Battery: --"
-                systemResourcesText.text = batteryString
+            if (showSystemResources && updateSlow && systemResourcesText != null) {
+                systemResourcesText.text =
+                    if (batteryPercent >= 0) "Battery: $batteryPercent%" else "Battery: --"
             }
-            if (showTime && updateSlow) {
-                val timeString = timeFormat.format(Date())
-                timeText.text = timeString
+            if (showTime && updateSlow && timeText != null) {
+                timeText.text = timeFormat.format(Date())
             }
-            if (showStopwatch && updateSlow) {
-                val stopwatchString = "Session: ${SessionStatsTracker.formatDuration(SessionStatsTracker.getSessionElapsedMs())}"
-                stopwatchText.text = stopwatchString
+            if (showStopwatch && updateSlow && stopwatchText != null) {
+                stopwatchText.text =
+                    "Session: ${SessionStatsTracker.formatDuration(SessionStatsTracker.getSessionElapsedMs())}"
             }
-            if (showPlaytime && updateSlow) {
-                val playtimeString = "Playtime: ${SessionStatsTracker.formatDuration(SessionStatsTracker.getTotalPlaytimeMs())}"
-                playtimeText.text = playtimeString
+            if (showPlaytime && updateSlow && playtimeText != null) {
+                playtimeText.text =
+                    "Playtime: ${SessionStatsTracker.formatDuration(SessionStatsTracker.getTotalPlaytimeMs())}"
             }
             if (showKeystrokes) {
                 val wHeld = InputStatsTracker.isKeyHeld(LwjglGlfwKeycode.GLFW_KEY_W.toInt())
@@ -301,23 +472,19 @@ class GameMenuViewWrapper @JvmOverloads constructor(
                 val sHeld = InputStatsTracker.isKeyHeld(LwjglGlfwKeycode.GLFW_KEY_S.toInt())
                 val dHeld = InputStatsTracker.isKeyHeld(LwjglGlfwKeycode.GLFW_KEY_D.toInt())
                 val spaceHeld = InputStatsTracker.isKeyHeld(LwjglGlfwKeycode.GLFW_KEY_SPACE.toInt())
-                run {
-                    setKeyColor(keyW, wHeld)
-                    setKeyColor(keyA, aHeld)
-                    setKeyColor(keyS, sHeld)
-                    setKeyColor(keyD, dHeld)
-                    setKeyColor(keySpace, spaceHeld)
-                }
+                setKeyColor(keystrokes?.findViewById(R.id.key_w), wHeld)
+                setKeyColor(keystrokes?.findViewById(R.id.key_a), aHeld)
+                setKeyColor(keystrokes?.findViewById(R.id.key_s), sHeld)
+                setKeyColor(keystrokes?.findViewById(R.id.key_d), dHeld)
+                setKeyColor(keystrokes?.findViewById(R.id.key_space), spaceHeld)
             }
             if (showMousestrokes) {
                 val leftHeld = InputStatsTracker.isLeftMouseHeld()
                 val rightHeld = InputStatsTracker.isRightMouseHeld()
-                run {
-                    setKeyColor(mouseLeft, leftHeld)
-                    setKeyColor(mouseRight, rightHeld)
-                }
+                setKeyColor(mousestrokes?.findViewById(R.id.mouse_left), leftHeld)
+                setKeyColor(mousestrokes?.findViewById(R.id.mouse_right), rightHeld)
             }
-            if (showPing && updateSlow) {
+            if (showPing && updateSlow && pingText != null) {
                 val ms = com.endiq.turtlelauncher.feature.turtle.PingTracker.getPingMs()
                 val pingString = when {
                     com.endiq.turtlelauncher.feature.turtle.PingTracker.getTargetAddress().isEmpty() ->
@@ -327,43 +494,18 @@ class GameMenuViewWrapper @JvmOverloads constructor(
                 }
                 pingText.text = pingString
             }
-            if (showRamGraph && updateSlow) {
+            if (showRamGraph && updateSlow && ramGraphView != null) {
                 val usedMb = (memoryInfo.totalMem - memoryInfo.availMem) / (1024 * 1024)
                 val totalMb = memoryInfo.totalMem / (1024 * 1024)
                 ramGraphView.pushSample(usedMb, totalMb)
             }
         }
 
-        // Guarded: one failing widget read (e.g. a native bridge call) must not
-        // abort the visibility/timer setup below and leave the HUD dead.
-        runCatching { updateInfoText() }
+        // Guarded: one failing widget read (e.g. a native bridge call) must not kill the timer.
+        runCatching { tick() }
             .onFailure { android.util.Log.w(TAG, "HUD update failed", it) }
 
         if (showInfo) {
-            memoryText.visibility = if (showMemory) View.VISIBLE else View.GONE
-            fpsText.visibility = if (showFPS) View.VISIBLE else View.GONE
-            cpsText.visibility = if (showCps) View.VISIBLE else View.GONE
-            systemResourcesText.visibility = if (showSystemResources) View.VISIBLE else View.GONE
-            timeText.visibility = if (showTime) View.VISIBLE else View.GONE
-            stopwatchText.visibility = if (showStopwatch) View.VISIBLE else View.GONE
-            playtimeText.visibility = if (showPlaytime) View.VISIBLE else View.GONE
-            keystrokesBlock.visibility = if (showKeystrokes) View.VISIBLE else View.GONE
-            mousestrokesBlock.visibility = if (showMousestrokes) View.VISIBLE else View.GONE
-            pingText.visibility = if (showPing) View.VISIBLE else View.GONE
-            ramGraphView.visibility = if (showRamGraph) View.VISIBLE else View.GONE
-            screenshotButton.visibility = if (showScreenshotButton) View.VISIBLE else View.GONE
-            applyHudLayout(view)
-            screenshotButton.setOnClickListener {
-                com.endiq.turtlelauncher.feature.turtle.ScreenshotHelper.takeScreenshot(activity)
-            }
-            if (showPing) {
-                com.endiq.turtlelauncher.feature.turtle.PingTracker.start()
-            } else {
-                com.endiq.turtlelauncher.feature.turtle.PingTracker.stop()
-            }
-            pingText.contentDescription = activity.getString(R.string.hud_ping_target)
-            pingText.setOnClickListener { showPingTargetDialog() }
-
             val needsTimer = showMemory || showFPS || showCps || showKeystrokes || showMousestrokes ||
                 showStopwatch || showPlaytime || showSystemResources || showTime || showPing || showRamGraph
             if (needsTimer) {
@@ -374,16 +516,17 @@ class GameMenuViewWrapper @JvmOverloads constructor(
                 refreshTask = object : Runnable {
                     override fun run() {
                         if (disposed) return
-                        if (!paused && view.isAttachedToWindow) {
-                            runCatching { updateInfoText() }
+                        // Reads keep running while the editor is open: the live numbers are what
+                        // give each piece the size the user is dragging.
+                        if (!paused) {
+                            runCatching { refreshModules() }
                                 .onFailure { android.util.Log.w(TAG, "HUD update failed", it) }
                         }
-                        // Always reschedule. This used to return without re-posting
-                        // when a tick landed before the floating view had attached
-                        // (common on slow devices during game startup) or while
-                        // paused, which killed every HUD readout - FPS included -
-                        // for the rest of the session. cancelInfoTimer() (from
-                        // onPause/dispose/hide) is the single stop path.
+                        // Always reschedule. This used to return without re-posting when a tick
+                        // landed before the floating view had attached (common on slow devices
+                        // during game startup) or while paused, which killed every HUD readout -
+                        // FPS included - for the rest of the session. cancelInfoTimer() (from
+                        // onPause/dispose) is the single stop path.
                         handler.postDelayed(this, interval)
                     }
                 }.also { handler.postDelayed(it, interval) }
@@ -404,12 +547,56 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     }
 
     fun dispose() {
+        // Leaving the game while arranging modules would throw the drag away; closing the editor
+        // first is what makes "drag, then quit" keep the layout.
+        com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.closeIfActive()
         disposed = true
         onPause()
-        hudScopeFx?.cancel()
+        moduleWindows.values.forEach { it.cancel() }
+        moduleWindows.clear()
+        moduleViews.clear()
         buttonScopeFx?.cancel()
-        hudScopeFx = null
         buttonScopeFx = null
+        if (com.endiq.turtlelauncher.utils.anim.GameMenuHost.current === hostBridge) {
+            com.endiq.turtlelauncher.utils.anim.GameMenuHost.current = null
+        }
+    }
+
+    /**
+     * Hands the live modules to the in-game editor.
+     *
+     * The editor drags these same views, so the arrangement it produces is literally what is on
+     * screen - there is no second layout that can disagree with it.
+     */
+    fun openHudEditor() {
+        if (moduleViews.isEmpty()) buildHudWindows()
+        val pieces = moduleViews.mapNotNull { (key, view) ->
+            val window = moduleWindows[key] ?: return@mapNotNull null
+            val location = IntArray(2)
+            view.getLocationOnScreen(location)
+            com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.HudWindowHost.Piece(
+                key = key,
+                view = view,
+                window = window,
+                originX = location[0].toFloat(),
+                originY = location[1].toFloat()
+            )
+        }
+        com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.open(
+            activity,
+            object : com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.HudWindowHost {
+                override fun editorPieces() = pieces
+
+                override fun applyEditorLayout(
+                    positions: Map<String, com.endiq.turtlelauncher.utils.anim.MenuTuningModel.Placement>
+                ) {
+                    // One settings write for the whole gesture, then a rebuild: the windows are
+                    // recreated from the stored values, so screen and file cannot disagree.
+                    com.endiq.turtlelauncher.utils.anim.MenuTuningModel.storeMany(positions)
+                    buildHudWindows()
+                }
+            }
+        )
     }
 
     private fun showPingTargetDialog() {
@@ -468,91 +655,15 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     }
 
     /**
-     * Folds the tuning panel's per-module placement into the HUD it just bound.
+     * Which corner the untouched HUD column starts from.
      *
-     * What this can do inside the existing single-window HUD:
-     *   - scale and opacity, per module, applied to the module's own view;
-     *   - the corner comes from the piece the HUD is anchored on, so a layout arranged in the
-     *     top-right actually appears in the top-right.
-     *
-     * What it deliberately does not do: move a single module somewhere else on the screen. The
-     * twelve modules live in one vertical `LinearLayout` inside one floating window, so a module
-     * can only leave its band if it becomes its own window - twelve system overlays instead of
-     * one, each blocking touch in a different place. The tuning panel draws free placement in
-     * its preview; the in-game HUD stays one window until the window-per-module rewrite exists.
-     * `tests/check_menu_tuning.py` pins this note so the gap stays visible.
-     */
-    private fun applyHudLayout(view: View) {
-        hudPlacements = runCatching {
-            com.endiq.turtlelauncher.utils.anim.MenuTuningModel.load()
-        }.getOrDefault(emptyMap())
-
-        // Group alpha from Advanced appearance, then the per-module alpha on top.
-        val groupAlpha = AllSettings.hudAlpha.getValue().toFloat() / 100f
-        view.alpha = groupAlpha
-
-        val modules = listOf(
-            "fps" to R.id.fps_text,
-            "cps" to R.id.cps_text,
-            "ping" to R.id.ping_text,
-            "keystrokes" to R.id.keystrokes_block,
-            "mousestrokes" to R.id.mousestrokes_block,
-            "ram_graph" to R.id.ram_graph_view,
-            "system_resources" to R.id.system_resources_text,
-            "memory" to R.id.memory_text,
-            "stopwatch" to R.id.stopwatch_text,
-            "playtime" to R.id.playtime_text,
-            "time" to R.id.time_text,
-            "screenshot" to R.id.screenshot_button,
-        )
-        for ((key, id) in modules) {
-            val target = view.findViewById<View>(id) ?: continue
-            val placement = hudPlacements[key]
-            target.alpha = placement?.alpha ?: 1f
-            val scale = placement?.scale ?: 1f
-            if (target is TextView) {
-                // Text is resized in px from the size the layout gave it: re-setting `textSize`
-                // in sp would run the sp-to-px conversion twice and shrink text on every
-                // settings refresh. Resizing the text (rather than scaling the view) keeps the
-                // vertical stack tidy - a scaled chip would overlap its neighbour.
-                val base = hudBaseTextSizes.getOrPut(id) { target.textSize }
-                target.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, base * scale)
-            } else {
-                // Blocks have a fixed size in the layout, so scaling the view is the only way to
-                // resize them without rewriting their dimen values.
-                target.scaleX = scale
-                target.scaleY = scale
-            }
-        }
-    }
-
-    /**
-     * Which corner the HUD window is anchored in.
-     *
-     * A layout arranged in the tuning panel decides this: the pieces are read as one group, and
-     * the corner follows the half of the screen they were drawn in. With nothing arranged yet -
-     * the case for every user upgrading - the old rule applies unchanged, so the HUD does not
-     * jump to the other side on first launch after the update.
+     * This no longer moves a window: every module carries its own position now. It only decides
+     * the edge the default column is built against for modules nobody has moved yet, so an
+     * update looks like the HUD the user already had. [AllSettings.gameMenuLocation] still reads
+     * as "the opposite corner", kept as-is so nobody's HUD flips sides on update.
      */
     private fun getHudGravity(): FxGravity {
-        val arranged = runCatching {
-            com.endiq.turtlelauncher.utils.anim.MenuTuningModel.load()
-        }.getOrDefault(emptyMap())
-        if (arranged.isNotEmpty()) {
-            val placementKeys = appliedKeys
-            val drawn = arranged.filterKeys { it in placementKeys }
-            if (drawn.isNotEmpty()) {
-                val right = drawn.values.count { it.x >= 0.5f } * 2 >= drawn.size
-                val bottom = drawn.values.count { it.y >= 0.5f } * 2 >= drawn.size
-                return when {
-                    right && bottom -> FxGravity.RIGHT_OR_BOTTOM
-                    right -> FxGravity.RIGHT_OR_TOP
-                    bottom -> FxGravity.LEFT_OR_BOTTOM
-                    else -> FxGravity.LEFT_OR_TOP
-                }
-            }
-        }
-        return when(AllSettings.gameMenuLocation.getValue()) {
+        return when (AllSettings.gameMenuLocation.getValue()) {
             "left_or_top", "left_or_bottom" -> FxGravity.RIGHT_OR_TOP
             else -> FxGravity.LEFT_OR_TOP
         }

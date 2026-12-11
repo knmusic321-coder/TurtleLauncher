@@ -109,13 +109,28 @@ for knob in ("liquidGlassEdgeIntensity", "liquidGlassEdgeDistance", "liquidGlass
 
 # The sheet has to show the pane it is editing, from the drafts, while a slider moves.
 dialog = read(main / "com/endiq/turtlelauncher/ui/dialog/LiquidGlassDialog.kt")
-require(dialog, "preview.background = GlassPaneDrawable(demo, slice, spec(knobs",
+require(dialog, "preview.background = GlassPaneDrawable(",
         "the live preview redrawn from the draft values")
+require(dialog, "spec(knobs, side.toFloat()", "the preview built from the drafts")
 require(dialog, "repaint()", "the preview following the slider")
 require(dialog, "MiuixSwitch", "the on/off switch inside the advanced sheet")
-require(dialog, "val previewHolder", "the preview living in a frame of its own")
-require(dialog, "sheet.addView(scroll, LinearLayout.LayoutParams(MATCH, 0, 1f))",
-        "only the sliders scrolling, so the pane cannot be pushed out of view")
+
+# Two panes, both on screen at once: the preview on the left, the parameters on the right.
+# The pane used to sit above one long list, which meant the preview was visible but the sliders
+# ran off the bottom, and a scroll could start on a slider and change the wrong value.
+require(dialog, "val previewColumn", "the preview in a column of its own")
+require(dialog, "val body = LinearLayout(activity).apply {\n            orientation = LinearLayout.HORIZONTAL",
+        "the sheet split into two side-by-side panes")
+require(dialog, "body.addView(previewColumn, LinearLayout.LayoutParams(0, MATCH, 1f)",
+        "the preview beside the parameters rather than above them")
+require(dialog, "body.addView(scroll, LinearLayout.LayoutParams(0, MATCH, 1f))",
+        "only the parameters scrolling, in their own column")
+# Empty space at the top and bottom of the parameter column: a flick has to be able to start on
+# bare glass, not on a thumb, or the list is scrolled by accident while aiming at a slider.
+require(dialog, "LinearLayout.LayoutParams(MATCH, dp(activity, 18))",
+        "breathing room around the sliders so a drag can start off a thumb")
+require(dialog, "requestDisallowInterceptTouchEvent(true)",
+        "a slider keeping the gesture instead of handing it to the scrolling column")
 
 # Group 16: both layouts are arranged by hand on the live screens.
 tuning = read(main / "com/endiq/turtlelauncher/utils/anim/LayoutTuning.kt")
