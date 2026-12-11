@@ -222,6 +222,19 @@ class GameMenuViewWrapper @JvmOverloads constructor(
     private fun moduleScale(key: String): Float = hudPlacements[key]?.scale ?: 1f
 
     /**
+     * The Settings "module size" percent, which every module follows.
+     *
+     * It was written by its slider and read by nothing, so the slider moved and the HUD never
+     * changed size - one of the "the size here is not the size in game" reports. The tuning
+     * preview applies the same number, so the two stay equal.
+     */
+    private fun globalScale(): Float =
+        (AllSettings.hudModuleScale.getValue() / 100f).takeIf { it > 0f } ?: 1f
+
+    /** What the module really covers: the stored scale times the global multiplier. */
+    private fun effectiveScale(key: String): Float = moduleScale(key) * globalScale()
+
+    /**
      * One scaling mechanism for every module: a view transform.
      *
      * This used to branch. TextViews were re-sized with `setTextSize`, everything else got
@@ -234,7 +247,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
      * is the formula the tuning preview draws. Pumping it is the only thing keeping them equal.
      */
     private fun applyModuleScale(key: String, view: View) {
-        val scale = moduleScale(key)
+        val scale = effectiveScale(key)
         view.scaleX = scale
         view.scaleY = scale
         // A transform grows around the pivot, and the pivot defaults to the centre - which would
@@ -271,7 +284,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         // The size the module actually covers on screen: the transform scales it around the
         // top-left pivot, so the drawn width is the measured width times the stored scale.
         val width = (view.measuredWidth.takeIf { it > 0 }?.toFloat() ?: view.width.toFloat()) *
-            moduleScale(key)
+            effectiveScale(key)
         return if (stored == null) defaultX(width, screen)
         else HudModules.position(stored.x, width, screen)
     }
@@ -280,7 +293,7 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         val screen = screenHeight()
         val stored = hudPlacements[key]
         val height = (view.measuredHeight.takeIf { it > 0 }?.toFloat() ?: view.height.toFloat()) *
-            moduleScale(key)
+            effectiveScale(key)
         return if (stored == null) defaultY(key, screen)
         else HudModules.position(stored.y, height, screen)
     }
@@ -620,14 +633,15 @@ class GameMenuViewWrapper @JvmOverloads constructor(
         if (moduleViews.isEmpty()) buildHudWindows()
         val pieces = moduleViews.mapNotNull { (key, view) ->
             val window = moduleWindows[key] ?: return@mapNotNull null
-            val location = IntArray(2)
-            view.getLocationOnScreen(location)
+            // `view.x`/`view.y` are the same coordinates the editor writes back. Screen
+            // coordinates were offset by the content view's own position, so the module jumped
+            // the first time it was picked up.
             com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.HudWindowHost.Piece(
                 key = key,
                 view = view,
                 window = window,
-                originX = location[0].toFloat(),
-                originY = location[1].toFloat()
+                originX = view.x,
+                originY = view.y
             )
         }
         com.endiq.turtlelauncher.utils.anim.HudLayoutEditor.open(

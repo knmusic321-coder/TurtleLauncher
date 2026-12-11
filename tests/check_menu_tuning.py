@@ -253,7 +253,7 @@ modules = read(java / "com/endiq/turtlelauncher/utils/anim/HudModules.kt")
 for needle, what in (
     ("MotionEvent.ACTION_MOVE", "a module following the finger"),
     ("window.moveTo(", "the module being moved"),
-    ("keepReachable", "a module being kept on screen"),
+    ("fitOnScreen", "a module being kept fully on screen"),
     ("fun finish(save: Boolean)", "the drag being committed or discarded"),
     ("setOnTouchListener(null)", "the editor removing its listener so the HUD stops eating taps"),
 ):
@@ -263,7 +263,7 @@ for needle, what in (
 for needle, what in (
     ("fun fraction(", "position -> stored fraction"),
     ("fun position(", "stored fraction -> position"),
-    ("fun keepReachable(", "the on-screen guard"),
+    ("fun fitOnScreen(", "the on-screen guard"),
     ("fun defaultStack(", "the upgrade path keeping the old column"),
 ):
     if needle not in modules:

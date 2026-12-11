@@ -48,13 +48,13 @@ object HudModules {
     }
 
     /**
-     * Pushes a module back until at least a quarter of it is on screen.
+     * Keeps the whole module inside the screen.
      *
-     * Dropping a module half off the edge is a reasonable thing to do on purpose; dropping it
-     * so far that nothing is left is always a mistake, because there is then nothing to grab in
-     * the editor to bring it back.
+     * The editor used to allow a quarter of a module to hang off an edge, which read as "the
+     * module was dragged out of the area it is allowed in". A module that is fully on screen is
+     * also always grabbable again, so this replaces the old quarter-visible rule.
      */
-    fun keepReachable(
+    fun fitOnScreen(
         x: Float,
         y: Float,
         moduleWidth: Float,
@@ -62,11 +62,9 @@ object HudModules {
         screenWidth: Float,
         screenHeight: Float
     ): Pair<Float, Float> {
-        val minVisibleX = moduleWidth * 0.25f
-        val minVisibleY = moduleHeight * 0.25f
-        val clampedX = x.coerceIn(minVisibleX - moduleWidth, screenWidth - minVisibleX)
-        val clampedY = y.coerceIn(minVisibleY - moduleHeight, screenHeight - minVisibleY)
-        return clampedX to clampedY
+        val maxX = (screenWidth - moduleWidth).coerceAtLeast(0f)
+        val maxY = (screenHeight - moduleHeight).coerceAtLeast(0f)
+        return x.coerceIn(0f, maxX) to y.coerceIn(0f, maxY)
     }
 
     /**

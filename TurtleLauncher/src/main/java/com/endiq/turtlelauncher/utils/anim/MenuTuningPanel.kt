@@ -18,6 +18,7 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.miuix.MiuixSlider
 import com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
 import com.endiq.turtlelauncher.ui.miuix.MiuixTheme
@@ -429,6 +430,14 @@ object MenuTuningPanel {
             renderChips()
         }
 
+        // Picking a piece up in the preview also selects it in the list, so the two halves of
+        // the panel never show different pieces.
+        preview.onSelected = { key ->
+            selected = key
+            renderDetail()
+            renderChips()
+        }
+
         preview.select(selected, tab)
         preview.refresh()
         renderAll()
@@ -456,6 +465,9 @@ object MenuTuningPanel {
         private val colors: com.endiq.turtlelauncher.ui.miuix.MiuixColorScheme,
         private val onChanged: (String, MenuTuningModel.Placement) -> Unit
     ) : View(context) {
+
+        // Set by the panel, so tapping a piece in the preview also selects it in the list.
+        var onSelected: (String) -> Unit = {}
 
         private var tab = MenuTuningModel.Tab.HUD
         private var selected: String = MenuTuningModel.HUD_PIECES.first().key
@@ -514,17 +526,39 @@ object MenuTuningPanel {
          * factor: how much this preview is smaller than the screen. Only everything is smaller,
          * together - never a different shape.
          */
-        private fun previewScale(): Float {
-            if (width <= 0 || height <= 0) return 1f
-            // Both axes by the same factor, so the preview keeps the screen's aspect ratio and a
-            // 0..1 fraction means the same pixel in both places. (Not a `lazy`: the first draw
-            // happens before layout, and a cached 1f would stay wrong for the life of the panel.)
-            val screen = com.endiq.turtlelauncher.utils.anim.HudModules.screenMetrics(context)
-            return minOf(
-                width.toFloat() / screen.widthPixels.toFloat(),
-                height.toFloat() / screen.heightPixels.toFloat()
-            )
+        /**
+         * The rectangle of this view that stands for the game screen.
+         *
+         * The preview is letterboxed to the screen's aspect ratio instead of filling whatever
+         * box the dialog gives it. Only then is `position = fraction x (screen - module)` the
+         * same fraction in both places: a preview of another shape drew the right X next to the
+         * wrong width, which is why the size and the position disagreed with the game.
+         */
+        private fun screenBox(): RectF {
+            val screen = HudModules.screenMetrics(context)
+            val sw = screen.widthPixels.toFloat()
+            val sh = screen.heightPixels.toFloat()
+            if (width <= 0 || height <= 0 || sw <= 0f || sh <= 0f) {
+                return RectF(0f, 0f, width.toFloat(), height.toFloat())
+            }
+            val ratio = minOf(width / sw, height / sh)
+            val w = sw * ratio
+            val h = sh * ratio
+            val left = (width - w) / 2f
+            val top = (height - h) / 2f
+            return RectF(left, top, left + w, top + h)
         }
+
+        /** How much smaller the preview is than the screen - one factor for both axes. */
+        private fun previewScale(): Float {
+            val screen = HudModules.screenMetrics(context)
+            if (screen.widthPixels <= 0) return 1f
+            return screenBox().width() / screen.widthPixels.toFloat()
+        }
+
+        /** The Settings "module size" percent; the game multiplies every module by it. */
+        private fun globalScale(): Float =
+            (AllSettings.hudModuleScale.getValue() / 100f).takeIf { it > 0f } ?: 1f
 
         /**
          * Where a piece is drawn.
@@ -534,13 +568,35 @@ object MenuTuningPanel {
          * same convention here is what makes a module land in the same spot in both places.
          */
         private fun bandRect(piece: MenuTuningModel.Piece, placement: MenuTuningModel.Placement): RectF {
-            val scale = placement.scale.coerceIn(MenuTuningModel.MIN_SCALE, MenuTuningModel.MAX_SCALE)
+            val scale = (placement.scale * globalScale())
+                .coerceIn(MenuTuningModel.MIN_SCALE, MenuTuningModel.MAX_SCALE)
             val ratio = previewScale()
+            val box = screenBox()
             val widthPx = (moduleWidth(piece) * scale * ratio).coerceAtLeast(8f)
             val heightPx = (moduleHeight(piece) * scale * ratio).coerceAtLeast(8f)
-            val left = placement.x * (this.width - widthPx)
-            val top = placement.y * (this.height - heightPx)
+            val left = box.left + placement.x * (box.width() - widthPx)
+            val top = box.top + placement.y * (box.height() - heightPx)
             return RectF(left, top, left + widthPx, top + heightPx)
+        }
+
+        /**
+         * Which piece is under the finger - the drawn box only.
+         *
+         * The whole preview used to start a drag of the selected piece, so anywhere you put your
+         * finger moved it and the box looked like it had no hit area of its own. A small pad keeps
+         * a one-line readout grabbable without inventing a hitbox the user cannot see.
+         */
+        private fun hitTest(x: Float, y: Float): MenuTuningModel.Piece? {
+            val box = screenBox()
+            if (!box.contains(x, y)) return null
+            val pad = 6f * resources.displayMetrics.density
+            for (piece in pieces().asReversed()) {
+                if (!MenuTuningModel.isVisible(piece.key)) continue
+                val rect = bandRect(piece, placementOf(piece))
+                rect.inset(-pad, -pad)
+                if (rect.contains(x, y)) return piece
+            }
+            return null
         }
 
         /**
@@ -628,11 +684,13 @@ object MenuTuningPanel {
             }
         }
 
-        // ── Drag and pinch on the selected piece ─────────────────────────────
+        // ── Drag and pinch on the piece under the finger ──────────────────────
 
         private var dragging = false
         /** Set by the scale detector: ACTION_UP arrives after the pinch has already ended. */
         private var pinched = false
+        /** The piece the gesture started on; null when the finger missed every piece. */
+        private var active: MenuTuningModel.Piece? = null
         private var downX = 0f
         private var downY = 0f
         private var startX = 0f
@@ -643,14 +701,18 @@ object MenuTuningPanel {
         private val scaleDetector = ScaleGestureDetector(context,
             object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
                 override fun onScale(detector: ScaleGestureDetector): Boolean {
-                    val piece = MenuTuningModel.piece(selected) ?: return false
-                    if (!MenuTuningModel.isVisible(piece.key)) return false
+                    val piece = active ?: return false
                     val current = placementOf(piece)
                     val next = MenuTuningModel.sanitize(
                         current.copy(scale = (startScale * detector.scaleFactor)
                             .coerceIn(MenuTuningModel.MIN_SCALE, MenuTuningModel.MAX_SCALE))
                     )
-                    placements[piece.key] = next
+                    // Growing a module near an edge would push it outside; the same clamp as a
+                    // drag is applied here so a resize can never leave the allowed area either.
+                    placements[piece.key] = next.copy(
+                        x = next.x.coerceIn(0f, 1f),
+                        y = next.y.coerceIn(0f, 1f)
+                    )
                     pinched = true
                     invalidate()
                     return true
@@ -659,13 +721,18 @@ object MenuTuningPanel {
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent): Boolean {
-            scaleDetector.onTouchEvent(event)
-            val piece = MenuTuningModel.piece(selected) ?: return true
-            if (!MenuTuningModel.isVisible(piece.key)) return true
-            val current = placementOf(piece)
+            if (active != null) scaleDetector.onTouchEvent(event)
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    parent?.requestDisallowInterceptTouchEvent(true)
+                    val hit = hitTest(event.x, event.y)
+                    active = hit
+                    parent?.requestDisallowInterceptTouchEvent(hit != null)
+                    if (hit == null) return true
+                    if (hit.key != selected) {
+                        selected = hit.key
+                        onSelected(hit.key)
+                    }
+                    val current = placementOf(hit)
                     downX = event.x
                     downY = event.y
                     startX = current.x
@@ -675,18 +742,26 @@ object MenuTuningPanel {
                     pinched = false
                 }
 
-                MotionEvent.ACTION_POINTER_DOWN -> dragging = true
+                MotionEvent.ACTION_POINTER_DOWN -> if (active != null) dragging = true
 
                 MotionEvent.ACTION_MOVE -> {
+                    val piece = active ?: return true
                     if (event.pointerCount > 1) return true
                     if (!dragging &&
                         (abs(event.x - downX) > slop || abs(event.y - downY) > slop)
                     ) dragging = true
                     if (!dragging || width == 0 || height == 0) return true
+                    val current = placementOf(piece)
+                    val box = screenBox()
+                    val rect = bandRect(piece, current)
+                    // The fraction is of the free travel, not of the whole box: dividing by the
+                    // box width made the piece run ahead of the finger and end past the edge.
+                    val travelX = (box.width() - rect.width()).coerceAtLeast(1f)
+                    val travelY = (box.height() - rect.height()).coerceAtLeast(1f)
                     val next = MenuTuningModel.sanitize(
                         current.copy(
-                            x = startX + (event.x - downX) / width,
-                            y = startY + (event.y - downY) / height
+                            x = (startX + (event.x - downX) / travelX).coerceIn(0f, 1f),
+                            y = (startY + (event.y - downY) / travelY).coerceIn(0f, 1f)
                         )
                     )
                     placements[piece.key] = next
@@ -695,12 +770,16 @@ object MenuTuningPanel {
 
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     parent?.requestDisallowInterceptTouchEvent(false)
-                    if (dragging || pinched) {
-                        val final = MenuTuningModel.sanitize(placements[piece.key] ?: current)
+                    val piece = active
+                    if (piece != null && (dragging || pinched)) {
+                        val final = MenuTuningModel.sanitize(
+                            placements[piece.key] ?: placementOf(piece)
+                        )
                         placements[piece.key] = final
                         onChanged(piece.key, final)
                         performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     }
+                    active = null
                     dragging = false
                 }
             }

@@ -156,15 +156,18 @@ object HudLayoutEditor {
                         }
                         if (dragging) {
                             val screen = screenSize()
-                            val kept = HudModules.keepReachable(
+                            // The drawn size, not the measured one: the game scales the module
+                            // with a top-left pivot, so the finger sees width x scale.
+                            val kept = HudModules.fitOnScreen(
                                 grabX + dx, grabY + dy,
-                                touched.width.toFloat(), touched.height.toFloat(),
+                                touched.width * touched.scaleX,
+                                touched.height * touched.scaleY,
                                 screen.first, screen.second
                             )
                             draggable.x = kept.first
                             draggable.y = kept.second
                             // The module is a plain view, so assigning its position is all it
-                            // takes; keepReachable above has already kept it on screen.
+                            // takes; fitOnScreen above has already kept it on screen.
                             draggable.piece.window.moveTo(draggable.x, draggable.y)
                         }
                         true
@@ -185,8 +188,14 @@ object HudLayoutEditor {
             }
         }
 
+        /**
+         * The display the game renders into, asked the same way the renderer asks.
+         *
+         * `resources.displayMetrics` is the launcher window, which is not that rectangle once a
+         * game is running; the two disagreed and a drop landed somewhere else in game.
+         */
         private fun screenSize(): Pair<Float, Float> {
-            val metrics = context.resources.displayMetrics
+            val metrics = HudModules.screenMetrics(activity)
             return metrics.widthPixels.toFloat() to metrics.heightPixels.toFloat()
         }
 
@@ -258,14 +267,17 @@ object HudLayoutEditor {
                 draggable.piece.view.setOnTouchListener(null)
             }
             if (save && dirty) {
-                val metrics = context.resources.displayMetrics
+                val metrics = HudModules.screenMetrics(activity)
                 val positions = pieces.associate { draggable ->
                     val size = draggable.piece.view
+                    // The drawn size (width x scale): the fraction is of the free travel the
+                    // module really occupies, which is what the renderer turns back into a
+                    // position. Using the unscaled width made a scaled module drift on reopen.
                     val fx = HudModules.fraction(
-                        draggable.x, size.width.toFloat(), metrics.widthPixels.toFloat()
+                        draggable.x, size.width * size.scaleX, metrics.widthPixels.toFloat()
                     )
                     val fy = HudModules.fraction(
-                        draggable.y, size.height.toFloat(), metrics.heightPixels.toFloat()
+                        draggable.y, size.height * size.scaleY, metrics.heightPixels.toFloat()
                     )
                     // Scale and opacity are the panel's business; the editor keeps them.
                     val current = MenuTuningModel.load()[draggable.piece.key]

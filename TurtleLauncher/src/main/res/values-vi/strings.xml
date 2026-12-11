@@ -1438,13 +1438,13 @@
     <string name="launch_plan_copied">Đã sao chép dòng lệnh</string>
 
     <string name="whats_new_title">🐢 Có gì mới trong TurtleLauncher</string>
-    <string name="whats_new_version">v44</string>
-    <string name="whats_new_feature_1">📐 Kích thước module HUD khớp với trong game</string>
-    <string name="whats_new_feature_1_desc">Khung xem trước đoán kích thước từng module trong khi game vẽ view thật, nên ngoài này một cỡ mà vô game lại một cỡ. Giờ khung xem trước đo đúng file layout mà game dùng, và chỉ có một hệ số tỉ lệ duy nhất — kể cả trong game, nơi chữ trước đây được phóng bằng cơ chế khác với các thành phần còn lại.</string>
-    <string name="whats_new_feature_2">📊 Module mới: Thống kê phiên chơi</string>
-    <string name="whats_new_feature_2_desc">Thời gian chơi của phiên này, số lần bấm phím và số click. Chỉ báo những gì launcher thật sự đo được, nên sẽ không bao giờ hiện một con số không đúng.</string>
-    <string name="whats_new_feature_3">🧭 Khung xem trước có đúng hình dạng màn hình game</string>
-    <string name="whats_new_feature_3_desc">Trước đây khung xem trước chỉ thu nhỏ theo chiều ngang, nên kéo một module ở đây thì vô game lại lệch một chút. Giờ nó giữ đúng tỉ lệ màn hình, nghĩa là X/Y là cùng một tỉ lệ ở cả hai bên.</string>
+    <string name="whats_new_version">v45</string>
+    <string name="whats_new_feature_1">🎯 Mỗi mô-đun có vùng chạm của riêng nó</string>
+    <string name="whats_new_feature_1_desc">Trước đây chạm vào bất kỳ đâu trong khung xem trước là kéo mô-đun đang chọn. Giờ ngón tay phải đặt đúng lên mô-đun, nên vùng bạn thấy chính là vùng bạn chạm được.</string>
+    <string name="whats_new_feature_2">🚧 Mô-đun không ra khỏi màn hình được nữa</string>
+    <string name="whats_new_feature_2_desc">Kéo hay chụm hai ngón đều dừng ở mép màn hình, và trình chỉnh trong game giữ nguyên cả mô-đun bên trong thay vì để một phần tư nằm ngoài.</string>
+    <string name="whats_new_feature_3">📏 Thanh kích thước giờ đổi kích thước thật</string>
+    <string name="whats_new_feature_3_desc">Phần trăm kích thước mô-đun được lưu nhưng không đoạn code nào đọc, nên HUD không hề đổi cỡ. Giờ nó phóng mọi mô-đun, và khung xem trước dùng đúng con số đó. Khung xem trước cũng giữ đúng hình dạng màn hình nên cỡ khớp với trong game.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>

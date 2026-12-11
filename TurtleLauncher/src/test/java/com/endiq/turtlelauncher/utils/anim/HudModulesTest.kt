@@ -67,31 +67,29 @@ class HudModulesTest {
     // ── staying reachable ────────────────────────────────────────────────────
 
     @Test
-    fun `a module dropped fully off the left edge is pulled back`() {
-        val (x, y) = HudModules.keepReachable(-500f, 100f, 200f, 100f, 1080f, 1920f)
-        // A quarter of its width must remain, so there is something to grab in the editor.
-        assertTrue("x=$x", x > -500f)
+    fun `a module dropped off the left edge is pulled fully inside`() {
+        val (x, y) = HudModules.fitOnScreen(-500f, 100f, 200f, 100f, 1080f, 1920f)
+        assertEquals(0f, x, 0.001f)
         assertEquals(100f, y, 0.001f)
     }
 
     @Test
-    fun `a module dropped fully off the bottom edge is pulled back`() {
-        val (_, y) = HudModules.keepReachable(100f, 5000f, 200f, 100f, 1080f, 1920f)
-        assertTrue("y=$y", y < 5000f)
+    fun `a module dropped past the right edge stops at the edge`() {
+        val (x, _) = HudModules.fitOnScreen(1079f, 100f, 200f, 100f, 1080f, 1920f)
+        assertEquals(880f, x, 0.001f)
+    }
+
+    @Test
+    fun `a module dropped past the bottom edge stops at the bottom`() {
+        val (_, y) = HudModules.fitOnScreen(100f, 5000f, 200f, 100f, 1080f, 1920f)
+        assertEquals(1820f, y, 0.001f)
     }
 
     @Test
     fun `a module inside the screen is left exactly where it was dropped`() {
-        val (x, y) = HudModules.keepReachable(400f, 700f, 200f, 100f, 1080f, 1920f)
+        val (x, y) = HudModules.fitOnScreen(400f, 700f, 200f, 100f, 1080f, 1920f)
         assertEquals(400f, x, 0.001f)
         assertEquals(700f, y, 0.001f)
-    }
-
-    @Test
-    fun `a module half off the edge on purpose is not moved`() {
-        // 150px of a 200px module still on screen: deliberate, and it must survive.
-        val (x, _) = HudModules.keepReachable(-50f, 100f, 200f, 100f, 1080f, 1920f)
-        assertEquals(-50f, x, 0.001f)
     }
 
     // ── the upgrade path ─────────────────────────────────────────────────────

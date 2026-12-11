@@ -1503,13 +1503,13 @@
     <string name="launch_plan_copied">Command line copied</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v44</string>
-    <string name="whats_new_feature_1">📐 HUD module sizes now match in game</string>
-    <string name="whats_new_feature_1_desc">The tuning preview guessed each module\'s size while the game drew the real view, so a module looked one size in the panel and another in game. The preview now measures the same layout file the game inflates, and one scale factor is used everywhere - including in game, where text was previously resized by a different mechanism than everything else.</string>
-    <string name="whats_new_feature_2">📊 New module: Session Stats</string>
-    <string name="whats_new_feature_2_desc">This session\'s playtime, plus how many keys you pressed and how many clicks came through. It reports only what the launcher can really measure, so it will never show a number that is not true.</string>
-    <string name="whats_new_feature_3">🧭 The preview has the shape of the game screen</string>
-    <string name="whats_new_feature_3_desc">The preview used to shrink only horizontally, so a position dragged there landed somewhere slightly different in game. It now keeps the screen\'s aspect ratio, which means X/Y are the same fraction in both.</string>
+    <string name="whats_new_version">v45</string>
+    <string name="whats_new_feature_1">🎯 Each module has its own grab box</string>
+    <string name="whats_new_feature_1_desc">The preview used to drag the selected module from anywhere you touched. Now the finger has to land on the module itself, so the box you see is the box you can grab.</string>
+    <string name="whats_new_feature_2">🚧 A module cannot leave the screen</string>
+    <string name="whats_new_feature_2_desc">A drag or a pinch stops at the screen edge, and the in-game editor now keeps the whole module inside instead of letting a quarter of it hang off.</string>
+    <string name="whats_new_feature_3">📏 The size slider now changes the size</string>
+    <string name="whats_new_feature_3_desc">The module size percent was saved but nothing read it, so the HUD never changed. It now scales every module, and the preview applies the same number. The preview also keeps the screen\'s shape, so its size matches the game.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
