@@ -60,7 +60,7 @@ class ServerInfoCard @JvmOverloads constructor(
         val motd = row.findViewById<TextView>(R.id.server_info_motd)
         val facts = row.findViewById<TextView>(R.id.server_info_facts)
         val params = row.layoutParams as LinearLayout.LayoutParams
-        params.topMargin = if (rows.childCount > 0) dp(10f) else 0
+        params.topMargin = if (rows.childCount > 0) dp(10f).toInt() else 0
         row.layoutParams = params
 
         input.setText(address)
