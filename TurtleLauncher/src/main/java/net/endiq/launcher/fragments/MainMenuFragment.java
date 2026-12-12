@@ -122,6 +122,12 @@ public class MainMenuFragment extends FragmentWithAnim {
                 Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             }
         });
+        // One tap opens the keyboard the launcher draws itself, for phones whose own IME
+        // never comes up; the tile can be dragged anywhere and remembers the spot.
+        com.endiq.turtlelauncher.ui.view.DraggableIcon.attach(
+                binding.floatingKeyboardButton, "floating_keyboard_icon",
+                () -> new com.endiq.turtlelauncher.ui.dialog.VirtualKeyboardDialog(requireContext()).show());
+
         // Footer: launcher name, version string, and GitHub link
         binding.footerAppName.setText(com.endiq.turtlelauncher.InfoDistributor.LAUNCHER_NAME);
         binding.footerVersionText.setText("v" + com.endiq.turtlelauncher.BuildConfig.VERSION_NAME);

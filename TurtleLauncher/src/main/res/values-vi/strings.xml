@@ -1450,9 +1450,9 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v50</string>
-    <string name="whats_new_feature_1">➕ Theo dõi nhiều server cùng lúc</string>
-    <string name="whats_new_feature_1_desc">Khung server nằm ngang hàng với viên thuốc trên cùng và rộng hơn một chút. Nhấn + để thêm địa chỉ mới: ô nhập mở ra ngay trong cùng khung, mỗi server hiện MOTD, số người chơi, phiên bản và ping riêng.</string>
+    <string name="whats_new_version">v51</string>
+    <string name="whats_new_feature_1">⌨️ Bàn phím do launcher tự vẽ</string>
+    <string name="whats_new_feature_1_desc">Biểu tượng nổi trên màn hình chính mở ngay một bàn phím đầy đủ, dành cho máy mà bàn phím hệ thống không lên. Kéo biểu tượng đi bất cứ đâu, và kéo cả bàn phím bằng dải trên cùng. Có chữ, số, ký hiệu, biểu tượng cảm xúc, bộ nhớ tạm, phím shift với khoá hoa, nhấn giữ để xoá, và chỉnh cỡ phím. Bấm Sao chép tất cả rồi dán vào ô nhập bất kỳ.</string>
     <string name="whats_new_feature_2">🎬 Làm lại chuyển động theo nguyên tắc animation</string>
     <string name="whats_new_feature_2_desc">Thứ xuất hiện thì giảm tốc vào chỗ, thứ rời đi thì tăng tốc rời đi, hàng trong danh sách bị xoá dùng đường cong thoát, và viên thuốc trên cùng thu lại nhanh hơn khi mở ra.</string>
     <string name="whats_new_feature_3">🎮 Game Mode API</string>
@@ -1967,4 +1967,22 @@
     <string name="ai_action_apply">Áp dụng</string>
 
     <string name="ai_action_applied">Xong - đã áp dụng:</string>
+    <string name="floating_keyboard_desc">Mở bàn phím có sẵn</string>
+    <string name="virtual_keyboard_title">Bàn phím</string>
+    <string name="virtual_keyboard_drag_hint">Kéo ở đây để di chuyển</string>
+    <string name="virtual_keyboard_hide">Ẩn bàn phím</string>
+    <string name="virtual_keyboard_emoji">Biểu tượng cảm xúc</string>
+    <string name="virtual_keyboard_clipboard">Bộ nhớ tạm</string>
+    <string name="virtual_keyboard_more">Thêm</string>
+    <string name="virtual_keyboard_settings">Cài đặt bàn phím</string>
+    <string name="virtual_keyboard_hint">Nhập ở đây</string>
+    <string name="virtual_keyboard_clipboard_empty">Bộ nhớ tạm trống</string>
+    <string name="virtual_keyboard_paste">Dán</string>
+    <string name="virtual_keyboard_copy_all">Sao chép tất cả</string>
+    <string name="virtual_keyboard_clear">Xoá</string>
+    <string name="virtual_keyboard_select_all">Chọn tất cả</string>
+    <string name="virtual_keyboard_copied">Đã sao chép</string>
+    <string name="virtual_keyboard_vibrate">Rung khi bấm phím</string>
+    <string name="virtual_keyboard_sound">Âm thanh khi bấm phím</string>
+    <string name="virtual_keyboard_big_keys">Phím lớn hơn</string>
 </resources>

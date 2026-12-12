@@ -1515,9 +1515,9 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v50</string>
-    <string name="whats_new_feature_1">➕ Watch more than one server</string>
-    <string name="whats_new_feature_1_desc">The server card sits level with the top capsule and is a little wider. Press + to add another address: the new field opens inside the same card, and each one shows its own MOTD, players, version and ping.</string>
+    <string name="whats_new_version">v51</string>
+    <string name="whats_new_feature_1">⌨️ A keyboard the launcher draws itself</string>
+    <string name="whats_new_feature_1_desc">The floating tile on the home screen opens a full keyboard at once, for phones where the system keyboard never comes up. Drag the tile anywhere, and drag the keyboard by its top strip too. It has letters, digits, symbols, emoji, a clipboard panel, shift with caps lock, hold to delete, and a key height setting. Copy what you type with Copy all, then paste it into any field.</string>
     <string name="whats_new_feature_2">🎬 Motion rebuilt to the animation rules</string>
     <string name="whats_new_feature_2_desc">Arrivals decelerate into place, departures leave on the accelerate curve, list removals use the exit curve, and the top capsule folds back faster than it opens.</string>
     <string name="whats_new_feature_3">🎮 Game Mode API</string>
@@ -2042,4 +2042,22 @@
     <string name="ai_action_apply">Apply</string>
 
     <string name="ai_action_applied">Done - these changes were applied:</string>
+    <string name="floating_keyboard_desc">Open the built-in keyboard</string>
+    <string name="virtual_keyboard_title">Keyboard</string>
+    <string name="virtual_keyboard_drag_hint">Drag here to move</string>
+    <string name="virtual_keyboard_hide">Hide keyboard</string>
+    <string name="virtual_keyboard_emoji">Emoji</string>
+    <string name="virtual_keyboard_clipboard">Clipboard</string>
+    <string name="virtual_keyboard_more">More</string>
+    <string name="virtual_keyboard_settings">Keyboard settings</string>
+    <string name="virtual_keyboard_hint">Type here</string>
+    <string name="virtual_keyboard_clipboard_empty">Clipboard is empty</string>
+    <string name="virtual_keyboard_paste">Paste</string>
+    <string name="virtual_keyboard_copy_all">Copy all</string>
+    <string name="virtual_keyboard_clear">Clear</string>
+    <string name="virtual_keyboard_select_all">Select all</string>
+    <string name="virtual_keyboard_copied">Text copied</string>
+    <string name="virtual_keyboard_vibrate">Vibrate on key press</string>
+    <string name="virtual_keyboard_sound">Key click sound</string>
+    <string name="virtual_keyboard_big_keys">Bigger keys</string>
 </resources>

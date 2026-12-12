@@ -688,4 +688,28 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- Built-in keyboard tile: a floating, draggable shortcut to the keyboard the
+         launcher draws itself, for phones whose own IME never comes up. Drag it
+         anywhere in the screen; see DraggableIcon, which also remembers the spot. -->
+    <FrameLayout
+        android:id="@+id/floating_keyboard_button"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:layout_marginStart="@dimen/space_l"
+        android:layout_marginBottom="76dp"
+        android:background="@drawable/background_grid_card"
+        android:elevation="14dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/floating_keyboard_desc"
+            android:src="@drawable/ic_keyboard_tab"
+            android:tint="@color/accent_primary" />
+
+    </FrameLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>
