@@ -128,13 +128,13 @@
              drag it anywhere; DraggableIcon remembers the spot. -->
         <com.endiq.turtlelauncher.ui.view.AnimatedIconView
             android:id="@+id/game_keyboard_button"
-            android:layout_width="@dimen/_30sdp"
-            android:layout_height="@dimen/_30sdp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:layout_gravity="bottom|start"
             android:layout_margin="@dimen/_8sdp"
             android:background="@drawable/background_item"
             android:contentDescription="@string/floating_keyboard_desc"
-            android:padding="@dimen/_6sdp"
+            android:padding="6dp"
             android:src="@drawable/ic_keyboard_tab"
             android:translationZ="3dp"
             tools:ignore="ImageContrastCheck" />
