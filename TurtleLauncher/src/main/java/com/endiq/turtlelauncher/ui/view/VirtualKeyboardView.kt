@@ -58,8 +58,19 @@ class VirtualKeyboardView @JvmOverloads constructor(
     private var savedY = 0f
     private var savedWidth = 0
 
+    private val emoji = listOf(
+        "😀", "😃", "😄", "😁", "😆", "😅", "😂", "🙂", "🙃", "😉",
+        "😊", "😇", "🥰", "😍", "🤩", "😘", "😋", "😛", "😜", "🤪",
+        "🤗", "🤔", "😐", "😶", "😏", "😒", "🙄", "😬", "😌", "😔",
+        "😪", "😴", "😷", "🤒", "🥳", "😎", "🤓", "🧐", "😕", "😮",
+        "😲", "😳", "🥺", "😨", "😰", "😥", "😢", "😭", "😱", "😖",
+        "😞", "😤", "😡", "😈", "👻", "💀", "👍", "👎", "👌", "✌️",
+        "🤞", "🤘", "👏", "🙏", "💪", "❤️", "💚", "💙", "💜", "💯",
+        "🔥", "⭐", "🎉", "🎁", "🍀", "☀️", "🌙", "☁️", "❄️", "🐢"
+    )
+
     init {
-        visibility = GONE
+        visibility = View.GONE
         binding.vkHide.setOnClickListener { hide() }
         binding.vkEdit.setOnClickListener { setEditing(!editing) }
         binding.vkSmaller.setOnClickListener { resize(-STEP) }
@@ -77,11 +88,11 @@ class VirtualKeyboardView @JvmOverloads constructor(
     // ---------------------------------------------------------------- window
 
     fun toggle() {
-        if (visibility == VISIBLE) hide() else show()
+        if (visibility == View.VISIBLE) hide() else show()
     }
 
     fun show() {
-        visibility = VISIBLE
+        visibility = View.VISIBLE
         post {
             applySavedSize()
             placeCard()
@@ -91,7 +102,7 @@ class VirtualKeyboardView @JvmOverloads constructor(
     fun hide() {
         stopRepeat()
         if (editing) cancelEdit()
-        visibility = GONE
+        visibility = View.GONE
     }
 
     private fun screenWidth(): Int =
@@ -157,7 +168,7 @@ class VirtualKeyboardView @JvmOverloads constructor(
             if (savedWidth > 0) setCardWidth(savedWidth)
         }
         editing = on
-        binding.vkEditBar.visibility = if (on) VISIBLE else GONE
+        binding.vkEditBar.visibility = if (on) View.VISIBLE else View.GONE
         binding.vkEdit.isSelected = on
     }
 
@@ -391,17 +402,6 @@ class VirtualKeyboardView @JvmOverloads constructor(
             }
         }
     }
-
-    private val emoji = listOf(
-        "😀", "😃", "😄", "😁", "😆", "😅", "😂", "🙂", "🙃", "😉",
-        "😊", "😇", "🥰", "😍", "🤩", "😘", "😋", "😛", "😜", "🤪",
-        "🤗", "🤔", "😐", "😶", "😏", "😒", "🙄", "😬", "😌", "😔",
-        "😪", "😴", "😷", "🤒", "🥳", "😎", "🤓", "🧐", "😕", "😮",
-        "😲", "😳", "🥺", "😨", "😰", "😥", "😢", "😭", "😱", "😖",
-        "😞", "😤", "😡", "😈", "👻", "💀", "👍", "👎", "👌", "✌️",
-        "🤞", "🤘", "👏", "🙏", "💪", "❤️", "💚", "💙", "💜", "💯",
-        "🔥", "⭐", "🎉", "🎁", "🍀", "☀️", "🌙", "☁️", "❄️", "🐢"
-    )
 
     private fun buildEmojiPanel() {
         val panel = binding.vkEmojiPanel
