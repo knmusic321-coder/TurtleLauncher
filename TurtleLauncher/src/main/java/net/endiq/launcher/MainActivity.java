@@ -311,6 +311,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         keyboardDialog = new KeyboardDialog(this).setShowSpecialButtons(false);
 
+        // In-game keyboard: its keys type into Minecraft chat through the same sender the
+        // hidden chat field uses, so it works where the system IME never shows up.
+        com.endiq.turtlelauncher.ui.view.DraggableIcon.attach(
+                binding.gameKeyboardButton, "game_keyboard_icon",
+                () -> binding.virtualKeyboard.toggle());
+
         binding.mainControlLayout.setMenuListener(this);
 
         binding.mainDrawerOptions.setScrimColor(Color.TRANSPARENT);

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Built-in keyboard, drawn by the launcher itself: the phone's own IME may never come
-     up on a low-memory device, so this card is the fallback. The card floats in a
-     transparent full-screen window, so the top strip can drag it anywhere and every key
-     keeps its own click. Keys are added in code (see VirtualKeyboardDialog), which is what
-     lets one row list switch between letters and symbols. -->
+<!-- Built-in keyboard drawn on top of the game, for phones whose system IME never comes
+     up. It is a plain view in the game layout, so its keys write straight into Minecraft
+     chat through the launcher's character sender. The card floats over the whole screen,
+     so the top strip can drag it and every key keeps its own click. Keys are added in code
+     (see VirtualKeyboardView), which is what lets one row switch between letters and
+     symbols. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/vk_screen"
     android:layout_width="match_parent"
@@ -19,8 +20,8 @@
         android:orientation="vertical"
         android:padding="6dp">
 
-        <!-- Drag strip: the grip, the title and the hide chevron. Touching the empty part
-             of this row moves the card; the chevron stays a normal button. -->
+        <!-- Drag strip: the grip, the title and the buttons. Touching the empty part of
+             this row moves the card; the buttons stay normal buttons. -->
         <LinearLayout
             android:id="@+id/vk_drag_handle"
             android:layout_width="match_parent"
@@ -57,6 +58,18 @@
                 android:textSize="10sp" />
 
             <TextView
+                android:id="@+id/vk_edit"
+                android:layout_width="32dp"
+                android:layout_height="26dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/background_island_action"
+                android:contentDescription="@string/virtual_keyboard_edit"
+                android:gravity="center"
+                android:text="⤢"
+                android:textColor="@color/turtle_primary_text"
+                android:textSize="15sp" />
+
+            <TextView
                 android:id="@+id/vk_hide"
                 android:layout_width="32dp"
                 android:layout_height="26dp"
@@ -69,7 +82,55 @@
 
         </LinearLayout>
 
-        <!-- Toolbar: emoji, clipboard, overflow, settings. -->
+        <!-- Edit bar: shown only in edit mode. Resize with the two ends, then Save. -->
+        <LinearLayout
+            android:id="@+id/vk_edit_bar"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="2dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/vk_smaller"
+                android:layout_width="44dp"
+                android:layout_height="36dp"
+                android:background="@drawable/background_grid_card"
+                android:contentDescription="@string/virtual_keyboard_smaller"
+                android:gravity="center"
+                android:text="−"
+                android:textColor="@color/turtle_primary_text"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/vk_bigger"
+                android:layout_width="44dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="3dp"
+                android:background="@drawable/background_grid_card"
+                android:contentDescription="@string/virtual_keyboard_bigger"
+                android:gravity="center"
+                android:text="+"
+                android:textColor="@color/turtle_primary_text"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/vk_save"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/background_island_action"
+                android:gravity="center"
+                android:text="@string/virtual_keyboard_save"
+                android:textColor="@color/turtle_primary_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- Toolbar: emoji, clipboard, settings. -->
         <LinearLayout
             android:id="@+id/vk_toolbar"
             android:layout_width="match_parent"
@@ -92,6 +153,7 @@
                 android:id="@+id/vk_tab_clipboard"
                 android:layout_width="40dp"
                 android:layout_height="36dp"
+                android:layout_marginStart="3dp"
                 android:background="@drawable/background_island_action"
                 android:contentDescription="@string/virtual_keyboard_clipboard"
                 android:gravity="center"
@@ -99,20 +161,10 @@
                 android:textSize="16sp" />
 
             <TextView
-                android:id="@+id/vk_tab_more"
-                android:layout_width="40dp"
-                android:layout_height="36dp"
-                android:background="@drawable/background_island_action"
-                android:contentDescription="@string/virtual_keyboard_more"
-                android:gravity="center"
-                android:text="⋯"
-                android:textColor="@color/turtle_primary_text"
-                android:textSize="18sp" />
-
-            <TextView
                 android:id="@+id/vk_tab_settings"
                 android:layout_width="40dp"
                 android:layout_height="36dp"
+                android:layout_marginStart="3dp"
                 android:background="@drawable/background_island_action"
                 android:contentDescription="@string/virtual_keyboard_settings"
                 android:gravity="center"
@@ -121,24 +173,6 @@
                 android:textSize="16sp" />
 
         </LinearLayout>
-
-        <EditText
-            android:id="@+id/vk_input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/background_grid_card"
-            android:gravity="center_vertical|start"
-            android:hint="@string/virtual_keyboard_hint"
-            android:imeOptions="actionNone"
-            android:importantForAutofill="no"
-            android:inputType="textMultiLine|textCapSentences"
-            android:maxLines="3"
-            android:minHeight="40dp"
-            android:padding="8dp"
-            android:textColor="@color/turtle_primary_text"
-            android:textColorHint="@color/turtle_text_secondary"
-            android:textSize="14sp" />
 
         <LinearLayout
             android:id="@+id/vk_key_rows"

@@ -1515,9 +1515,9 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v51</string>
-    <string name="whats_new_feature_1">⌨️ A keyboard the launcher draws itself</string>
-    <string name="whats_new_feature_1_desc">The floating tile on the home screen opens a full keyboard at once, for phones where the system keyboard never comes up. Drag the tile anywhere, and drag the keyboard by its top strip too. It has letters, digits, symbols, emoji, a clipboard panel, shift with caps lock, hold to delete, and a key height setting. Copy what you type with Copy all, then paste it into any field.</string>
+    <string name="whats_new_version">v52</string>
+    <string name="whats_new_feature_1">⌨️ The keyboard now lives inside the game</string>
+    <string name="whats_new_feature_1_desc">The small tile floats on the game screen, not in the launcher hall, and it opens the keyboard right over the game. Its keys write straight into Minecraft chat, so you can talk in game on a phone where the system keyboard never comes up. Tap ⤢ to edit the position and the size, then Save. It has letters, digits, symbols, emoji, clipboard paste, shift with caps lock, hold to delete, and a key height setting.</string>
     <string name="whats_new_feature_2">🎬 Motion rebuilt to the animation rules</string>
     <string name="whats_new_feature_2_desc">Arrivals decelerate into place, departures leave on the accelerate curve, list removals use the exit curve, and the top capsule folds back faster than it opens.</string>
     <string name="whats_new_feature_3">🎮 Game Mode API</string>
@@ -2048,15 +2048,14 @@
     <string name="virtual_keyboard_hide">Hide keyboard</string>
     <string name="virtual_keyboard_emoji">Emoji</string>
     <string name="virtual_keyboard_clipboard">Clipboard</string>
-    <string name="virtual_keyboard_more">More</string>
     <string name="virtual_keyboard_settings">Keyboard settings</string>
-    <string name="virtual_keyboard_hint">Type here</string>
     <string name="virtual_keyboard_clipboard_empty">Clipboard is empty</string>
     <string name="virtual_keyboard_paste">Paste</string>
-    <string name="virtual_keyboard_copy_all">Copy all</string>
-    <string name="virtual_keyboard_clear">Clear</string>
-    <string name="virtual_keyboard_select_all">Select all</string>
-    <string name="virtual_keyboard_copied">Text copied</string>
+    <string name="virtual_keyboard_edit">Edit position and size</string>
+    <string name="virtual_keyboard_save">Save</string>
+    <string name="virtual_keyboard_saved">Keyboard position and size saved</string>
+    <string name="virtual_keyboard_smaller">Smaller</string>
+    <string name="virtual_keyboard_bigger">Bigger</string>
     <string name="virtual_keyboard_vibrate">Vibrate on key press</string>
     <string name="virtual_keyboard_sound">Key click sound</string>
     <string name="virtual_keyboard_big_keys">Bigger keys</string>

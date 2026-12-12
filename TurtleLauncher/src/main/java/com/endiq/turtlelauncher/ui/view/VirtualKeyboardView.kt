@@ -1,106 +1,126 @@
-package com.endiq.turtlelauncher.ui.dialog
+package com.endiq.turtlelauncher.ui.view
 
 import android.annotation.SuppressLint
-import android.app.Dialog
-import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.SoundEffectConstants
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import com.endiq.turtlelauncher.R
-import com.endiq.turtlelauncher.databinding.DialogVirtualKeyboardBinding
+import com.endiq.turtlelauncher.databinding.ViewVirtualKeyboardBinding
+import net.endiq.launcher.customcontrols.keyboard.CharacterSenderStrategy
+import net.endiq.launcher.customcontrols.keyboard.LwjglCharSender
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * A keyboard the launcher draws itself, for phones that run out of memory before the
- * system IME can start: the tile on the home screen opens this card immediately, and the
- * card is dragged anywhere by its top strip.
+ * The keyboard the launcher draws itself, sitting on top of the game screen. Its keys go
+ * straight into the game through [CharacterSenderStrategy], so text lands in Minecraft's
+ * chat box exactly like the system keyboard would (that IME is the thing that never comes
+ * up on a low-memory phone).
  *
- * The card floats in a transparent full-screen window instead of a WRAP_CONTENT dialog,
- * because dragging then only moves the card's own translation - no WindowManager relayout
- * on every touch move, and the keys outside the card never take a touch.
- *
- * Typed text lands in the field at the top of the card (the system IME is explicitly kept
- * away from it). The overflow menu and the clipboard panel move that text out again:
- * copy-all, paste, select-all, clear. Shortcut: it does not type into another app's field,
- * upgrade it into an InputMethodService if that is ever needed.
+ * The card floats over the whole screen: its top strip drags it anywhere, and the edit
+ * button shows the resize keys and Save, which stores the position and width.
  */
-class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScreenDialog) {
+class VirtualKeyboardView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null
+) : FrameLayout(context, attrs) {
 
-    private val binding = DialogVirtualKeyboardBinding.inflate(layoutInflater)
+    private val binding = ViewVirtualKeyboardBinding.inflate(LayoutInflater.from(context), this)
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val sender: CharacterSenderStrategy = LwjglCharSender()
     private val repeatHandler = Handler(Looper.getMainLooper())
     private var repeatAction: (() -> Unit)? = null
     private var symbolsPage = false
     private var shift = false
     private var capsLock = false
+    private var editing = false
+    private var committed = false
+    private var savedX = 0f
+    private var savedY = 0f
+    private var savedWidth = 0
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            setGravity(Gravity.TOP or Gravity.START)
-            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
-            decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        }
-        setContentView(binding.root)
-
-        binding.vkInput.showSoftInputOnFocus = false
-        binding.vkHide.setOnClickListener { dismiss() }
+    init {
+        visibility = GONE
+        binding.vkHide.setOnClickListener { hide() }
+        binding.vkEdit.setOnClickListener { setEditing(!editing) }
+        binding.vkSmaller.setOnClickListener { resize(-STEP) }
+        binding.vkBigger.setOnClickListener { resize(STEP) }
+        binding.vkSave.setOnClickListener { saveGeometry() }
         binding.vkTabEmoji.setOnClickListener { togglePanel(binding.vkEmojiPanel) }
         binding.vkTabClipboard.setOnClickListener { togglePanel(binding.vkClipPanel) }
-        binding.vkTabMore.setOnClickListener { showMoreMenu() }
         binding.vkTabSettings.setOnClickListener { showSettings() }
-
         buildEmojiPanel()
         buildClipboardActions()
         buildKeys()
         setupDrag()
+    }
 
-        binding.vkCard.post {
-            sizeCard()
+    // ---------------------------------------------------------------- window
+
+    fun toggle() {
+        if (visibility == VISIBLE) hide() else show()
+    }
+
+    fun show() {
+        visibility = VISIBLE
+        post {
+            applySavedSize()
             placeCard()
         }
     }
 
-    /** A phone-width card, capped so it never looks stretched on a tablet. */
-    private fun sizeCard() {
-        val metrics = context.resources.displayMetrics
-        val width = min(
-            (metrics.widthPixels * 0.94f).roundToInt(),
-            (360 * metrics.density).roundToInt()
-        )
-        binding.vkCard.layoutParams = binding.vkCard.layoutParams.apply { this.width = width }
-        binding.vkCard.requestLayout()
+    fun hide() {
+        stopRepeat()
+        if (editing) cancelEdit()
+        visibility = GONE
+    }
+
+    private fun screenWidth(): Int =
+        if (width > 0) width else resources.displayMetrics.widthPixels
+
+    private fun screenHeight(): Int =
+        if (height > 0) height else resources.displayMetrics.heightPixels
+
+    private fun setCardWidth(value: Int) {
+        binding.vkCard.layoutParams = binding.vkCard.layoutParams.apply { width = value }
+    }
+
+    private fun widthLimit(): Pair<Int, Int> {
+        val maxWidth = max(screenWidth(), 1)
+        return min(dp(180), maxWidth) to maxWidth
+    }
+
+    /** A phone-width card by default, capped so it never looks stretched on a tablet. */
+    private fun applySavedSize() {
+        val (low, high) = widthLimit()
+        val metrics = resources.displayMetrics
+        val saved = prefs.getFloat(KEY_W, 0f)
+        val fraction = if (saved > 0f) saved else min(0.94f, 360 * metrics.density / max(high, 1))
+        setCardWidth((fraction * high).roundToInt().coerceIn(low, high))
     }
 
     private fun freeSpace(): Pair<Float, Float> {
-        val maxX = (binding.vkScreen.width - binding.vkCard.width).coerceAtLeast(0).toFloat()
-        val maxY = (binding.vkScreen.height - binding.vkCard.height).coerceAtLeast(0).toFloat()
+        val maxX = (screenWidth() - binding.vkCard.width).coerceAtLeast(0).toFloat()
+        val maxY = (screenHeight() - binding.vkCard.height).coerceAtLeast(0).toFloat()
         return maxX to maxY
     }
 
@@ -109,6 +129,50 @@ class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScre
         val (maxX, maxY) = freeSpace()
         binding.vkCard.translationX = prefs.getFloat(KEY_X, 0.03f) * maxX
         binding.vkCard.translationY = prefs.getFloat(KEY_Y, 0.55f) * maxY
+    }
+
+    private fun saveGeometry() {
+        val (maxX, maxY) = freeSpace()
+        val (_, high) = widthLimit()
+        prefs.edit()
+            .putFloat(KEY_X, if (maxX > 0f) binding.vkCard.translationX / maxX else 0f)
+            .putFloat(KEY_Y, if (maxY > 0f) binding.vkCard.translationY / maxY else 0f)
+            .putFloat(KEY_W, binding.vkCard.width.toFloat() / max(high, 1))
+            .apply()
+        committed = true
+        setEditing(false)
+        Toast.makeText(context, R.string.virtual_keyboard_saved, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun setEditing(on: Boolean) {
+        if (on == editing) return
+        if (on) {
+            savedX = binding.vkCard.translationX
+            savedY = binding.vkCard.translationY
+            savedWidth = binding.vkCard.width
+            committed = false
+        } else if (!committed) {
+            binding.vkCard.translationX = savedX
+            binding.vkCard.translationY = savedY
+            if (savedWidth > 0) setCardWidth(savedWidth)
+        }
+        editing = on
+        binding.vkEditBar.visibility = if (on) VISIBLE else GONE
+        binding.vkEdit.isSelected = on
+    }
+
+    private fun cancelEdit() {
+        setEditing(false)
+    }
+
+    private fun resize(delta: Float) {
+        val (low, high) = widthLimit()
+        val next = (binding.vkCard.width + delta * high).roundToInt().coerceIn(low, high)
+        setCardWidth(next)
+        val (maxX, maxY) = freeSpace()
+        binding.vkCard.translationX = binding.vkCard.translationX.coerceIn(0f, maxX)
+        binding.vkCard.translationY = binding.vkCard.translationY.coerceIn(0f, maxY)
+        feedback(binding.vkCard)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -143,7 +207,8 @@ class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScre
                     true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    if (dragging) {
+                    // In edit mode the spot only sticks after Save.
+                    if (dragging && !editing) {
                         val (maxX, maxY) = freeSpace()
                         prefs.edit()
                             .putFloat(KEY_X, if (maxX > 0f) card.translationX / maxX else 0f)
@@ -240,7 +305,7 @@ class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScre
     private fun fire(action: String) {
         when {
             action.startsWith("TEXT:") -> {
-                insert(action.removePrefix("TEXT:"))
+                send(action.removePrefix("TEXT:"))
                 if (shift && !capsLock) {
                     shift = false
                     buildKeys()
@@ -258,7 +323,7 @@ class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScre
                 buildKeys()
             }
             action == "DEL" -> backspace()
-            action == "ENTER" -> insert("\n")
+            action == "ENTER" -> sender.sendEnter()
             action == "PAGE" -> {
                 symbolsPage = !symbolsPage
                 shift = false
@@ -295,32 +360,13 @@ class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScre
 
     // ---------------------------------------------------------------- text
 
-    private fun insert(text: String) {
-        val field = binding.vkInput
-        val start = min(field.selectionStart, field.selectionEnd).coerceAtLeast(0)
-        val end = max(field.selectionStart, field.selectionEnd).coerceAtLeast(0)
-        field.text.replace(start, end, text)
-        field.setSelection((start + text.length).coerceAtMost(field.text.length))
+    /** Types into the game itself: the chat box sees these chars like the system IME's. */
+    private fun send(text: String) {
+        text.forEach { c -> if (c == '\n') sender.sendEnter() else sender.sendChar(c) }
     }
 
     private fun backspace() {
-        val field = binding.vkInput
-        val start = field.selectionStart
-        val end = field.selectionEnd
-        if (start < 0) return
-        if (start != end) {
-            field.text.delete(min(start, end), max(start, end))
-            return
-        }
-        if (start == 0) return
-        field.text.delete(start - 1, start)
-    }
-
-    private fun copyAll() {
-        val text = binding.vkInput.text.toString()
-        if (text.isEmpty()) return
-        clipboard().setPrimaryClip(ClipData.newPlainText("keyboard", text))
-        Toast.makeText(context, R.string.virtual_keyboard_copied, Toast.LENGTH_SHORT).show()
+        sender.sendBackspace()
     }
 
     private fun clipboard(): ClipboardManager =
@@ -377,7 +423,7 @@ class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScre
                 params.marginStart = if (index == 0) 0 else dp(2)
                 row.addView(view, params)
                 view.setOnClickListener {
-                    insert(glyph)
+                    send(glyph)
                     feedback(it)
                 }
             }
@@ -388,48 +434,17 @@ class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScre
     private fun buildClipboardActions() {
         val row = binding.vkClipActions
         row.removeAllViews()
-        listOf(
-            R.string.virtual_keyboard_paste,
-            R.string.virtual_keyboard_copy_all,
-            R.string.virtual_keyboard_clear
-        ).forEachIndexed { index, label ->
-            val view = TextView(context)
-            view.setText(label)
-            view.gravity = Gravity.CENTER
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            view.setTextColor(ContextCompat.getColor(context, R.color.turtle_primary_text))
-            view.background = ContextCompat.getDrawable(context, R.drawable.background_grid_card)
-            val params = LinearLayout.LayoutParams(0, dp(40), 1f)
-            params.marginStart = if (index == 0) 0 else dp(3)
-            row.addView(view, params)
-            view.setOnClickListener {
-                when (label) {
-                    R.string.virtual_keyboard_paste -> insert(clipboardText())
-                    R.string.virtual_keyboard_copy_all -> copyAll()
-                    else -> clipboard().setPrimaryClip(ClipData.newPlainText("", ""))
-                }
-                feedback(it)
-            }
+        val view = TextView(context)
+        view.setText(R.string.virtual_keyboard_paste)
+        view.gravity = Gravity.CENTER
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        view.setTextColor(ContextCompat.getColor(context, R.color.turtle_primary_text))
+        view.background = ContextCompat.getDrawable(context, R.drawable.background_grid_card)
+        row.addView(view, LinearLayout.LayoutParams(0, dp(40), 1f))
+        view.setOnClickListener {
+            send(clipboardText())
+            feedback(it)
         }
-    }
-
-    private fun showMoreMenu() {
-        val items = arrayOf(
-            context.getString(R.string.virtual_keyboard_copy_all),
-            context.getString(R.string.virtual_keyboard_paste),
-            context.getString(R.string.virtual_keyboard_select_all),
-            context.getString(R.string.virtual_keyboard_clear)
-        )
-        AlertDialog.Builder(context)
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> copyAll()
-                    1 -> insert(clipboardText())
-                    2 -> binding.vkInput.selectAll()
-                    else -> binding.vkInput.setText("")
-                }
-            }
-            .show()
     }
 
     private fun showSettings() {
@@ -459,19 +474,16 @@ class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScre
     }
 
     private fun dp(value: Int): Int =
-        (value * context.resources.displayMetrics.density + 0.5f).toInt()
-
-    override fun dismiss() {
-        stopRepeat()
-        super.dismiss()
-    }
+        (value * resources.displayMetrics.density + 0.5f).toInt()
 
     companion object {
         private const val PREFS = "virtual_keyboard"
         private const val KEY_X = "card_x"
         private const val KEY_Y = "card_y"
+        private const val KEY_W = "card_w"
         private const val KEY_VIBRATE = "vibrate"
         private const val KEY_SOUND = "sound"
         private const val KEY_BIG = "big_keys"
+        private const val STEP = 0.06f
     }
 }

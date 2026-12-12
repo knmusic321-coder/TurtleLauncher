@@ -1450,9 +1450,9 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v51</string>
-    <string name="whats_new_feature_1">⌨️ Bàn phím do launcher tự vẽ</string>
-    <string name="whats_new_feature_1_desc">Biểu tượng nổi trên màn hình chính mở ngay một bàn phím đầy đủ, dành cho máy mà bàn phím hệ thống không lên. Kéo biểu tượng đi bất cứ đâu, và kéo cả bàn phím bằng dải trên cùng. Có chữ, số, ký hiệu, biểu tượng cảm xúc, bộ nhớ tạm, phím shift với khoá hoa, nhấn giữ để xoá, và chỉnh cỡ phím. Bấm Sao chép tất cả rồi dán vào ô nhập bất kỳ.</string>
+    <string name="whats_new_version">v52</string>
+    <string name="whats_new_feature_1">⌨️ Bàn phím giờ nằm trong game</string>
+    <string name="whats_new_feature_1_desc">Biểu tượng nhỏ nổi trên màn hình game, không còn ở sảnh, bấm vào là bàn phím hiện ra ngay trong game. Phím gõ thẳng vào chat Minecraft, nên máy nào bàn phím hệ thống không lên vẫn chat được. Bấm ⤢ để chỉnh vị trí và kích thước, xong nhấn Lưu. Có chữ, số, ký hiệu, biểu tượng cảm xúc, dán từ bộ nhớ tạm, shift với khoá hoa, nhấn giữ để xoá, và chỉnh cỡ phím.</string>
     <string name="whats_new_feature_2">🎬 Làm lại chuyển động theo nguyên tắc animation</string>
     <string name="whats_new_feature_2_desc">Thứ xuất hiện thì giảm tốc vào chỗ, thứ rời đi thì tăng tốc rời đi, hàng trong danh sách bị xoá dùng đường cong thoát, và viên thuốc trên cùng thu lại nhanh hơn khi mở ra.</string>
     <string name="whats_new_feature_3">🎮 Game Mode API</string>
@@ -1973,15 +1973,14 @@
     <string name="virtual_keyboard_hide">Ẩn bàn phím</string>
     <string name="virtual_keyboard_emoji">Biểu tượng cảm xúc</string>
     <string name="virtual_keyboard_clipboard">Bộ nhớ tạm</string>
-    <string name="virtual_keyboard_more">Thêm</string>
     <string name="virtual_keyboard_settings">Cài đặt bàn phím</string>
-    <string name="virtual_keyboard_hint">Nhập ở đây</string>
     <string name="virtual_keyboard_clipboard_empty">Bộ nhớ tạm trống</string>
     <string name="virtual_keyboard_paste">Dán</string>
-    <string name="virtual_keyboard_copy_all">Sao chép tất cả</string>
-    <string name="virtual_keyboard_clear">Xoá</string>
-    <string name="virtual_keyboard_select_all">Chọn tất cả</string>
-    <string name="virtual_keyboard_copied">Đã sao chép</string>
+    <string name="virtual_keyboard_edit">Chỉnh vị trí và kích thước</string>
+    <string name="virtual_keyboard_save">Lưu</string>
+    <string name="virtual_keyboard_saved">Đã lưu vị trí và kích thước bàn phím</string>
+    <string name="virtual_keyboard_smaller">Nhỏ hơn</string>
+    <string name="virtual_keyboard_bigger">Lớn hơn</string>
     <string name="virtual_keyboard_vibrate">Rung khi bấm phím</string>
     <string name="virtual_keyboard_sound">Âm thanh khi bấm phím</string>
     <string name="virtual_keyboard_big_keys">Phím lớn hơn</string>
