@@ -46,15 +46,20 @@ require(home, 'android:id="@+id/server_info_card"', "the card in the home layout
 require(home, 'app:layout_constraintStart_toStartOf="parent"', "the card on the left")
 require(home, 'app:layout_constraintTop_toTopOf="parent"', "the card at the top")
 card = read(res / "layout/view_server_info_card.xml")
+require(card, 'android:id="@+id/server_info_rows"', "the stacked address rows")
+require(card, 'android:id="@+id/server_info_add"', "the + button adding a row")
+row = read(res / "layout/view_server_info_row.xml")
 for view in ("server_info_input", "server_info_refresh", "server_info_clear",
              "server_info_motd", "server_info_facts"):
-    require(card, f'android:id="@+id/{view}"', f"the card part {view}")
+    require(row, f'android:id="@+id/{view}"', f"the card part {view}")
 
 card_code = read(main / "com/endiq/turtlelauncher/ui/subassembly/serverinfo/ServerInfoCard.kt")
 require(card_code, "MinecraftServerPing.ping(", "the card asking the ping for a status")
 require(card_code, "TaskExecutors.getDefault().execute", "the ping off the UI thread")
 require(card_code, "TaskExecutors.runInUIThread", "the answer back on the UI thread")
 require(card_code, "AllSettings.serverInfoAddress.put(", "the address saved")
+require(card_code, "R.layout.view_server_info_row", "a row inflated inside the card")
+require(card_code, "R.id.server_info_add", "the + button wired")
 if "requireActivity" in card_code or "finish()" in card_code:
     errors.append("the card must not own an activity of its own")
 
@@ -79,7 +84,7 @@ require(read(main / "com/endiq/turtlelauncher/launch/GameScheduling.kt"),
 
 # ── 4. the translated keys exist in English too ─────────────────────────────
 english = read(res / "values/strings.xml")
-for key in ("server_info_hint", "server_info_offline", "server_info_facts",
+for key in ("server_info_hint", "server_info_offline", "server_info_facts", "server_info_add",
             "setting_game_mode_title", "setting_game_mode_desc"):
     require(english, f'name="{key}"', f"the English string {key}")
 

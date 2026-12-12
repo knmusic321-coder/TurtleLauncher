@@ -158,7 +158,7 @@ class TurtleItemAnimator : SimpleItemAnimator() {
             .scaleY(0.96f)
             .setStartDelay(delay)
             .setDuration(removeDuration)
-            .setInterpolator(MotionSpec.EASE_OUT)
+            .setInterpolator(MotionSpec.EASE_IN)
             .withEndAction { finish(holder) { dispatchRemoveFinished(holder) } }
             .start()
     }

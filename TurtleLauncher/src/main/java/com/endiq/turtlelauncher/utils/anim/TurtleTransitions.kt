@@ -129,7 +129,10 @@ object TurtleTransitions {
 
     @JvmStatic
     fun applyExit(animPlayer: AnimPlayer, view: View) {
+        // A departure runs shorter than an arrival: the eye forgives a slow start far less
+        // than a slow end, so the screen has to be gone before the curve is noticed.
         animPlayer.apply(AnimPlayer.Entry(view, exit()))
+            .duration((AllSettings.animationSpeed.getValue() * 0.75f).toLong())
     }
 
     // =============================== Views ===============================

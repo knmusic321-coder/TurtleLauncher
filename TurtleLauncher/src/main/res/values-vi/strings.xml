@@ -1445,15 +1445,16 @@
     <string name="server_info_sample">Đang online: %1$s</string>
     <string name="server_info_secure_chat">Chat bảo mật</string>
     <string name="server_info_clear">Xoá địa chỉ server</string>
+    <string name="server_info_add">Thêm địa chỉ server</string>
     <string name="server_info_refresh">Kiểm tra lại server</string>
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v49</string>
-    <string name="whats_new_feature_1">🖥️ Xem thông tin server ngay ở sảnh</string>
-    <string name="whats_new_feature_1_desc">Nhập địa chỉ server vào khung ở góc trên bên trái sảnh. Khung hiện MOTD, số người chơi, phiên bản, ping, tên người đang online, loại mod và server có bật chat bảo mật hay không.</string>
-    <string name="whats_new_feature_2">🧩 Thanh thao tác nhanh nằm ở đáy màn hình</string>
-    <string name="whats_new_feature_2_desc">Bốn nút giờ nằm trên đường đáy màn hình, ngang với nút Chạy game, không còn lơ lửng phía trên.</string>
+    <string name="whats_new_version">v50</string>
+    <string name="whats_new_feature_1">➕ Theo dõi nhiều server cùng lúc</string>
+    <string name="whats_new_feature_1_desc">Khung server nằm ngang hàng với viên thuốc trên cùng và rộng hơn một chút. Nhấn + để thêm địa chỉ mới: ô nhập mở ra ngay trong cùng khung, mỗi server hiện MOTD, số người chơi, phiên bản và ping riêng.</string>
+    <string name="whats_new_feature_2">🎬 Làm lại chuyển động theo nguyên tắc animation</string>
+    <string name="whats_new_feature_2_desc">Thứ xuất hiện thì giảm tốc vào chỗ, thứ rời đi thì tăng tốc rời đi, hàng trong danh sách bị xoá dùng đường cong thoát, và viên thuốc trên cùng thu lại nhanh hơn khi mở ra.</string>
     <string name="whats_new_feature_3">🎮 Game Mode API</string>
     <string name="whats_new_feature_3_desc">Công tắc mới trong Cài đặt → Tối ưu. Ứng dụng báo với Android 12 trở lên rằng đây là game và theo chế độ bạn chọn trong bảng điều khiển game. Mặc định tắt.</string>
     <!-- Thông báo tính năng khi vào game -->

@@ -252,7 +252,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/play_layout"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/home_top_bar">
+        app:layout_constraintTop_toTopOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/launcher_content_row"
@@ -267,7 +267,7 @@
                  version and ping under it. Fills itself in - see ServerInfoCard. -->
             <com.endiq.turtlelauncher.ui.subassembly.serverinfo.ServerInfoCard
                 android:id="@+id/server_info_card"
-                android:layout_width="216dp"
+                android:layout_width="230dp"
                 android:layout_height="wrap_content"
                 android:layout_margin="@dimen/space_m"
                 android:elevation="12dp"

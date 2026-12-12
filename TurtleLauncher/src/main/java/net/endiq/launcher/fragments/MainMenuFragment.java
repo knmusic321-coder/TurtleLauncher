@@ -13,8 +13,6 @@ import android.transition.TransitionSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.OvershootInterpolator;
-import android.view.animation.PathInterpolator;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -55,6 +53,7 @@ import net.endiq.launcher.value.MinecraftAccount;
 import com.endiq.turtlelauncher.utils.file.FileTools;
 import com.endiq.turtlelauncher.utils.path.PathManager;
 import com.endiq.turtlelauncher.utils.ZHTools;
+import com.endiq.turtlelauncher.utils.anim.MotionSpec;
 import com.endiq.turtlelauncher.utils.anim.ViewAnimUtils;
 
 import net.endiq.launcher.Tools;
@@ -222,15 +221,18 @@ public class MainMenuFragment extends FragmentWithAnim {
                         .addTransition(new ChangeBounds())
                         .addTransition(fade);
                 morph.setOrdering(TransitionSet.ORDERING_TOGETHER);
-                morph.setDuration(300L);
-                morph.setInterpolator(new PathInterpolator(0.22f, 0f, 0f, 1f));
+                morph.setDuration(MotionSpec.ms(MotionSpec.MORPH_MS));
+                // Opening decelerates into place; folding back accelerates away.
+                morph.setInterpolator(islandExpanded ? MotionSpec.EASE_OUT : MotionSpec.EASE_IN);
                 TransitionManager.beginDelayedTransition(root, morph);
             }
             binding.islandExpanded.setVisibility(islandExpanded ? View.VISIBLE : View.GONE);
+            // The chevron is the follower: it turns on the movement curve, a beat behind.
             binding.islandToggleIcon.animate()
                     .rotation(islandExpanded ? 180f : 0f)
-                    .setDuration(300L)
-                    .setInterpolator(new PathInterpolator(0.22f, 0f, 0f, 1f))
+                    .setStartDelay(islandExpanded ? MotionSpec.ms(40L) : 0L)
+                    .setDuration(MotionSpec.ms(MotionSpec.MORPH_MS))
+                    .setInterpolator(MotionSpec.EASE_IN_OUT)
                     .start();
         });
     }

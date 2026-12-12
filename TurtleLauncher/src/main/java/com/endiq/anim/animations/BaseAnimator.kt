@@ -111,9 +111,11 @@ abstract class BaseAnimator {
 }
 
 internal object AnimCurves {
-    val easeOut: TimeInterpolator = PathInterpolator(0.0f, 0.0f, 0.2f, 1.0f)
-    val easeIn: TimeInterpolator = PathInterpolator(0.4f, 0.0f, 1.0f, 1.0f)
-    val easeStandard: TimeInterpolator = PathInterpolator(0.4f, 0.0f, 0.2f, 1.0f)
+    // Curves of animation-principles: enter = fast start, soft landing; exit = soft start,
+    // fast end; move = symmetric. Linear is kept for the looping indicators only.
+    val easeOut: TimeInterpolator = PathInterpolator(0.16f, 1.0f, 0.3f, 1.0f)
+    val easeIn: TimeInterpolator = PathInterpolator(0.7f, 0.0f, 0.84f, 0.0f)
+    val easeStandard: TimeInterpolator = PathInterpolator(0.65f, 0.0f, 0.35f, 1.0f)
     val linear: TimeInterpolator = LinearInterpolator()
 
     private val overshoots = HashMap<Float, TimeInterpolator>()

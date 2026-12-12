@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One server address and the status it answered with. The card stacks these rows and
+     appends a new one when the + button is pressed - see ServerInfoCard. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/server_info_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <View
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/background_island_dot" />
+
+        <EditText
+            android:id="@+id/server_info_input"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="@string/server_info_hint"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="textUri"
+            android:maxLines="1"
+            android:singleLine="true"
+            android:textColor="@color/turtle_primary_text"
+            android:textColorHint="@color/turtle_text_secondary"
+            android:textSize="13sp"
+            tools:text="play.example.com" />
+
+        <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/server_info_refresh"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/server_info_refresh"
+            android:padding="6dp"
+            android:src="@drawable/ic_refresh"
+            android:tint="@color/turtle_text_secondary" />
+
+        <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/server_info_clear"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/server_info_clear"
+            android:padding="7dp"
+            android:src="@drawable/ic_close"
+            android:tint="@color/turtle_text_secondary" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/server_info_motd"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/turtle_primary_text"
+        android:textSize="12sp"
+        android:visibility="gone"
+        tools:text="A Minecraft Server"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/server_info_facts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:ellipsize="end"
+        android:maxLines="3"
+        android:textColor="@color/turtle_text_secondary"
+        android:textSize="11sp"
+        android:visibility="gone"
+        tools:text="12/100 · Paper 1.21.4 · 34 ms"
+        tools:visibility="visible" />
+
+</LinearLayout>

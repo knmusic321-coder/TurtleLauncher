@@ -24,6 +24,13 @@ object MotionSpec {
     @JvmField
     val EASE_OUT: TimeInterpolator = PathInterpolator(0.23f, 1f, 0.32f, 1f)
 
+    /**
+     * Leaving: gentle start, fast end. An exit that decelerates reads as slow, because the
+     * eye watches the moment of departure - so departures get the opposite curve of arrivals.
+     */
+    @JvmField
+    val EASE_IN: TimeInterpolator = PathInterpolator(0.7f, 0f, 0.84f, 0f)
+
     /** Movement between two positions already on screen (reorder, reflow). */
     @JvmField
     val EASE_IN_OUT: TimeInterpolator = PathInterpolator(0.77f, 0f, 0.175f, 1f)
@@ -50,6 +57,9 @@ object MotionSpec {
     const val PRESS_MS = 90L
     const val RELEASE_MS = 170L
     const val FADE_MS = 160L
+
+    /** The island morphing open or folding shut. Shorter than a screen, longer than a tap. */
+    const val MORPH_MS = 260L
 
     const val ITEM_ADD_MS = 190L
     const val ITEM_REMOVE_MS = 150L
