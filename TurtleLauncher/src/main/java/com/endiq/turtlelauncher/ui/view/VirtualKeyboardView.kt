@@ -44,7 +44,8 @@ class VirtualKeyboardView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
-    private val binding = ViewVirtualKeyboardBinding.inflate(LayoutInflater.from(context), this)
+    private val binding =
+        ViewVirtualKeyboardBinding.inflate(LayoutInflater.from(context), this, true)
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val sender: CharacterSenderStrategy = LwjglCharSender()
     private val repeatHandler = Handler(Looper.getMainLooper())
