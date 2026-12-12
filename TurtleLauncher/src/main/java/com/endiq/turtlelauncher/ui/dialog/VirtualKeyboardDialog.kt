@@ -89,7 +89,7 @@ class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScre
 
     /** A phone-width card, capped so it never looks stretched on a tablet. */
     private fun sizeCard() {
-        val metrics = resources.displayMetrics
+        val metrics = context.resources.displayMetrics
         val width = min(
             (metrics.widthPixels * 0.94f).roundToInt(),
             (360 * metrics.density).roundToInt()
@@ -459,7 +459,7 @@ class VirtualKeyboardDialog(context: Context) : Dialog(context, R.style.FullScre
     }
 
     private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density + 0.5f).toInt()
+        (value * context.resources.displayMetrics.density + 0.5f).toInt()
 
     override fun dismiss() {
         stopRepeat()
