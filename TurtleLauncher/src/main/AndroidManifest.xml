@@ -55,6 +55,10 @@
         <meta-data
             android:name="android.max_aspect"
             android:value="ratio_float" />
+        <!-- Game Mode API (12+): tells the system which intervention modes this game accepts. -->
+        <meta-data
+            android:name="android.game_mode_config"
+            android:resource="@xml/game_mode_config" />
         <activity
             android:name="com.endiq.turtlelauncher.ui.activity.SplashActivity"
             android:exported="true"

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opt-in for the Android Game Mode API (12+). The system reads this file to know the app is
+     a game and which intervention modes it accepts; the user then picks a mode in the system's
+     game dashboard, and GameScheduling reads it back in the game activity. -->
+<game-mode-config xmlns:android="http://schemas.android.com/apk/res/android"
+    android:supportsBatteryGameMode="true"
+    android:supportsPerformanceGameMode="true" />

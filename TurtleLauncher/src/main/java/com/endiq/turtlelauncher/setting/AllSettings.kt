@@ -13,6 +13,9 @@ import net.endiq.launcher.prefs.LauncherPreferences
 
 class AllSettings {
     companion object {
+        /** Address typed in the home screen server card; blank hides the status lines. */
+        @JvmStatic val serverInfoAddress = StringSettingUnit("serverInfoAddress", "")
+
         // ── Music ──────────────────────────────────────────────────────────────
         @JvmStatic val musicEnabled = BooleanSettingUnit("musicEnabled", false)
         @JvmStatic val musicVolume = IntSettingUnit("musicVolume", 55)
@@ -90,6 +93,8 @@ class AllSettings {
         @JvmStatic val ignoreNotchLauncher      = BooleanSettingUnit("ignoreNotchLauncher", true)
         @JvmStatic val resolutionRatio          = IntSettingUnit("resolutionRatio", 100)
         @JvmStatic val sustainedPerformance     = BooleanSettingUnit("sustainedPerformance", false)
+        /** Follow the Game Mode (12+) the user picks in the system's game dashboard. */
+        @JvmStatic val gameModeApi              = BooleanSettingUnit("gameModeApi", false)
         @JvmStatic val alternateSurface         = BooleanSettingUnit("alternate_surface", false)
         @JvmStatic val forceVsync               = BooleanSettingUnit("force_vsync", false)
         @JvmStatic val vsyncInZink              = BooleanSettingUnit("vsync_in_zink", false)

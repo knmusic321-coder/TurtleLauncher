@@ -174,6 +174,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         // Set the sustained performance mode for available APIs
         window.setSustainedPerformanceMode(AllSettings.getSustainedPerformance().getValue());
+        // Game Mode API (12+): read the mode the user picked in the system game dashboard.
+        com.endiq.turtlelauncher.launch.GameScheduling.INSTANCE.apply(this, window);
 
         // Keep the screen from turning off.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

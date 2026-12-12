@@ -62,6 +62,10 @@ class OptimizationSettingsFragment : AbstractSettingsFragment(R.layout.settings_
                 MotionGovernor.refresh()
             }
 
+        // Game Mode API (12+): reads the mode picked in the system game dashboard at launch.
+        SwitchSettingsWrapper(context, AllSettings.gameModeApi,
+            binding.gameModeApiLayout, binding.gameModeApi)
+
         SwitchSettingsWrapper(context, AllSettings.rendererShaderCacheEnabled,
             binding.rendererShaderCacheLayout, binding.rendererShaderCache)
 
@@ -90,6 +94,7 @@ class OptimizationSettingsFragment : AbstractSettingsFragment(R.layout.settings_
         binding.frameSkipping.isChecked = AllSettings.frameSkipping.getValue()
         binding.adaptiveFrameTiming.isChecked = AllSettings.adaptiveFrameTiming.getValue()
         binding.autoMemoryCleanup.isChecked = AllSettings.autoMemoryCleanup.getValue()
+        binding.gameModeApi.isChecked = AllSettings.gameModeApi.getValue()
         binding.adaptiveMotion.isChecked = AllSettings.adaptiveMotion.getValue()
         binding.rendererShaderCache.isChecked = AllSettings.rendererShaderCacheEnabled.getValue()
         binding.rendererDebugLogging.isChecked = AllSettings.rendererDebugLogging.getValue()

@@ -1502,14 +1502,25 @@
     <string name="launch_plan_copy">Copy command line</string>
     <string name="launch_plan_copied">Command line copied</string>
 
+    <string name="server_info_hint">Server address</string>
+    <string name="server_info_pinging">Pinging…</string>
+    <string name="server_info_offline">Offline: %1$s</string>
+    <string name="server_info_facts">%1$s players · %2$s · %3$d ms</string>
+    <string name="server_info_sample">Online: %1$s</string>
+    <string name="server_info_secure_chat">Secure chat</string>
+    <string name="server_info_clear">Clear server address</string>
+    <string name="server_info_refresh">Check the server again</string>
+    <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
+    <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
+
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v48</string>
-    <string name="whats_new_feature_1">🧹 Layout tuning is gone completely</string>
-    <string name="whats_new_feature_1_desc">The Layout tuning row, its screen, the editor, the drag-and-pinch panel and the saved per-piece positions are removed, inside and outside the game.</string>
-    <string name="whats_new_feature_2">↩️ The in-game menu is the v30 one again</string>
-    <string name="whats_new_feature_2_desc">One HUD window in the corner, the same rows and the same HUD settings screen. The game keeps every touch that misses the screenshot button.</string>
-    <string name="whats_new_feature_3">✅ Everything else stays</string>
-    <string name="whats_new_feature_3_desc">The eight game tweaks, the in-game menu panel and the rest of the launcher are unchanged.</string>
+    <string name="whats_new_version">v49</string>
+    <string name="whats_new_feature_1">🖥️ Server status on the home screen</string>
+    <string name="whats_new_feature_1_desc">Type a server address in the card at the top left of the home screen. It shows the MOTD, the player count, the version, the ping, the online names, the mod type and whether the server enforces secure chat.</string>
+    <string name="whats_new_feature_2">🧩 The quick-action dock sits at the bottom</string>
+    <string name="whats_new_feature_2_desc">The four tiles now sit on the bottom line of the screen, level with the Play button, instead of floating above it.</string>
+    <string name="whats_new_feature_3">🎮 Game Mode API</string>
+    <string name="whats_new_feature_3_desc">New switch in Settings → Optimization. The app declares itself as a game to Android 12 and newer, and follows the mode you pick in the system\'s game dashboard. Off by default.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>

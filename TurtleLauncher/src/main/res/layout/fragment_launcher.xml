@@ -259,11 +259,22 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/launcher_footer"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
-            <!-- Glass dock at the bottom of the left panel, just above the footer: the four
+            <!-- Server status card: address at the top left, the server's MOTD, players,
+                 version and ping under it. Fills itself in - see ServerInfoCard. -->
+            <com.endiq.turtlelauncher.ui.subassembly.serverinfo.ServerInfoCard
+                android:id="@+id/server_info_card"
+                android:layout_width="216dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/space_m"
+                android:elevation="12dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!-- Glass dock on the bottom line of the left panel: the four
                  quick actions sit as icon tiles inside one rounded glass pill. It used to
                  float across the top of the panel, right over the wallpaper art; the bottom
                  row keeps the picture clear and the buttons inside thumb reach.
@@ -273,7 +284,7 @@
                 android:id="@+id/quick_actions_rail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_m"
+                android:layout_marginBottom="@dimen/space_xs"
                 android:background="@drawable/background_home_dock"
                 android:elevation="12dp"
                 android:gravity="center_vertical"
@@ -402,7 +413,7 @@
                 android:layout_marginBottom="@dimen/space_s"
                 android:scrollbars="none"
                 app:layout_constraintBottom_toTopOf="@id/quick_actions_rail"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/server_info_card"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
 
