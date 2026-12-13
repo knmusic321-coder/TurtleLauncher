@@ -288,18 +288,22 @@ class VirtualKeyboardView @JvmOverloads constructor(
             )
         }
 
-        // Symbol pages, ordered like the phone keyboard's two pages.
+        // Symbol pages, ordered like the phone keyboard two pages.
         val abc = Key("abc", 1.4f, "ABC")
         val otherPage = Key(if (pageIndex == 1) "2/2" else "1/2", 1.4f, "PAGE")
+        // Codepoints, so no escape sequence in this file can be quoted wrong.
+        val backslash = 0x5C.toChar().toString()
+        val dollar = 0x24.toChar().toString()
+        val quote = 0x22.toChar().toString()
         return if (pageIndex == 1) listOf(
-            keys("~\\|{}€£¥$"),
+            keys("~" + backslash + "|{}€£¥" + dollar),
             keys("°•○●□■♤♡◇♧"),
             listOf(otherPage) + keys("☆¤《》¡¿") + listOf(deleteKey),
             listOf(abc, spaceKey, Key(",", 1f, "TEXT:,"), Key(".", 1f, "TEXT:."))
         ) else listOf(
-            keys("+×÷=/\_<>[]"),
-            keys("!@#\$%^&*()"),
-            listOf(otherPage) + keys("-\'\":;?") + listOf(deleteKey),
+            keys("+×÷=/<>[]"),
+            keys("!@#" + dollar + "%^&*()"),
+            listOf(otherPage) + keys("-'" + quote + ":;?") + listOf(deleteKey),
             listOf(abc, spaceKey, Key(",", 1f, "TEXT:,"), Key(".", 1f, "TEXT:."))
         )
     }
