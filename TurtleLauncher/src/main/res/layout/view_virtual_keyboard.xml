@@ -116,6 +116,18 @@
                 android:textSize="18sp" />
 
             <TextView
+                android:id="@+id/vk_height"
+                android:layout_width="44dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="3dp"
+                android:background="@drawable/background_grid_card"
+                android:contentDescription="@string/virtual_keyboard_height"
+                android:gravity="center"
+                android:text="↕"
+                android:textColor="@color/turtle_primary_text"
+                android:textSize="18sp" />
+
+            <TextView
                 android:id="@+id/vk_save"
                 android:layout_width="0dp"
                 android:layout_height="36dp"

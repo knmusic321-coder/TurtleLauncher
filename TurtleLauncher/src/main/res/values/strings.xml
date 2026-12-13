@@ -1515,11 +1515,11 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v52</string>
-    <string name="whats_new_feature_1">⌨️ The keyboard now lives inside the game</string>
-    <string name="whats_new_feature_1_desc">The small tile floats on the game screen, not in the launcher hall, and it opens the keyboard right over the game. Its keys write straight into Minecraft chat, so you can talk in game on a phone where the system keyboard never comes up. Tap ⤢ to edit the position and the size, then Save. It has letters, digits, symbols, emoji, clipboard paste, shift with caps lock, hold to delete, and a key height setting.</string>
-    <string name="whats_new_feature_2">🎬 Motion rebuilt to the animation rules</string>
-    <string name="whats_new_feature_2_desc">Arrivals decelerate into place, departures leave on the accelerate curve, list removals use the exit curve, and the top capsule folds back faster than it opens.</string>
+    <string name="whats_new_version">v53</string>
+    <string name="whats_new_feature_1">⌨️ Two symbol pages, like your phone</string>
+    <string name="whats_new_feature_1_desc">The in-game keyboard now has the same symbol layout as the phone keyboard. Page 1/2 holds ∼ \\ | { } € £ ¥ $ and the shapes and suits. Page 2/2 holds + × ÷ = / _ &lt; &gt; [ ] and ! @ # $ % ^ &amp; * ( ). Tap 1/2 or 2/2 to switch, tap abc to go back to letters.</string>
+    <string name="whats_new_feature_2">📐 Adjust the keyboard size</string>
+    <string name="whats_new_feature_2_desc">Tap ⤢ on the keyboard to edit it. − and + make it narrower or wider, ↕ makes the keys shorter or taller (four steps), and dragging the top strip moves it. Save keeps all three.</string>
     <string name="whats_new_feature_3">🎮 Game Mode API</string>
     <string name="whats_new_feature_3_desc">New switch in Settings → Optimization. The app declares itself as a game to Android 12 and newer, and follows the mode you pick in the system\'s game dashboard. Off by default.</string>
     <!-- In-game change notice -->
@@ -2056,7 +2056,7 @@
     <string name="virtual_keyboard_saved">Keyboard position and size saved</string>
     <string name="virtual_keyboard_smaller">Smaller</string>
     <string name="virtual_keyboard_bigger">Bigger</string>
+    <string name="virtual_keyboard_height">Taller or shorter keys</string>
     <string name="virtual_keyboard_vibrate">Vibrate on key press</string>
     <string name="virtual_keyboard_sound">Key click sound</string>
-    <string name="virtual_keyboard_big_keys">Bigger keys</string>
 </resources>

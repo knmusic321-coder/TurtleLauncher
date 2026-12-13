@@ -50,7 +50,10 @@ class VirtualKeyboardView @JvmOverloads constructor(
     private val sender: CharacterSenderStrategy = LwjglCharSender()
     private val repeatHandler = Handler(Looper.getMainLooper())
     private var repeatAction: (() -> Unit)? = null
-    private var symbolsPage = false
+    // 0 = letters, 1 and 2 = the two symbol pages, like the phone keyboard's "1/2"/"2/2".
+    private var pageIndex = 0
+    private var rowHeight = ROW_HEIGHT_STEPS[1]
+    private var savedHeight = 0
     private var shift = false
     private var capsLock = false
     private var editing = false
@@ -76,7 +79,9 @@ class VirtualKeyboardView @JvmOverloads constructor(
         binding.vkEdit.setOnClickListener { setEditing(!editing) }
         binding.vkSmaller.setOnClickListener { resize(-STEP) }
         binding.vkBigger.setOnClickListener { resize(STEP) }
+        binding.vkHeight.setOnClickListener { cycleHeight() }
         binding.vkSave.setOnClickListener { saveGeometry() }
+        rowHeight = prefs.getInt(KEY_ROW_H, ROW_HEIGHT_STEPS[1])
         binding.vkTabEmoji.setOnClickListener { togglePanel(binding.vkEmojiPanel) }
         binding.vkTabClipboard.setOnClickListener { togglePanel(binding.vkClipPanel) }
         binding.vkTabSettings.setOnClickListener { showSettings() }
@@ -150,6 +155,7 @@ class VirtualKeyboardView @JvmOverloads constructor(
             .putFloat(KEY_X, if (maxX > 0f) binding.vkCard.translationX / maxX else 0f)
             .putFloat(KEY_Y, if (maxY > 0f) binding.vkCard.translationY / maxY else 0f)
             .putFloat(KEY_W, binding.vkCard.width.toFloat() / max(high, 1))
+            .putInt(KEY_ROW_H, rowHeight)
             .apply()
         committed = true
         setEditing(false)
@@ -162,11 +168,16 @@ class VirtualKeyboardView @JvmOverloads constructor(
             savedX = binding.vkCard.translationX
             savedY = binding.vkCard.translationY
             savedWidth = binding.vkCard.width
+            savedHeight = rowHeight
             committed = false
         } else if (!committed) {
             binding.vkCard.translationX = savedX
             binding.vkCard.translationY = savedY
             if (savedWidth > 0) setCardWidth(savedWidth)
+            if (savedHeight > 0 && savedHeight != rowHeight) {
+                rowHeight = savedHeight
+                buildKeys()
+            }
         }
         editing = on
         binding.vkEditBar.visibility = if (on) View.VISIBLE else View.GONE
@@ -185,6 +196,14 @@ class VirtualKeyboardView @JvmOverloads constructor(
         binding.vkCard.translationX = binding.vkCard.translationX.coerceIn(0f, maxX)
         binding.vkCard.translationY = binding.vkCard.translationY.coerceIn(0f, maxY)
         feedback(binding.vkCard)
+    }
+
+    /** Taller or shorter keys: the next step in [ROW_HEIGHT_STEPS], then rebuilt. */
+    private fun cycleHeight() {
+        val next = (ROW_HEIGHT_STEPS.indexOf(rowHeight) + 1) % ROW_HEIGHT_STEPS.size
+        rowHeight = ROW_HEIGHT_STEPS[next]
+        buildKeys()
+        feedback(binding.vkHeight)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -246,30 +265,42 @@ class VirtualKeyboardView @JvmOverloads constructor(
     private fun letter(c: String): String = if (shift || capsLock) c.uppercase() else c
 
     private fun rows(): List<List<Key>> {
-        val shiftKey = Key(if (capsLock) "⇪" else "⇧", 1.4f, "SHIFT")
         val deleteKey = Key("⌫", 1.4f, "DEL")
         val enterKey = Key("⏎", 1.4f, "ENTER")
-        val pageKey = Key(if (symbolsPage) "abc" else "?123", 1.4f, "PAGE")
-        if (!symbolsPage) {
-            fun keys(source: String) = source.map { c ->
+        val spaceKey = Key(" ", 4f, "TEXT: ")
+        fun keys(source: String) = source.map { Key("$it", 1f, "TEXT:$it") }
+
+        if (pageIndex == 0) {
+            fun letters(source: String) = source.map { c ->
                 val text = letter(c.toString())
                 Key(text, 1f, "TEXT:$text")
             }
             return listOf(
                 "1234567890".map { Key("$it", 1f, "TEXT:$it") },
-                keys("qwertyuiop"),
-                keys("asdfghjkl"),
-                listOf(shiftKey) + keys("zxcvbnm") + listOf(deleteKey),
-                listOf(pageKey, Key(",", 1f, "TEXT:,"), Key(" ", 4f, "TEXT: "), Key(".", 1f, "TEXT:."), enterKey)
+                letters("qwertyuiop"),
+                letters("asdfghjkl"),
+                listOf(Key(if (capsLock) "⇪" else "⇧", 1.4f, "SHIFT")) +
+                    letters("zxcvbnm") + listOf(deleteKey),
+                listOf(
+                    Key("?123", 1.4f, "PAGE"), Key(",", 1f, "TEXT:,"),
+                    spaceKey, Key(".", 1f, "TEXT:."), enterKey
+                )
             )
         }
-        fun keys(source: String) = source.map { Key("$it", 1f, "TEXT:$it") }
-        return listOf(
-            keys("!@#$%^&*()"),
-            keys("-=_+[]{}"),
-            keys("|;:'\"<>,/\\~`"),
-            listOf(Key(" ", 4f, "TEXT: "), deleteKey),
-            listOf(pageKey, Key(",", 1f, "TEXT:,"), Key(".", 1f, "TEXT:."), enterKey)
+
+        // Symbol pages, ordered like the phone keyboard's two pages.
+        val abc = Key("abc", 1.4f, "ABC")
+        val otherPage = Key(if (pageIndex == 1) "2/2" else "1/2", 1.4f, "PAGE")
+        return if (pageIndex == 1) listOf(
+            keys("~\\|{}€£¥$"),
+            keys("°•○●□■♤♡◇♧"),
+            listOf(otherPage) + keys("☆¤《》¡¿") + listOf(deleteKey),
+            listOf(abc, spaceKey, Key(",", 1f, "TEXT:,"), Key(".", 1f, "TEXT:."))
+        ) else listOf(
+            keys("+×÷=/\_<>[]"),
+            keys("!@#\$%^&*()"),
+            listOf(otherPage) + keys("-\'\":;?") + listOf(deleteKey),
+            listOf(abc, spaceKey, Key(",", 1f, "TEXT:,"), Key(".", 1f, "TEXT:."))
         )
     }
 
@@ -278,13 +309,14 @@ class VirtualKeyboardView @JvmOverloads constructor(
         row.orientation = LinearLayout.HORIZONTAL
         row.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            dp(if (prefs.getBoolean(KEY_BIG, false)) 50 else 42)
+            dp(rowHeight)
         )
         keys.forEachIndexed { index, key ->
             val view = TextView(context)
             view.text = key.label
             view.gravity = Gravity.CENTER
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            // The label grows with the key, so a taller key is a bigger key.
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, rowHeight * 0.36f)
             view.setTextColor(ContextCompat.getColor(context, R.color.turtle_primary_text))
             view.background = ContextCompat.getDrawable(context, R.drawable.background_grid_card)
             view.isClickable = true
@@ -337,7 +369,12 @@ class VirtualKeyboardView @JvmOverloads constructor(
             action == "DEL" -> backspace()
             action == "ENTER" -> sender.sendEnter()
             action == "PAGE" -> {
-                symbolsPage = !symbolsPage
+                pageIndex = if (pageIndex == 1) 2 else 1
+                shift = false
+                buildKeys()
+            }
+            action == "ABC" -> {
+                pageIndex = 0
                 shift = false
                 buildKeys()
             }
@@ -451,13 +488,11 @@ class VirtualKeyboardView @JvmOverloads constructor(
     private fun showSettings() {
         val items = arrayOf(
             context.getString(R.string.virtual_keyboard_vibrate),
-            context.getString(R.string.virtual_keyboard_sound),
-            context.getString(R.string.virtual_keyboard_big_keys)
+            context.getString(R.string.virtual_keyboard_sound)
         )
         val checked = booleanArrayOf(
             prefs.getBoolean(KEY_VIBRATE, true),
-            prefs.getBoolean(KEY_SOUND, true),
-            prefs.getBoolean(KEY_BIG, false)
+            prefs.getBoolean(KEY_SOUND, true)
         )
         AlertDialog.Builder(context)
             .setTitle(R.string.virtual_keyboard_settings)
@@ -466,9 +501,7 @@ class VirtualKeyboardView @JvmOverloads constructor(
                 prefs.edit()
                     .putBoolean(KEY_VIBRATE, checked[0])
                     .putBoolean(KEY_SOUND, checked[1])
-                    .putBoolean(KEY_BIG, checked[2])
                     .apply()
-                buildKeys()
             }
             .setNegativeButton(R.string.generic_close, null)
             .show()
@@ -484,7 +517,8 @@ class VirtualKeyboardView @JvmOverloads constructor(
         private const val KEY_W = "card_w"
         private const val KEY_VIBRATE = "vibrate"
         private const val KEY_SOUND = "sound"
-        private const val KEY_BIG = "big_keys"
+        private const val KEY_ROW_H = "row_height"
+        private val ROW_HEIGHT_STEPS = intArrayOf(34, 42, 50, 58)
         private const val STEP = 0.06f
     }
 }
