@@ -1450,13 +1450,13 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v53</string>
-    <string name="whats_new_feature_1">⌨️ Hai trang ký hiệu giống bàn phím điện thoại</string>
-    <string name="whats_new_feature_1_desc">Bàn phím trong game giờ có bố cục ký hiệu như bàn phím điện thoại. Trang 1/2 có ∼ \\ | { } € £ ¥ $ cùng các hình khối và chất. Trang 2/2 có + × ÷ = / _ &lt; &gt; [ ] và ! @ # $ % ^ &amp; * ( ). Bấm 1/2 hoặc 2/2 để đổi trang, bấm abc để về chữ.</string>
-    <string name="whats_new_feature_2">📐 Chỉnh cỡ bàn phím</string>
-    <string name="whats_new_feature_2_desc">Bấm ⤢ trên bàn phím để chỉnh. Nút − và + cho hẹp lại hoặc rộng ra, nút ↕ cho phím thấp xuống hoặc cao lên (bốn mức), kéo thanh trên cùng để di chuyển. Bấm Lưu là giữ cả ba.</string>
-    <string name="whats_new_feature_3">🎮 Game Mode API</string>
-    <string name="whats_new_feature_3_desc">Công tắc mới trong Cài đặt → Tối ưu. Ứng dụng báo với Android 12 trở lên rằng đây là game và theo chế độ bạn chọn trong bảng điều khiển game. Mặc định tắt.</string>
+    <string name="whats_new_version">v54</string>
+    <string name="whats_new_feature_1">🇻🇳 Gõ tiếng Việt trong game</string>
+    <string name="whats_new_feature_1_desc">Bấm VI trên bàn phím để gõ tiếng Việt kiểu Telex: cas thành cá, ddoongf thành đồng. Bấm EN để về gõ chữ thường. Mặc định tắt.</string>
+    <string name="whats_new_feature_2">🔢 Phím ký hiệu mở đúng trang 1/2</string>
+    <string name="whats_new_feature_2_desc">Đã sửa: bấm phím ký hiệu giờ mở trang 1/2 trước, nút đổi trang hiện đúng trang đang xem. Bấm lại để sang trang 2/2.</string>
+    <string name="whats_new_feature_3">📐 Chỉnh cỡ bàn phím</string>
+    <string name="whats_new_feature_3_desc">Bấm ⤢ trên bàn phím để chỉnh. Nút − và + cho hẹp lại hoặc rộng ra, nút ↕ cho phím thấp xuống hoặc cao lên (bốn mức), kéo thanh trên cùng để di chuyển. Bấm Lưu là giữ cả ba.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1984,4 +1984,5 @@
     <string name="virtual_keyboard_height">Phím cao hơn hoặc thấp hơn</string>
     <string name="virtual_keyboard_vibrate">Rung khi bấm phím</string>
     <string name="virtual_keyboard_sound">Âm thanh khi bấm phím</string>
+    <string name="virtual_keyboard_telex">Gõ tiếng Việt (Telex)</string>
 </resources>

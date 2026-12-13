@@ -55,6 +55,10 @@ class VirtualKeyboardView @JvmOverloads constructor(
     private var rowHeight = ROW_HEIGHT_STEPS[1]
     private var savedHeight = 0
     private var shift = false
+    // Vietnamese typing: the raw letters of the word being typed, and the text already sent.
+    private val telexRaw = StringBuilder()
+    private var telexShown = ""
+    private var telex = false
     private var capsLock = false
     private var editing = false
     private var committed = false
@@ -85,6 +89,9 @@ class VirtualKeyboardView @JvmOverloads constructor(
         binding.vkTabEmoji.setOnClickListener { togglePanel(binding.vkEmojiPanel) }
         binding.vkTabClipboard.setOnClickListener { togglePanel(binding.vkClipPanel) }
         binding.vkTabSettings.setOnClickListener { showSettings() }
+        binding.vkTelex.setOnClickListener { toggleTelex() }
+        telex = prefs.getBoolean(KEY_TELEX, false)
+        refreshTelexButton()
         buildEmojiPanel()
         buildClipboardActions()
         buildKeys()
@@ -290,7 +297,8 @@ class VirtualKeyboardView @JvmOverloads constructor(
 
         // Symbol pages, ordered like the phone keyboard two pages.
         val abc = Key("abc", 1.4f, "ABC")
-        val otherPage = Key(if (pageIndex == 1) "2/2" else "1/2", 1.4f, "PAGE")
+        // Shows the page in view, not the other one, so "1/2" always means page one.
+        val pageKey = Key(if (pageIndex == 1) "1/2" else "2/2", 1.4f, "PAGE")
         // Codepoints, so no escape sequence in this file can be quoted wrong.
         val backslash = 0x5C.toChar().toString()
         val dollar = 0x24.toChar().toString()
@@ -298,12 +306,12 @@ class VirtualKeyboardView @JvmOverloads constructor(
         return if (pageIndex == 1) listOf(
             keys("~" + backslash + "|{}€£¥" + dollar),
             keys("°•○●□■♤♡◇♧"),
-            listOf(otherPage) + keys("☆¤《》¡¿") + listOf(deleteKey),
+            listOf(pageKey) + keys("☆¤《》¡¿") + listOf(deleteKey),
             listOf(abc, spaceKey, Key(",", 1f, "TEXT:,"), Key(".", 1f, "TEXT:."))
         ) else listOf(
             keys("+×÷=/<>[]"),
             keys("!@#" + dollar + "%^&*()"),
-            listOf(otherPage) + keys("-'" + quote + ":;?") + listOf(deleteKey),
+            listOf(pageKey) + keys("-'" + quote + ":;?") + listOf(deleteKey),
             listOf(abc, spaceKey, Key(",", 1f, "TEXT:,"), Key(".", 1f, "TEXT:."))
         )
     }
@@ -353,7 +361,7 @@ class VirtualKeyboardView @JvmOverloads constructor(
     private fun fire(action: String) {
         when {
             action.startsWith("TEXT:") -> {
-                send(action.removePrefix("TEXT:"))
+                typeText(action.removePrefix("TEXT:"))
                 if (shift && !capsLock) {
                     shift = false
                     buildKeys()
@@ -371,7 +379,10 @@ class VirtualKeyboardView @JvmOverloads constructor(
                 buildKeys()
             }
             action == "DEL" -> backspace()
-            action == "ENTER" -> sender.sendEnter()
+            action == "ENTER" -> {
+                sender.sendEnter()
+                resetTelex()
+            }
             action == "PAGE" -> {
                 pageIndex = if (pageIndex == 1) 2 else 1
                 shift = false
@@ -415,11 +426,115 @@ class VirtualKeyboardView @JvmOverloads constructor(
 
     /** Types into the game itself: the chat box sees these chars like the system IME's. */
     private fun send(text: String) {
+        resetTelex()
+        sendChars(text)
+    }
+
+    private fun sendChars(text: String) {
         text.forEach { c -> if (c == '\n') sender.sendEnter() else sender.sendChar(c) }
     }
 
     private fun backspace() {
-        sender.sendBackspace()
+        if (!telex || telexRaw.isEmpty()) {
+            sender.sendBackspace()
+            return
+        }
+        // Undo the last letter typed, not the last letter on screen ("cá" came from "cas").
+        repeat(telexShown.length) { sender.sendBackspace() }
+        telexRaw.deleteCharAt(telexRaw.length - 1)
+        telexShown = if (telexRaw.isEmpty()) "" else telexWord(telexRaw.toString())
+        sendChars(telexShown)
+    }
+
+    // ---------------------------------------------------------------- telex
+
+    /** English letters go straight out; Vietnamese mode turns them into Telex words. */
+    private fun typeText(text: String) {
+        if (!telex) {
+            send(text)
+            return
+        }
+        text.forEach { c -> if (c.isLetter()) typeTelex(c) else send(c.toString()) }
+    }
+
+    private fun typeTelex(c: Char) {
+        telexRaw.append(c)
+        val word = telexWord(telexRaw.toString())
+        // The same keys put a new word on screen ("cas" -> "cá"), so the old one is erased.
+        if (word.length == telexShown.length + 1 && word.startsWith(telexShown)) {
+            sender.sendChar(word.last())
+        } else {
+            repeat(telexShown.length) { sender.sendBackspace() }
+            sendChars(word)
+        }
+        telexShown = word
+    }
+
+    private fun resetTelex() {
+        telexRaw.setLength(0)
+        telexShown = ""
+    }
+
+    private fun toggleTelex() {
+        telex = !telex
+        resetTelex()
+        prefs.edit().putBoolean(KEY_TELEX, telex).apply()
+        refreshTelexButton()
+        feedback(binding.vkTelex)
+    }
+
+    private fun refreshTelexButton() {
+        binding.vkTelex.text = if (telex) "VI" else "EN"
+    }
+
+    /** Telex: "cas" -> "cá", "ddoongf" -> "đồng", "aw" -> "ă". */
+    private fun telexWord(raw: String): String {
+        if (raw.isEmpty()) return raw
+        var word = raw.lowercase()
+        var tone = 0
+        val mark = TONE_MARKS[word.last()]
+        if (mark != null) {
+            val stripped = shapes(word.dropLast(1))
+            // "ts" has no vowel: the s stays a letter.
+            if (stripped.any { it in VOWELS }) {
+                tone = mark
+                word = stripped
+            } else {
+                word = shapes(word)
+            }
+        } else {
+            word = shapes(word)
+        }
+        val out = if (tone > 0) applyTone(word, tone) else word
+        return if (raw.first().isUpperCase()) out.replaceFirstChar { it.uppercase() } else out
+    }
+
+    private fun shapes(source: String): String = source
+        .replace("dd", "đ")
+        .replace("aa", "â").replace("ee", "ê").replace("oo", "ô")
+        .replace("uow", "ươ")
+        .replace("aw", "ă").replace("ow", "ơ").replace("uw", "ư")
+        .replace("w", "ư")
+
+    private fun applyTone(word: String, tone: Int): String {
+        val index = toneIndex(word) ?: return word
+        val forms = TONED_VOWELS[word[index]] ?: return word
+        return word.substring(0, index) + forms[tone - 1] + word.substring(index + 1)
+    }
+
+    /** The mark sits on a shaped vowel, else the second vowel of a closed word, else the first. */
+    private fun toneIndex(word: String): Int? {
+        val vowels = word.indices.filter { word[it] in VOWELS }
+        if (vowels.isEmpty()) return null
+        if (vowels.size == 1) return vowels[0]
+        val shaped = vowels.filter { word[it] in SHAPED_VOWELS }
+        if (shaped.isNotEmpty()) return shaped.last()
+        // qu and gi spend their u/i on the consonant.
+        val skip = if (word.startsWith("qu") || word.startsWith("gi")) 1 else 0
+        val rest = vowels.filter { it != skip }
+        if (rest.isEmpty()) return vowels[0]
+        val closed = word.last() !in VOWELS
+        return if (rest.size >= 3 || (rest.size >= 2 && closed)) rest[1] else rest[0]
     }
 
     private fun clipboard(): ClipboardManager =
@@ -522,7 +637,20 @@ class VirtualKeyboardView @JvmOverloads constructor(
         private const val KEY_VIBRATE = "vibrate"
         private const val KEY_SOUND = "sound"
         private const val KEY_ROW_H = "row_height"
+        private const val KEY_TELEX = "telex"
         private val ROW_HEIGHT_STEPS = intArrayOf(34, 42, 50, 58)
+        private const val VOWELS = "aăâeêioôơuưy"
+        private const val SHAPED_VOWELS = "ăâêôơư"
+        // s sắc, f huyền, r hỏi, x ngã, j nặng, z bỏ dấu.
+        private val TONE_MARKS = mapOf('s' to 1, 'f' to 2, 'r' to 3, 'x' to 4, 'j' to 5, 'z' to 0)
+        private val TONED_VOWELS = mapOf(
+            'a' to "áàảãạ", 'ă' to "ắằẳẵặ", 'â' to "ấầẩẫậ",
+            'e' to "éèẻẽẹ", 'ê' to "ếềểễệ",
+            'i' to "íìỉĩị",
+            'o' to "óòỏõọ", 'ô' to "ốồổỗộ", 'ơ' to "ớờởỡợ",
+            'u' to "úùủũụ", 'ư' to "ứừửữự",
+            'y' to "ýỳỷỹỵ"
+        )
         private const val STEP = 0.06f
     }
 }

@@ -184,6 +184,20 @@
                 android:textColor="@color/turtle_primary_text"
                 android:textSize="16sp" />
 
+            <!-- EN / VI: Vietnamese Telex typing, off until the user taps it. -->
+            <TextView
+                android:id="@+id/vk_telex"
+                android:layout_width="40dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="3dp"
+                android:background="@drawable/background_island_action"
+                android:contentDescription="@string/virtual_keyboard_telex"
+                android:gravity="center"
+                android:text="EN"
+                android:textColor="@color/turtle_primary_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
         </LinearLayout>
 
         <LinearLayout
