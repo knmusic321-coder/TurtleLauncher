@@ -203,6 +203,13 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             binding.animation
         )
 
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.matchedTransition,
+            binding.matchedTransitionLayout,
+            binding.matchedTransition
+        )
+
         ListSettingsWrapper(
             context,
             AllSettings.animationEnter,

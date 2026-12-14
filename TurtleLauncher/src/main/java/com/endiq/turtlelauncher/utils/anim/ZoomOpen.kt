@@ -6,18 +6,21 @@ import androidx.fragment.app.Fragment
 import com.endiq.turtlelauncher.utils.ZHTools
 
 /**
- * iOS app-open motion: the tile you tapped lifts, then the page it opens grows out of the middle
- * of the screen instead of sliding in. Used by the settings hub, where every row is an icon tile.
+ * iOS app-open motion. Two paths, one owner:
  *
- * The commit happens on the tap itself: making the page wait for the lift made a row feel like
- * it needed a longer press than it did. The tile still lifts, but only behind the page that is
- * already on its way in. With motion turned off (or the system animator scale at zero) it falls
- * back to the plain push, which is a cut of the same source.
+ *  * matched transition on - the tapped card itself becomes the page (MatchedTransition), so the
+ *    page must not zoom, slide or lift as well. Those were three motions on one tap.
+ *  * matched transition off - the old tile lift plus the page growing out of the middle.
  */
 object ZoomOpen {
+    @JvmStatic
     fun open(fragment: Fragment, source: View, target: Class<out Fragment>, tag: String?, bundle: Bundle?) {
         if (!TurtleTransitions.isEnabled()) {
             ZHTools.swapFragmentWithAnim(fragment, target, tag, bundle)
+            return
+        }
+        if (MatchedTransition.play(fragment, source)) {
+            ZHTools.swapFragmentWithMorph(fragment, target, tag, bundle)
             return
         }
         source.animate().cancel()

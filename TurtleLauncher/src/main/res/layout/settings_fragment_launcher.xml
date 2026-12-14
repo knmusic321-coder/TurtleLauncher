@@ -529,6 +529,42 @@
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
     
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/matched_transition_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="@dimen/_12sdp">
+
+                    <TextView
+                        android:id="@+id/matched_transition_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentStart="true"
+                        android:layout_marginEnd="@dimen/_8sdp"
+                        android:layout_toStartOf="@+id/matched_transition"
+                        android:text="@string/setting_matched_transition_title"
+                        android:textColor="@color/turtle_primary_text" />
+
+                    <TextView
+                        android:id="@+id/matched_transition_summary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/matched_transition_title"
+                        android:layout_alignParentStart="true"
+                        android:layout_marginEnd="@dimen/_8sdp"
+                        android:layout_toStartOf="@+id/matched_transition"
+                        android:text="@string/setting_matched_transition_desc" />
+
+                    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
+                        android:id="@+id/matched_transition"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:checked="false" />
+                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/animation_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -324,6 +324,9 @@ class AllSettings {
         @JvmStatic val animationEnter           = StringSettingUnit("animationEnter", "slide_up")
         /** Screen exit animation - see com.endiq.turtlelauncher.utils.anim.ExitTransition. */
         @JvmStatic val animationExit            = StringSettingUnit("animationExit", "slide_up")
+        /** Matched transition: the settings card you tap grows into the page (600 ms). Off by
+         *  default, and only used by the settings hub and the settings icon in the top bar. */
+        @JvmStatic val matchedTransition        = BooleanSettingUnit("matchedTransition", false)
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
         // ── Liquid glass (Settings -> Liquid glass) ─────────────────────────────
         /** Draws the launcher's cards as panes of glass (utils/anim/GlassPaneDrawable). Read on

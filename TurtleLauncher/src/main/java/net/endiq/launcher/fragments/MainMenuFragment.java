@@ -173,9 +173,12 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.topBarMusicButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
             com.endiq.turtlelauncher.ui.fragment.MusicFragment.class,
             com.endiq.turtlelauncher.ui.fragment.MusicFragment.TAG, null));
-        binding.topBarSettingsButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
-            com.endiq.turtlelauncher.ui.fragment.settings.SettingsFragment.class,
-            com.endiq.turtlelauncher.ui.fragment.settings.SettingsFragment.TAG, null));
+        // Opened with the matched transition: the gear icon itself grows into the page
+        // (falls back to the plain push when motion is off).
+        binding.topBarSettingsButton.setOnClickListener(v ->
+            com.endiq.turtlelauncher.utils.anim.ZoomOpen.open(this, binding.topBarSettingsButton,
+                com.endiq.turtlelauncher.ui.fragment.settings.SettingsFragment.class,
+                com.endiq.turtlelauncher.ui.fragment.settings.SettingsFragment.TAG, null));
         binding.topBarAiButton.setVisibility(
             com.endiq.turtlelauncher.setting.AllSettings.getAiAssistantEnabled().getValue()
                 ? View.VISIBLE : View.GONE);

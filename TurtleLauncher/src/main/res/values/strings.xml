@@ -1129,6 +1129,8 @@
     <string name="setting_enable_log_output_desc">Enable the log output interface when the application officially starts the game</string>
     <string name="setting_animation_title">Enable Animations</string>
     <string name="setting_animation_desc">Set whether to play animations when switching interfaces in the launcher</string>
+    <string name="setting_matched_transition_title">Matched transition</string>
+    <string name="setting_matched_transition_desc">The settings card you tap grows into the page it opens, in 600 ms, while the other cards stay still. The same motion plays from the settings icon. Off by default.</string>
     <string name="setting_animation_speed_title">Animation Speed</string>
     <string name="setting_animation_speed_desc">Set the speed of animations in the launcher</string>
     <string name="setting_page_opacity_title">Page Opacity</string>
@@ -1516,13 +1518,13 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v55</string>
-    <string name="whats_new_feature_1">🗂️ The server card folds away</string>
-    <string name="whats_new_feature_1_desc">Tap the arrow on the server address card to shrink it to one icon, tap again to open it. Only that card moves, nothing else on the screen.</string>
-    <string name="whats_new_feature_2">🎛️ Quick actions moved to the top right</string>
-    <string name="whats_new_feature_2_desc">The four quick-action tiles now sit above the launch panel, with the same left and right edges as it.</string>
-    <string name="whats_new_feature_3">⌨️ Keyboard: gaps and five size steps</string>
-    <string name="whats_new_feature_3_desc">Keys no longer touch. In edit mode − and + change the width, ↕− and ↕+ change the height: five steps each way from 0, the default size. Width and height count separately.</string>
+    <string name="whats_new_version">v56</string>
+    <string name="whats_new_feature_1">🪄 Every settings card morphs into its page</string>
+    <string name="whats_new_feature_1_desc">Tap a card in Settings: that card grows from its own place into the page it opens, in 600 ms, and the other cards stay still. Only that one card moves.</string>
+    <string name="whats_new_feature_2">⚙️ The settings icon does the same</string>
+    <string name="whats_new_feature_2_desc">The gear icon in the top bar grows into the Settings page with the same animation. The page fades in behind it, so the tap plays one motion instead of the zoom and the slide together.</string>
+    <string name="whats_new_feature_3">🔀 On and off switch</string>
+    <string name="whats_new_feature_3_desc">Settings, then Launcher settings, then Matched transition. It is off by default; when it is off you get the old zoom animation.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
