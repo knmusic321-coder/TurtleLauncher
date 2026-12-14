@@ -52,8 +52,11 @@ class VirtualKeyboardView @JvmOverloads constructor(
     private var repeatAction: (() -> Unit)? = null
     // 0 = letters, 1 and 2 = the two symbol pages, like the phone keyboard's "1/2"/"2/2".
     private var pageIndex = 0
-    private var rowHeight = ROW_HEIGHT_STEPS[1]
-    private var savedHeight = 0
+    private var rowHeight = BASE_ROW_H
+    private var wStep = 0
+    private var hStep = 0
+    private var savedWStep = 0
+    private var savedHStep = 0
     private var shift = false
     // Vietnamese typing: the raw letters of the word being typed, and the text already sent.
     private val telexRaw = StringBuilder()
@@ -81,11 +84,15 @@ class VirtualKeyboardView @JvmOverloads constructor(
         visibility = View.GONE
         binding.vkHide.setOnClickListener { hide() }
         binding.vkEdit.setOnClickListener { setEditing(!editing) }
-        binding.vkSmaller.setOnClickListener { resize(-STEP) }
-        binding.vkBigger.setOnClickListener { resize(STEP) }
-        binding.vkHeight.setOnClickListener { cycleHeight() }
+        binding.vkSmaller.setOnClickListener { stepWidth(-1) }
+        binding.vkBigger.setOnClickListener { stepWidth(1) }
+        binding.vkHeightDown.setOnClickListener { stepHeight(-1) }
+        binding.vkHeightUp.setOnClickListener { stepHeight(1) }
         binding.vkSave.setOnClickListener { saveGeometry() }
-        rowHeight = prefs.getInt(KEY_ROW_H, ROW_HEIGHT_STEPS[1])
+        wStep = prefs.getInt(KEY_W_STEP, 0).coerceIn(-STEP_LIMIT, STEP_LIMIT)
+        hStep = prefs.getInt(KEY_H_STEP, 0).coerceIn(-STEP_LIMIT, STEP_LIMIT)
+        // Set before the keys are built, because every key reads its height from here.
+        rowHeight = heightFor(hStep)
         binding.vkTabEmoji.setOnClickListener { togglePanel(binding.vkEmojiPanel) }
         binding.vkTabClipboard.setOnClickListener { togglePanel(binding.vkClipPanel) }
         binding.vkTabSettings.setOnClickListener { showSettings() }
@@ -95,6 +102,7 @@ class VirtualKeyboardView @JvmOverloads constructor(
         buildEmojiPanel()
         buildClipboardActions()
         buildKeys()
+        refreshSizeLabel()
         setupDrag()
     }
 
@@ -107,7 +115,7 @@ class VirtualKeyboardView @JvmOverloads constructor(
     fun show() {
         visibility = View.VISIBLE
         post {
-            applySavedSize()
+            applyWidth()
             placeCard()
         }
     }
@@ -133,13 +141,17 @@ class VirtualKeyboardView @JvmOverloads constructor(
         return min(dp(180), maxWidth) to maxWidth
     }
 
-    /** A phone-width card by default, capped so it never looks stretched on a tablet. */
-    private fun applySavedSize() {
+    /** The default width, before the user steps it up or down. */
+    private fun baseWidth(): Int {
         val (low, high) = widthLimit()
         val metrics = resources.displayMetrics
-        val saved = prefs.getFloat(KEY_W, 0f)
-        val fraction = if (saved > 0f) saved else min(0.94f, 360 * metrics.density / max(high, 1))
-        setCardWidth((fraction * high).roundToInt().coerceIn(low, high))
+        return (min(0.94f, 360 * metrics.density / max(high, 1)) * high).roundToInt().coerceIn(low, high)
+    }
+
+    /** A phone-width card by default, then the user's own steps, capped at the screen. */
+    private fun applyWidth() {
+        val (low, high) = widthLimit()
+        setCardWidth((baseWidth() * (1f + wStep * WIDTH_STEP)).roundToInt().coerceIn(low, high))
     }
 
     private fun freeSpace(): Pair<Float, Float> {
@@ -157,12 +169,11 @@ class VirtualKeyboardView @JvmOverloads constructor(
 
     private fun saveGeometry() {
         val (maxX, maxY) = freeSpace()
-        val (_, high) = widthLimit()
         prefs.edit()
             .putFloat(KEY_X, if (maxX > 0f) binding.vkCard.translationX / maxX else 0f)
             .putFloat(KEY_Y, if (maxY > 0f) binding.vkCard.translationY / maxY else 0f)
-            .putFloat(KEY_W, binding.vkCard.width.toFloat() / max(high, 1))
-            .putInt(KEY_ROW_H, rowHeight)
+            .putInt(KEY_W_STEP, wStep)
+            .putInt(KEY_H_STEP, hStep)
             .apply()
         committed = true
         setEditing(false)
@@ -175,15 +186,19 @@ class VirtualKeyboardView @JvmOverloads constructor(
             savedX = binding.vkCard.translationX
             savedY = binding.vkCard.translationY
             savedWidth = binding.vkCard.width
-            savedHeight = rowHeight
+            savedWStep = wStep
+            savedHStep = hStep
             committed = false
         } else if (!committed) {
             binding.vkCard.translationX = savedX
             binding.vkCard.translationY = savedY
             if (savedWidth > 0) setCardWidth(savedWidth)
-            if (savedHeight > 0 && savedHeight != rowHeight) {
-                rowHeight = savedHeight
+            if (savedWStep != wStep || savedHStep != hStep) {
+                wStep = savedWStep
+                hStep = savedHStep
+                rowHeight = heightFor(hStep)
                 buildKeys()
+                refreshSizeLabel()
             }
         }
         editing = on
@@ -195,22 +210,43 @@ class VirtualKeyboardView @JvmOverloads constructor(
         setEditing(false)
     }
 
-    private fun resize(delta: Float) {
-        val (low, high) = widthLimit()
-        val next = (binding.vkCard.width + delta * high).roundToInt().coerceIn(low, high)
-        setCardWidth(next)
+    /**
+     * Width and height each walk five steps either way from 0, the size the card opens
+     * with. One step is a small nudge, so the fifth is still a keyboard and not a wall.
+     */
+    private fun stepWidth(delta: Int) {
+        val next = (wStep + delta).coerceIn(-STEP_LIMIT, STEP_LIMIT)
+        if (next == wStep) return
+        wStep = next
+        applyWidth()
+        keepInside()
+        refreshSizeLabel()
+        feedback(binding.vkBigger)
+    }
+
+    private fun stepHeight(delta: Int) {
+        val next = (hStep + delta).coerceIn(-STEP_LIMIT, STEP_LIMIT)
+        if (next == hStep) return
+        hStep = next
+        rowHeight = heightFor(hStep)
+        buildKeys()
+        refreshSizeLabel()
+        feedback(binding.vkHeightUp)
+    }
+
+    private fun heightFor(step: Int): Int =
+        (BASE_ROW_H + step * HEIGHT_STEP_DP).coerceAtLeast(MIN_ROW_H)
+
+    private fun keepInside() {
         val (maxX, maxY) = freeSpace()
         binding.vkCard.translationX = binding.vkCard.translationX.coerceIn(0f, maxX)
         binding.vkCard.translationY = binding.vkCard.translationY.coerceIn(0f, maxY)
-        feedback(binding.vkCard)
     }
 
-    /** Taller or shorter keys: the next step in [ROW_HEIGHT_STEPS], then rebuilt. */
-    private fun cycleHeight() {
-        val next = (ROW_HEIGHT_STEPS.indexOf(rowHeight) + 1) % ROW_HEIGHT_STEPS.size
-        rowHeight = ROW_HEIGHT_STEPS[next]
-        buildKeys()
-        feedback(binding.vkHeight)
+    /** "2 · -1" on the edit bar, so a press that changed nothing still answers. */
+    private fun refreshSizeLabel() {
+        binding.vkSizeLabel.text =
+            context.getString(R.string.virtual_keyboard_size_label, wStep, hStep)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -266,7 +302,13 @@ class VirtualKeyboardView @JvmOverloads constructor(
 
     private fun buildKeys() {
         binding.vkKeyRows.removeAllViews()
-        rows().forEach { binding.vkKeyRows.addView(buildRow(it)) }
+        rows().forEachIndexed { index, keys ->
+            val row = buildRow(keys)
+            // Rows keep a gap too, so the keys never touch across the row line.
+            (row.layoutParams as LinearLayout.LayoutParams).topMargin =
+                if (index == 0) 0 else dp(KEY_GAP_DP)
+            binding.vkKeyRows.addView(row)
+        }
     }
 
     private fun letter(c: String): String = if (shift || capsLock) c.uppercase() else c
@@ -335,7 +377,7 @@ class VirtualKeyboardView @JvmOverloads constructor(
             view.isFocusable = true
             view.contentDescription = key.label
             val params = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, key.weight)
-            params.marginStart = if (index == 0) 0 else dp(3)
+            params.marginStart = if (index == 0) 0 else dp(KEY_GAP_DP)
             row.addView(view, params)
             bindKey(view, key.action)
         }
@@ -633,12 +675,18 @@ class VirtualKeyboardView @JvmOverloads constructor(
         private const val PREFS = "virtual_keyboard"
         private const val KEY_X = "card_x"
         private const val KEY_Y = "card_y"
-        private const val KEY_W = "card_w"
+        private const val KEY_W_STEP = "width_step"
+        private const val KEY_H_STEP = "height_step"
         private const val KEY_VIBRATE = "vibrate"
         private const val KEY_SOUND = "sound"
-        private const val KEY_ROW_H = "row_height"
         private const val KEY_TELEX = "telex"
-        private val ROW_HEIGHT_STEPS = intArrayOf(34, 42, 50, 58)
+        // Five steps either way from the default size; width and height count separately.
+        private const val STEP_LIMIT = 5
+        private const val WIDTH_STEP = 0.06f
+        private const val BASE_ROW_H = 42
+        private const val HEIGHT_STEP_DP = 5
+        private const val MIN_ROW_H = 24
+        private const val KEY_GAP_DP = 5
         private const val VOWELS = "aăâeêioôơuưy"
         private const val SHAPED_VOWELS = "ăâêôơư"
         // s sắc, f huyền, r hỏi, x ngã, j nặng, z bỏ dấu.
@@ -651,6 +699,5 @@ class VirtualKeyboardView @JvmOverloads constructor(
             'u' to "úùủũụ", 'ư' to "ứừửữự",
             'y' to "ýỳỷỹỵ"
         )
-        private const val STEP = 0.06f
     }
 }

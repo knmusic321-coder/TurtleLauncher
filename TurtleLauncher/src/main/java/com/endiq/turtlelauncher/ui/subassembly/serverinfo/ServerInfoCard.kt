@@ -4,10 +4,15 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.transition.ChangeBounds
+import androidx.transition.Fade
+import androidx.transition.TransitionManager
+import androidx.transition.TransitionSet
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.feature.serverinfo.MinecraftServerPing
 import com.endiq.turtlelauncher.setting.AllSettings
@@ -27,11 +32,24 @@ class ServerInfoCard @JvmOverloads constructor(
 ) : LinearLayout(context, attrs) {
 
     private val rows: LinearLayout
+    private val body: View
+    private val toggle: View
+    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private var collapsed = false
+    // The width the layout gave the card; collapsing gives it back to the chevron alone.
+    private var expandedWidth = 0
 
     init {
         orientation = VERTICAL
         LayoutInflater.from(context).inflate(R.layout.view_server_info_card, this, true)
         rows = findViewById(R.id.server_info_rows)
+        body = findViewById(R.id.server_info_body)
+        toggle = findViewById(R.id.server_info_toggle)
+        // The width is only known once the card is placed, so a saved fold waits for that.
+        collapsed = prefs.getBoolean(KEY_COLLAPSED, false)
+        body.visibility = if (collapsed) View.GONE else View.VISIBLE
+        toggle.rotation = if (collapsed) 0f else 180f
+        toggle.setOnClickListener { setCollapsed(!collapsed) }
         findViewById<View>(R.id.server_info_add).setOnClickListener {
             addRow("").requestFocus()
         }
@@ -45,8 +63,45 @@ class ServerInfoCard @JvmOverloads constructor(
         }
     }
 
+    /**
+     * Folds the card into its chevron and back. Same idea as the home island: one continuous
+     * shape change on the card's own frame, so nothing else on the screen moves with it.
+     */
+    private fun setCollapsed(on: Boolean) {
+        if (on == collapsed) return
+        collapsed = on
+        prefs.edit().putBoolean(KEY_COLLAPSED, on).apply()
+        applyCollapsed(on, animate = true)
+        toggle.animate()
+            .rotation(if (on) 0f else 180f)
+            .setDuration(MotionSpec.ms(MotionSpec.MORPH_MS))
+            .setInterpolator(MotionSpec.EASE_IN_OUT)
+            .start()
+    }
+
+    private fun applyCollapsed(on: Boolean, animate: Boolean) {
+        val params = layoutParams ?: return
+        val host = parent as? ViewGroup
+        if (on) expandedWidth = params.width
+        if (animate && host != null && TurtleTransitions.isEnabled()) {
+            val fade = Fade(Fade.IN or Fade.OUT).apply { addTarget(R.id.server_info_body) }
+            val morph = TransitionSet()
+                .addTransition(ChangeBounds())
+                .addTransition(fade)
+            morph.ordering = TransitionSet.ORDERING_TOGETHER
+            morph.duration = MotionSpec.ms(MotionSpec.MORPH_MS)
+            morph.interpolator = if (on) MotionSpec.EASE_IN else MotionSpec.EASE_OUT
+            TransitionManager.beginDelayedTransition(host, morph)
+        }
+        body.visibility = if (on) View.GONE else View.VISIBLE
+        params.width = if (on) ViewGroup.LayoutParams.WRAP_CONTENT else expandedWidth
+        layoutParams = params
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        // A fold saved last time is applied now, when the card finally has its width.
+        if (collapsed && expandedWidth <= 0) applyCollapsed(true, animate = false)
         for (index in 0 until rows.childCount) {
             val row = rows.getChildAt(index)
             if (row.findViewById<EditText>(R.id.server_info_input).text.isNotBlank()) refresh(row)
@@ -183,5 +238,7 @@ class ServerInfoCard @JvmOverloads constructor(
     companion object {
         private const val PING_TIMEOUT_MS = 4000
         private const val ROW_IN_MS = 240L
+        private const val PREFS = "server_card"
+        private const val KEY_COLLAPSED = "collapsed"
     }
 }

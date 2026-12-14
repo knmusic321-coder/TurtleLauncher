@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Home screen server card: one glass box at the top left of the launcher. Every server
      address gets a row inside this same box; the + button at the bottom adds another one, so
-     a new input always lands inside the frame. Filled in by ServerInfoCard. -->
+     a new input always lands inside the frame. Filled in by ServerInfoCard, which also folds
+     the whole card into the one chevron in the header. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,22 +11,42 @@
     android:paddingHorizontal="12dp"
     android:paddingVertical="10dp">
 
-    <LinearLayout
-        android:id="@+id/server_info_rows"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical" />
-
+    <!-- Always here: one tap folds the card to this icon, one tap opens it again. -->
     <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
-        android:id="@+id/server_info_add"
+        android:id="@+id/server_info_toggle"
         android:layout_width="26dp"
         android:layout_height="26dp"
-        android:layout_gravity="start"
-        android:layout_marginTop="2dp"
-        android:background="@drawable/background_icon_chip"
-        android:contentDescription="@string/server_info_add"
+        android:layout_gravity="end"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/server_info_toggle"
         android:padding="6dp"
-        android:src="@drawable/ic_add"
-        android:tint="@color/accent_primary" />
+        android:src="@drawable/ic_chevron_down"
+        android:tint="@color/turtle_text_secondary" />
+
+    <LinearLayout
+        android:id="@+id/server_info_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/server_info_rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/server_info_add"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="start"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/background_icon_chip"
+            android:contentDescription="@string/server_info_add"
+            android:padding="6dp"
+            android:src="@drawable/ic_add"
+            android:tint="@color/accent_primary" />
+
+    </LinearLayout>
 
 </LinearLayout>

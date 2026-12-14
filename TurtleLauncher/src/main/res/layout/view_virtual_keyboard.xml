@@ -94,7 +94,7 @@
 
             <TextView
                 android:id="@+id/vk_smaller"
-                android:layout_width="44dp"
+                android:layout_width="34dp"
                 android:layout_height="36dp"
                 android:background="@drawable/background_grid_card"
                 android:contentDescription="@string/virtual_keyboard_smaller"
@@ -105,7 +105,7 @@
 
             <TextView
                 android:id="@+id/vk_bigger"
-                android:layout_width="44dp"
+                android:layout_width="34dp"
                 android:layout_height="36dp"
                 android:layout_marginStart="3dp"
                 android:background="@drawable/background_grid_card"
@@ -115,26 +115,50 @@
                 android:textColor="@color/turtle_primary_text"
                 android:textSize="18sp" />
 
+            <!-- Height has its own two keys: width and height never share a step. -->
             <TextView
-                android:id="@+id/vk_height"
-                android:layout_width="44dp"
+                android:id="@+id/vk_height_down"
+                android:layout_width="34dp"
                 android:layout_height="36dp"
                 android:layout_marginStart="3dp"
                 android:background="@drawable/background_grid_card"
-                android:contentDescription="@string/virtual_keyboard_height"
+                android:contentDescription="@string/virtual_keyboard_height_down"
                 android:gravity="center"
-                android:text="↕"
+                android:text="↕−"
                 android:textColor="@color/turtle_primary_text"
-                android:textSize="18sp" />
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/vk_height_up"
+                android:layout_width="34dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="3dp"
+                android:background="@drawable/background_grid_card"
+                android:contentDescription="@string/virtual_keyboard_height_up"
+                android:gravity="center"
+                android:text="↕+"
+                android:textColor="@color/turtle_primary_text"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/vk_size_label"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textColor="@color/turtle_text_secondary"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/vk_save"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="36dp"
-                android:layout_marginStart="3dp"
-                android:layout_weight="1"
+                android:layout_marginStart="6dp"
                 android:background="@drawable/background_island_action"
                 android:gravity="center"
+                android:paddingHorizontal="10dp"
                 android:text="@string/virtual_keyboard_save"
                 android:textColor="@color/turtle_primary_text"
                 android:textSize="13sp"

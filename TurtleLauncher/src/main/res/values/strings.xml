@@ -1511,17 +1511,18 @@
     <string name="server_info_clear">Clear server address</string>
     <string name="server_info_add">Add another server address</string>
     <string name="server_info_refresh">Check the server again</string>
+    <string name="server_info_toggle">Fold or open the server card</string>
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v54</string>
-    <string name="whats_new_feature_1">🇻🇳 Type Vietnamese in the game</string>
-    <string name="whats_new_feature_1_desc">Tap VI on the keyboard to type Vietnamese with Telex: cas becomes cá, ddoongf becomes đồng. Tap EN to type plain letters again. Off by default.</string>
-    <string name="whats_new_feature_2">🔢 The symbol key opens page 1/2</string>
-    <string name="whats_new_feature_2_desc">Fixed: the symbol key now opens page 1/2 first, and the page button shows the page in view. Tap it again to reach 2/2.</string>
-    <string name="whats_new_feature_3">📐 Adjust the keyboard size</string>
-    <string name="whats_new_feature_3_desc">Tap ⤢ on the keyboard to edit it. − and + make it narrower or wider, ↕ makes the keys shorter or taller (four steps), and dragging the top strip moves it. Save keeps all three.</string>
+    <string name="whats_new_version">v55</string>
+    <string name="whats_new_feature_1">🗂️ The server card folds away</string>
+    <string name="whats_new_feature_1_desc">Tap the arrow on the server address card to shrink it to one icon, tap again to open it. Only that card moves, nothing else on the screen.</string>
+    <string name="whats_new_feature_2">🎛️ Quick actions moved to the top right</string>
+    <string name="whats_new_feature_2_desc">The four quick-action tiles now sit above the launch panel, with the same left and right edges as it.</string>
+    <string name="whats_new_feature_3">⌨️ Keyboard: gaps and five size steps</string>
+    <string name="whats_new_feature_3_desc">Keys no longer touch. In edit mode − and + change the width, ↕− and ↕+ change the height: five steps each way from 0, the default size. Width and height count separately.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -2056,7 +2057,9 @@
     <string name="virtual_keyboard_saved">Keyboard position and size saved</string>
     <string name="virtual_keyboard_smaller">Smaller</string>
     <string name="virtual_keyboard_bigger">Bigger</string>
-    <string name="virtual_keyboard_height">Taller or shorter keys</string>
+    <string name="virtual_keyboard_height_down">Shorter keys</string>
+    <string name="virtual_keyboard_height_up">Taller keys</string>
+    <string name="virtual_keyboard_size_label">W %1$d · H %2$d</string>
     <string name="virtual_keyboard_vibrate">Vibrate on key press</string>
     <string name="virtual_keyboard_sound">Key click sound</string>
     <string name="virtual_keyboard_telex">Vietnamese typing (Telex)</string>

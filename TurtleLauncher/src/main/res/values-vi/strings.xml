@@ -1447,16 +1447,17 @@
     <string name="server_info_clear">Xoá địa chỉ server</string>
     <string name="server_info_add">Thêm địa chỉ server</string>
     <string name="server_info_refresh">Kiểm tra lại server</string>
+    <string name="server_info_toggle">Thu nhỏ hoặc mở bảng server</string>
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v54</string>
-    <string name="whats_new_feature_1">🇻🇳 Gõ tiếng Việt trong game</string>
-    <string name="whats_new_feature_1_desc">Bấm VI trên bàn phím để gõ tiếng Việt kiểu Telex: cas thành cá, ddoongf thành đồng. Bấm EN để về gõ chữ thường. Mặc định tắt.</string>
-    <string name="whats_new_feature_2">🔢 Phím ký hiệu mở đúng trang 1/2</string>
-    <string name="whats_new_feature_2_desc">Đã sửa: bấm phím ký hiệu giờ mở trang 1/2 trước, nút đổi trang hiện đúng trang đang xem. Bấm lại để sang trang 2/2.</string>
-    <string name="whats_new_feature_3">📐 Chỉnh cỡ bàn phím</string>
-    <string name="whats_new_feature_3_desc">Bấm ⤢ trên bàn phím để chỉnh. Nút − và + cho hẹp lại hoặc rộng ra, nút ↕ cho phím thấp xuống hoặc cao lên (bốn mức), kéo thanh trên cùng để di chuyển. Bấm Lưu là giữ cả ba.</string>
+    <string name="whats_new_version">v55</string>
+    <string name="whats_new_feature_1">🗂️ Bảng server thu nhỏ được</string>
+    <string name="whats_new_feature_1_desc">Bấm mũi tên trên bảng địa chỉ server để thu nó lại thành một icon, bấm lại để mở ra. Chỉ riêng bảng đó thay đổi, các bảng khác giữ nguyên.</string>
+    <string name="whats_new_feature_2">🎛️ Nút nhanh dời lên góc phải trên</string>
+    <string name="whats_new_feature_2_desc">Bốn nút nhanh giờ nằm ngay trên bảng Chạy game, hai mép trái phải bằng đúng bảng bên dưới.</string>
+    <string name="whats_new_feature_3">⌨️ Bàn phím: phím rời nhau, năm mức cỡ</string>
+    <string name="whats_new_feature_3_desc">Các phím không còn chạm nhau. Trong chế độ chỉnh, − và + đổi chiều rộng, ↕− và ↕+ đổi chiều cao: mỗi bên năm mức tính từ 0 là cỡ mặc định. Rộng và cao tính riêng.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1981,7 +1982,9 @@
     <string name="virtual_keyboard_saved">Đã lưu vị trí và kích thước bàn phím</string>
     <string name="virtual_keyboard_smaller">Nhỏ hơn</string>
     <string name="virtual_keyboard_bigger">Lớn hơn</string>
-    <string name="virtual_keyboard_height">Phím cao hơn hoặc thấp hơn</string>
+    <string name="virtual_keyboard_height_down">Phím thấp xuống</string>
+    <string name="virtual_keyboard_height_up">Phím cao lên</string>
+    <string name="virtual_keyboard_size_label">Rộng %1$d · Cao %2$d</string>
     <string name="virtual_keyboard_vibrate">Rung khi bấm phím</string>
     <string name="virtual_keyboard_sound">Âm thanh khi bấm phím</string>
     <string name="virtual_keyboard_telex">Gõ tiếng Việt (Telex)</string>

@@ -274,145 +274,13 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <!-- Glass dock on the bottom line of the left panel: the four
-                 quick actions sit as icon tiles inside one rounded glass pill. It used to
-                 float across the top of the panel, right over the wallpaper art; the bottom
-                 row keeps the picture clear and the buttons inside thumb reach.
-                 Same id as the old rail, so the wiring and the entry animations keep
-                 working - only the shape and the place changed. -->
-            <LinearLayout
-                android:id="@+id/quick_actions_rail"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_xs"
-                android:background="@drawable/background_home_dock"
-                android:elevation="12dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/space_s"
-                android:paddingEnd="@dimen/space_xs"
-                android:paddingVertical="@dimen/space_xs"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <!-- Custom Controls -->
-                    <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                        android:id="@+id/custom_control_button"
-                        android:layout_width="@dimen/home_dock_tile"
-                        android:layout_height="@dimen/home_dock_tile"
-                        android:layout_marginEnd="@dimen/home_dock_gap"
-                        android:background="@drawable/background_grid_card"
-                        app:ripple_for_relative="true">
-                        <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                            android:id="@+id/custom_control_icon"
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_centerInParent="true"
-                            android:src="@drawable/ic_gamepad"
-                            android:tint="@color/accent_primary"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:visibility="gone"
-                            android:text="@string/custom_control_title"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/turtle_primary_text"/>
-                    </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-
-                    <!-- Install JAR -->
-                    <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                        android:id="@+id/install_jar_button"
-                        android:layout_width="@dimen/home_dock_tile"
-                        android:layout_height="@dimen/home_dock_tile"
-                        android:layout_marginEnd="@dimen/home_dock_gap"
-                        android:background="@drawable/background_grid_card"
-                        app:ripple_for_relative="true">
-                        <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                            android:id="@+id/install_jar_icon"
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_centerInParent="true"
-                            android:src="@drawable/ic_java"
-                            android:tint="@color/accent_primary"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:visibility="gone"
-                            android:text="@string/main_install_jar_file"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/turtle_primary_text"/>
-                    </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-
-                    <!-- Friends (unified Discord + Turtle friends, DMs, parties and voice) -->
-                    <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                        android:id="@+id/friends_button"
-                        android:layout_width="@dimen/home_dock_tile"
-                        android:layout_height="@dimen/home_dock_tile"
-                        android:layout_marginEnd="@dimen/home_dock_gap"
-                        android:background="@drawable/background_grid_card"
-                        app:ripple_for_relative="true">
-                        <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                            android:id="@+id/friends_icon"
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_centerInParent="true"
-                            android:src="@drawable/ic_friends_network"
-                            android:tint="@color/accent_primary"
-                            android:contentDescription="@string/social_title"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:visibility="gone"
-                            android:text="@string/social_title"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/turtle_primary_text"/>
-                    </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-
-                    <!-- Modpack Importer -->
-                    <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                        android:id="@+id/modpack_import_button"
-                        android:layout_width="@dimen/home_dock_tile"
-                        android:layout_height="@dimen/home_dock_tile"
-                        android:layout_marginEnd="@dimen/home_dock_gap"
-                        android:background="@drawable/background_grid_card"
-                        app:ripple_for_relative="true">
-                        <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                            android:id="@+id/modpack_import_icon"
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_centerInParent="true"
-                            android:src="@drawable/ic_zip"
-                            android:tint="@color/accent_primary"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:visibility="gone"
-                            android:text="@string/main_modpack_import"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/turtle_primary_text"/>
-                    </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-
-                </LinearLayout>
-
-            </LinearLayout>
-
             <androidx.core.widget.NestedScrollView
                 android:id="@+id/launcher_menu"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:layout_marginBottom="@dimen/space_s"
                 android:scrollbars="none"
-                app:layout_constraintBottom_toTopOf="@id/quick_actions_rail"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/server_info_card"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
@@ -487,6 +355,141 @@
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Glass dock on the launch panel's top line: the four quick actions sit as icon
+         tiles inside one rounded glass pill, in the empty space above the right panel.
+         Its left and right edges are the panel's own, so the column reads as one stack:
+         actions, media, version, play.
+         Same id as the old rail, so the wiring and the entry animations keep
+         working - only the shape and the place changed. -->
+    <LinearLayout
+        android:id="@+id/quick_actions_rail"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/home_panel_margin"
+        android:background="@drawable/background_home_dock"
+        android:elevation="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_xs"
+        android:paddingVertical="@dimen/space_xs"
+        app:layout_constraintEnd_toEndOf="@id/play_layout"
+        app:layout_constraintStart_toStartOf="@id/play_layout"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <!-- Custom Controls -->
+            <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/custom_control_button"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="@dimen/home_dock_tile"
+                android:layout_marginEnd="@dimen/home_dock_gap"
+                android:background="@drawable/background_grid_card"
+                app:ripple_for_relative="true">
+                <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                    android:id="@+id/custom_control_icon"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_centerInParent="true"
+                    android:src="@drawable/ic_gamepad"
+                    android:tint="@color/accent_primary"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:text="@string/custom_control_title"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/turtle_primary_text"/>
+            </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+            <!-- Install JAR -->
+            <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/install_jar_button"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="@dimen/home_dock_tile"
+                android:layout_marginEnd="@dimen/home_dock_gap"
+                android:background="@drawable/background_grid_card"
+                app:ripple_for_relative="true">
+                <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                    android:id="@+id/install_jar_icon"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_centerInParent="true"
+                    android:src="@drawable/ic_java"
+                    android:tint="@color/accent_primary"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:text="@string/main_install_jar_file"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/turtle_primary_text"/>
+            </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+            <!-- Friends (unified Discord + Turtle friends, DMs, parties and voice) -->
+            <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/friends_button"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="@dimen/home_dock_tile"
+                android:layout_marginEnd="@dimen/home_dock_gap"
+                android:background="@drawable/background_grid_card"
+                app:ripple_for_relative="true">
+                <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                    android:id="@+id/friends_icon"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_centerInParent="true"
+                    android:src="@drawable/ic_friends_network"
+                    android:tint="@color/accent_primary"
+                    android:contentDescription="@string/social_title"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:text="@string/social_title"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/turtle_primary_text"/>
+            </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+            <!-- Modpack Importer -->
+            <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/modpack_import_button"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="@dimen/home_dock_tile"
+                android:layout_marginEnd="@dimen/home_dock_gap"
+                android:background="@drawable/background_grid_card"
+                app:ripple_for_relative="true">
+                <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                    android:id="@+id/modpack_import_icon"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_centerInParent="true"
+                    android:src="@drawable/ic_zip"
+                    android:tint="@color/accent_primary"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:text="@string/main_modpack_import"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/turtle_primary_text"/>
+            </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
 
     <!-- RIGHT PANEL -->
     <androidx.constraintlayout.widget.ConstraintLayout
