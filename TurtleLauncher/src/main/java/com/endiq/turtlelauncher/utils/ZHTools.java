@@ -208,9 +208,9 @@ public final class ZHTools {
     }
 
     /**
-     * Same navigation as {@link #swapFragmentWithAnim}, but the page only fades in: the card that
-     * was tapped is the surface growing into it (see utils/anim/MatchedTransition.kt), so the page
-     * must not slide or zoom on top of that. Back still pops with the standard reverse.
+     * Same navigation as {@link #swapFragmentWithAnim}, with no page animation: the page itself is
+     * the motion (see utils/anim/MatchedTransition.kt), so anything the transaction animates would
+     * play on top of it. Back still pops with the standard reverse.
      */
     public static void swapFragmentWithMorph(
             Fragment fragment,
@@ -219,13 +219,8 @@ public final class ZHTools {
             @Nullable Bundle bundle
     ) {
         FragmentActivity activity = fragment.requireActivity();
-        FragmentTransaction transaction = getFragmentTransaction(activity);
-        if (TurtleTransitions.isEnabled()) {
-            transaction.setCustomAnimations(
-                    R.anim.nav_morph_in, R.anim.nav_morph_out,
-                    R.anim.nav_pop_in, R.anim.nav_pop_out);
-        }
-        safeCommit(activity, transaction
+        safeCommit(activity, activity.getSupportFragmentManager()
+                .beginTransaction()
                 .replace(R.id.container_fragment, fragmentClass, bundle, fragmentTag)
                 .addToBackStack(fragmentClass.getName()));
     }

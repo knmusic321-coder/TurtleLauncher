@@ -1087,7 +1087,7 @@
     <string name="setting_animation_title">Bật hiệu ứng động</string>
     <string name="setting_animation_desc">Đặt có phát hiệu ứng động khi chuyển giao diện trong trình khởi chạy hay không</string>
     <string name="setting_matched_transition_title">Hiệu ứng chuyển thẻ</string>
-    <string name="setting_matched_transition_desc">Thẻ bạn bấm trong Cài đặt sẽ lớn dần thành trang vừa mở trong 600 ms, các thẻ khác đứng yên. Icon cài đặt cũng chạy hiệu ứng này. Mặc định tắt.</string>
+    <string name="setting_matched_transition_desc">Trang mở ra đúng vị trí và kích thước thẻ bạn bấm trong Cài đặt, rồi lớn dần đến toàn màn hình trong 600 ms, góc thẻ vuông dần. Icon cài đặt cũng vậy. Mặc định tắt.</string>
     <string name="setting_animation_speed_title">Tốc độ hiệu ứng</string>
     <string name="setting_animation_speed_desc">Đặt tốc độ hiệu ứng động trong trình khởi chạy</string>
     <string name="setting_page_opacity_title">Độ mờ của trang</string>
@@ -1453,11 +1453,11 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v56</string>
-    <string name="whats_new_feature_1">🪄 15 thẻ trong Cài đặt biến thành trang</string>
-    <string name="whats_new_feature_1_desc">Bấm một thẻ trong Cài đặt: thẻ đó lớn dần từ đúng vị trí của nó thành trang vừa mở trong 600 ms, các thẻ còn lại đứng yên. Chỉ riêng thẻ đó chuyển động.</string>
+    <string name="whats_new_version">v57</string>
+    <string name="whats_new_feature_1">🪄 Trang lớn dần ra từ thẻ</string>
+    <string name="whats_new_feature_1_desc">Bấm một thẻ trong Cài đặt: trang bắt đầu đúng kích thước và vị trí thẻ đó, rồi lớn dần đến toàn màn hình trong 600 ms, góc thẻ vuông dần. Trang chính là hiệu ứng, nên không còn cảnh trang hiện ra trước rồi mới chạy hiệu ứng.</string>
     <string name="whats_new_feature_2">⚙️ Icon cài đặt chạy cùng hiệu ứng</string>
-    <string name="whats_new_feature_2_desc">Icon cài đặt ở thanh trên lớn dần thành trang Cài đặt. Trang hiện ra phía sau, nên một lần bấm chỉ còn một chuyển động thay vì vừa zoom vừa trượt.</string>
+    <string name="whats_new_feature_2_desc">Icon cài đặt ở thanh trên lớn dần thành trang Cài đặt theo cùng cách. Đã bỏ lớp nền đen phóng ra đè lên trang.</string>
     <string name="whats_new_feature_3">🔀 Có công tắc bật tắt</string>
     <string name="whats_new_feature_3_desc">Cài đặt, rồi Cài đặt trình khởi chạy, rồi Hiệu ứng chuyển thẻ. Mặc định tắt; khi tắt thì dùng hiệu ứng zoom cũ.</string>
     <!-- Thông báo tính năng khi vào game -->

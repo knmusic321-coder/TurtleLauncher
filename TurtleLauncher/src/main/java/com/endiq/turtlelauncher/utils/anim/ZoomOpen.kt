@@ -8,8 +8,8 @@ import com.endiq.turtlelauncher.utils.ZHTools
 /**
  * iOS app-open motion. Two paths, one owner:
  *
- *  * matched transition on - the tapped card itself becomes the page (MatchedTransition), so the
- *    page must not zoom, slide or lift as well. Those were three motions on one tap.
+ *  * matched transition on - the page itself grows out of the tapped card (MatchedTransition), so
+ *    it must not zoom, slide, fade or lift as well. Those were several motions on one tap.
  *  * matched transition off - the old tile lift plus the page growing out of the middle.
  */
 object ZoomOpen {
@@ -19,7 +19,7 @@ object ZoomOpen {
             ZHTools.swapFragmentWithAnim(fragment, target, tag, bundle)
             return
         }
-        if (MatchedTransition.play(fragment, source)) {
+        if (MatchedTransition.begin(fragment, source)) {
             ZHTools.swapFragmentWithMorph(fragment, target, tag, bundle)
             return
         }
