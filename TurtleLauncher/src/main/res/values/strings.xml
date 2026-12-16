@@ -1518,13 +1518,13 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v57</string>
-    <string name="whats_new_feature_1">🪄 The page now grows out of the card</string>
-    <string name="whats_new_feature_1_desc">Tap a card in Settings: the page starts at that card\'s exact size and place, then grows to full size in 600 ms while its corners turn square. The page is the animation, so it no longer appears first and then animates.</string>
-    <string name="whats_new_feature_2">⚙️ The settings icon does the same</string>
-    <string name="whats_new_feature_2_desc">The gear icon in the top bar grows into the Settings page the same way. The old black panel that zoomed out over the page is gone.</string>
-    <string name="whats_new_feature_3">🔀 On and off switch</string>
-    <string name="whats_new_feature_3_desc">Settings, then Launcher settings, then Matched transition. It is off by default; when it is off you get the old zoom animation.</string>
+    <string name="whats_new_version">v58</string>
+    <string name="whats_new_feature_1">⌨️ Symbol pages match the phone layout</string>
+    <string name="whats_new_feature_1_desc">The 1/2 and 2/2 pages now have the number row and every key in the same order as your phone keyboard, including ₫, _, `, comma and ▪.</string>
+    <string name="whats_new_feature_2">🇻🇳 Telex fixes</string>
+    <string name="whats_new_feature_2_desc">Typing \"moiw\" gives \"mơi\", \"nguoiw\" gives \"ngươi\", and \"mois\" gives \"mói\".</string>
+    <string name="whats_new_feature_3">🔣 Slash key</string>
+    <string name="whats_new_feature_3_desc">A \"/\" button now sits in the keyboard icon row, so you can start a command with one tap.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -2065,4 +2065,5 @@
     <string name="virtual_keyboard_vibrate">Vibrate on key press</string>
     <string name="virtual_keyboard_sound">Key click sound</string>
     <string name="virtual_keyboard_telex">Vietnamese typing (Telex)</string>
+    <string name="virtual_keyboard_slash">Slash (commands)</string>
 </resources>

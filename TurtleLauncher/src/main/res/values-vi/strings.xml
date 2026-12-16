@@ -1453,13 +1453,13 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v57</string>
-    <string name="whats_new_feature_1">🪄 Trang lớn dần ra từ thẻ</string>
-    <string name="whats_new_feature_1_desc">Bấm một thẻ trong Cài đặt: trang bắt đầu đúng kích thước và vị trí thẻ đó, rồi lớn dần đến toàn màn hình trong 600 ms, góc thẻ vuông dần. Trang chính là hiệu ứng, nên không còn cảnh trang hiện ra trước rồi mới chạy hiệu ứng.</string>
-    <string name="whats_new_feature_2">⚙️ Icon cài đặt chạy cùng hiệu ứng</string>
-    <string name="whats_new_feature_2_desc">Icon cài đặt ở thanh trên lớn dần thành trang Cài đặt theo cùng cách. Đã bỏ lớp nền đen phóng ra đè lên trang.</string>
-    <string name="whats_new_feature_3">🔀 Có công tắc bật tắt</string>
-    <string name="whats_new_feature_3_desc">Cài đặt, rồi Cài đặt trình khởi chạy, rồi Hiệu ứng chuyển thẻ. Mặc định tắt; khi tắt thì dùng hiệu ứng zoom cũ.</string>
+    <string name="whats_new_version">v58</string>
+    <string name="whats_new_feature_1">⌨️ Phím 1/2 và 2/2 giống bàn phím điện thoại</string>
+    <string name="whats_new_feature_1_desc">Hai trang ký hiệu giờ có hàng số và đủ phím, đúng thứ tự như bàn phím điện thoại, gồm cả ₫, _, `, dấu phẩy và ▪.</string>
+    <string name="whats_new_feature_2">🇻🇳 Sửa lỗi gõ Telex</string>
+    <string name="whats_new_feature_2_desc">Gõ \"moiw\" ra \"mơi\", \"nguoiw\" ra \"ngươi\", \"mois\" ra \"mói\".</string>
+    <string name="whats_new_feature_3">🔣 Phím gạch chéo</string>
+    <string name="whats_new_feature_3_desc">Nút \"/\" nằm ở hàng icon bàn phím, bấm một lần để bắt đầu lệnh.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1990,4 +1990,5 @@
     <string name="virtual_keyboard_vibrate">Rung khi bấm phím</string>
     <string name="virtual_keyboard_sound">Âm thanh khi bấm phím</string>
     <string name="virtual_keyboard_telex">Gõ tiếng Việt (Telex)</string>
+    <string name="virtual_keyboard_slash">Gạch chéo (lệnh)</string>
 </resources>

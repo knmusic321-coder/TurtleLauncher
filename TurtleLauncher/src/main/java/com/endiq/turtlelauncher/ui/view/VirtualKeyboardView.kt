@@ -97,6 +97,7 @@ class VirtualKeyboardView @JvmOverloads constructor(
         binding.vkTabClipboard.setOnClickListener { togglePanel(binding.vkClipPanel) }
         binding.vkTabSettings.setOnClickListener { showSettings() }
         binding.vkTelex.setOnClickListener { toggleTelex() }
+        binding.vkSlash.setOnClickListener { send("/"); feedback(binding.vkSlash) }
         telex = prefs.getBoolean(KEY_TELEX, false)
         refreshTelexButton()
         buildEmojiPanel()
@@ -337,24 +338,29 @@ class VirtualKeyboardView @JvmOverloads constructor(
             )
         }
 
-        // Symbol pages, ordered like the phone keyboard two pages.
+        // Symbol pages, in the same order as the phone keyboard's two pages.
         val abc = Key("abc", 1.4f, "ABC")
         // Shows the page in view, not the other one, so "1/2" always means page one.
         val pageKey = Key(if (pageIndex == 1) "1/2" else "2/2", 1.4f, "PAGE")
         // Codepoints, so no escape sequence in this file can be quoted wrong.
+        val backtick = 0x60.toChar().toString()
         val backslash = 0x5C.toChar().toString()
         val dollar = 0x24.toChar().toString()
         val quote = 0x22.toChar().toString()
+        val numbers = "1234567890".map { Key("$it", 1f, "TEXT:$it") }
+        val bottom = listOf(abc, Key(",", 1f, "TEXT:,"), spaceKey, Key(".", 1f, "TEXT:."))
         return if (pageIndex == 1) listOf(
-            keys("~" + backslash + "|{}€£¥" + dollar),
-            keys("°•○●□■♤♡◇♧"),
-            listOf(pageKey) + keys("☆¤《》¡¿") + listOf(deleteKey),
-            listOf(abc, spaceKey, Key(",", 1f, "TEXT:,"), Key(".", 1f, "TEXT:."))
+            numbers,
+            keys("+×÷=/_<>[]"),
+            keys("!@#₫%^&*()"),
+            listOf(pageKey) + keys("-'" + quote + ":;,?") + listOf(deleteKey),
+            bottom
         ) else listOf(
-            keys("+×÷=/<>[]"),
-            keys("!@#" + dollar + "%^&*()"),
-            listOf(pageKey) + keys("-'" + quote + ":;?") + listOf(deleteKey),
-            listOf(abc, spaceKey, Key(",", 1f, "TEXT:,"), Key(".", 1f, "TEXT:."))
+            numbers,
+            keys(backtick + "~" + backslash + "|{}€£¥" + dollar),
+            keys("°•○●□■♤♡◇♧"),
+            listOf(pageKey) + keys("☆▪¤《》¡¿") + listOf(deleteKey),
+            bottom
         )
     }
 
@@ -554,8 +560,9 @@ class VirtualKeyboardView @JvmOverloads constructor(
     private fun shapes(source: String): String = source
         .replace("dd", "đ")
         .replace("aa", "â").replace("ee", "ê").replace("oo", "ô")
-        .replace("uow", "ươ")
+        .replace("uow", "ươ").replace("uoiw", "ươi")
         .replace("aw", "ă").replace("ow", "ơ").replace("uw", "ư")
+        .replace("oiw", "ơi")
         .replace("w", "ư")
 
     private fun applyTone(word: String, tone: Int): String {

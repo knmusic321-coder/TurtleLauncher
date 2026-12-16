@@ -177,8 +177,9 @@
 
             <TextView
                 android:id="@+id/vk_tab_emoji"
-                android:layout_width="40dp"
+                android:layout_width="0dp"
                 android:layout_height="36dp"
+                android:layout_weight="1"
                 android:background="@drawable/background_island_action"
                 android:contentDescription="@string/virtual_keyboard_emoji"
                 android:gravity="center"
@@ -187,8 +188,9 @@
 
             <TextView
                 android:id="@+id/vk_tab_clipboard"
-                android:layout_width="40dp"
+                android:layout_width="0dp"
                 android:layout_height="36dp"
+                android:layout_weight="1"
                 android:layout_marginStart="3dp"
                 android:background="@drawable/background_island_action"
                 android:contentDescription="@string/virtual_keyboard_clipboard"
@@ -198,8 +200,9 @@
 
             <TextView
                 android:id="@+id/vk_tab_settings"
-                android:layout_width="40dp"
+                android:layout_width="0dp"
                 android:layout_height="36dp"
+                android:layout_weight="1"
                 android:layout_marginStart="3dp"
                 android:background="@drawable/background_island_action"
                 android:contentDescription="@string/virtual_keyboard_settings"
@@ -211,15 +214,31 @@
             <!-- EN / VI: Vietnamese Telex typing, off until the user taps it. -->
             <TextView
                 android:id="@+id/vk_telex"
-                android:layout_width="40dp"
+                android:layout_width="0dp"
                 android:layout_height="36dp"
                 android:layout_marginStart="3dp"
+                android:layout_weight="1"
                 android:background="@drawable/background_island_action"
                 android:contentDescription="@string/virtual_keyboard_telex"
                 android:gravity="center"
                 android:text="EN"
                 android:textColor="@color/turtle_primary_text"
                 android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <!-- Slash starts a chat command; kept next to the icons so it is one tap away. -->
+            <TextView
+                android:id="@+id/vk_slash"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/background_island_action"
+                android:contentDescription="@string/virtual_keyboard_slash"
+                android:gravity="center"
+                android:text="/"
+                android:textColor="@color/turtle_primary_text"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
