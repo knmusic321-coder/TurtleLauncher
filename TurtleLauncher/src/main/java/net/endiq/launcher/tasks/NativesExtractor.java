@@ -1,5 +1,6 @@
 package net.endiq.launcher.tasks;
 
+import com.endiq.turtlelauncher.feature.log.Logging;
 import com.endiq.turtlelauncher.utils.path.PathManager;
 
 import net.endiq.launcher.Architecture;
@@ -11,6 +12,7 @@ import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -53,6 +55,15 @@ public class NativesExtractor {
     }
 
     public void extractFromAar(File source) throws IOException {
+        if (source == null || !source.isFile()) {
+            Logging.w("NativesExtractor", "Skipped missing native archive: " + source);
+            return;
+        }
+        String lowerName = source.getName().toLowerCase(Locale.ROOT);
+        if (!lowerName.endsWith(".aar") && !lowerName.endsWith(".jar")) {
+            Logging.w("NativesExtractor", "Skipped native archive with unsupported extension: " + source.getName());
+            return;
+        }
         byte[] buffer = new byte[8192];
         try (FileInputStream fileInputStream = new FileInputStream(source);
              ZipInputStream zipInputStream = new ZipInputStream(fileInputStream)) {

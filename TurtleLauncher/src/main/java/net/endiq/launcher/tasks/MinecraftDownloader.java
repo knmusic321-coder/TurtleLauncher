@@ -46,7 +46,7 @@ public class MinecraftDownloader {
     private static final ReentrantLock GAME_FILE_LOCK = new ReentrantLock();
     private AtomicReference<Exception> mDownloaderThreadException;
     private ArrayList<DownloaderTask> mScheduledDownloadTasks;
-    private ArrayList<File> mDeclaredNatives;
+    private ArrayList<DeclaredNative> mDeclaredNatives;
     private AtomicLong mProcessedFileCounter;
     private AtomicLong mProcessedSizeCounter; // Total bytes of processed files (passed SHA1 or downloaded)
     private AtomicLong mInternetUsageCounter; // How many bytes downloaded over Internet
@@ -57,6 +57,17 @@ public class MinecraftDownloader {
     private boolean mUseFileCounter; // Whether a file counter or a size counter should be used for progress
 
     private static final ThreadLocal<byte[]> sThreadLocalDownloadBuffer = new ThreadLocal<>();
+
+    /** A native archive queued for extraction, plus the URL it came from so a missing file can be fetched again. */
+    private static final class DeclaredNative {
+        final File file;
+        final String url;
+
+        DeclaredNative(File file, String url) {
+            this.file = file;
+            this.url = url;
+        }
+    }
 
     /**
      * Start the game version download process on the global executor service.
@@ -218,8 +229,20 @@ public class MinecraftDownloader {
 
         NativesExtractor nativesExtractor = new NativesExtractor(targetDirectory);
         int extractedCount = 0;
-        for(File source : mDeclaredNatives) {
-            nativesExtractor.extractFromAar(source);
+        for (DeclaredNative declared : mDeclaredNatives) {
+            File source = declared.file;
+            if (!source.isFile()) {
+                // The queued download failed (skipIfFailed swallowed it): fetch the archive again
+                // from the URL it was scheduled from instead of crashing on the missing file.
+                try {
+                    FileUtils.ensureParentDirectory(source);
+                    DownloadMirror.downloadFileMirrored(
+                            DownloadMirror.DOWNLOAD_CLASS_LIBRARIES, declared.url, source);
+                } catch (Exception e) {
+                    Logging.w("NewMCDownloader", "Native archive missing, skipped: " + source.getName(), e);
+                }
+            }
+            if (source.isFile()) nativesExtractor.extractFromAar(source);
             extractedCount++;
             ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, extractedCount * 100 / totalCount,
                     R.string.newdl_extracting_native_libraries, extractedCount, totalCount);
@@ -234,7 +257,8 @@ public class MinecraftDownloader {
 
     private String buildNativesSignature() {
         StringBuilder sb = new StringBuilder();
-        for (File source : mDeclaredNatives) {
+        for (DeclaredNative declared : mDeclaredNatives) {
+            File source = declared.file;
             sb.append(source.getAbsolutePath()).append(':')
               .append(source.length()).append(':')
               .append(source.lastModified()).append(';');
@@ -352,12 +376,27 @@ public class MinecraftDownloader {
      * @throws IOException in case if download scheduling fails.
      */
     private void scheduleNativeLibraryDownload(String baseRepository, DependentLibrary dependentLibrary) throws IOException {
-        String libArtifactPath = Tools.artifactToPath(dependentLibrary);
-        if (libArtifactPath == null) return;
-        String path = FileUtils.removeExtension(libArtifactPath) + ".aar";
-        String downloadUrl = baseRepository + path;
+        String path, downloadUrl;
+        MinecraftLibraryArtifact artifact = dependentLibrary.downloads == null ? null : dependentLibrary.downloads.artifact;
+        if (artifact != null && artifact.path != null && artifact.url != null && artifact.path.endsWith(".aar")) {
+            // The version JSON itself points at an AAR: use that file and URL as-is.
+            path = artifact.path;
+            downloadUrl = artifact.url;
+        } else {
+            // The version JSON lists the JAR (e.g. net.java.dev.jna:jna:5.19.1-mojang). Maven Central
+            // publishes the Android natives in an AAR named after the plain version, so drop the
+            // "-mojang" suffix to make the AAR URL resolve instead of 404ing.
+            String[] libInfos = dependentLibrary.name.split(":");
+            if (libInfos.length < 3) return;
+            String version = libInfos[2];
+            int dash = version.indexOf('-');
+            if (dash > 0) version = version.substring(0, dash);
+            path = libInfos[0].replace('.', '/') + "/" + libInfos[1] + "/" + version + "/"
+                    + libInfos[1] + "-" + version + ".aar";
+            downloadUrl = baseRepository + path;
+        }
         File targetPath = new File(ProfilePathHome.getLibrariesHome(), path);
-        mDeclaredNatives.add(targetPath);
+        mDeclaredNatives.add(new DeclaredNative(targetPath, downloadUrl));
         scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES, downloadUrl, null, 0, true);
     }
 

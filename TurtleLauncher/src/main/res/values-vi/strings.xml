@@ -1453,13 +1453,13 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v58</string>
-    <string name="whats_new_feature_1">⌨️ Phím 1/2 và 2/2 giống bàn phím điện thoại</string>
-    <string name="whats_new_feature_1_desc">Hai trang ký hiệu giờ có hàng số và đủ phím, đúng thứ tự như bàn phím điện thoại, gồm cả ₫, _, `, dấu phẩy và ▪.</string>
-    <string name="whats_new_feature_2">🇻🇳 Sửa lỗi gõ Telex</string>
-    <string name="whats_new_feature_2_desc">Gõ \"moiw\" ra \"mơi\", \"nguoiw\" ra \"ngươi\", \"mois\" ra \"mói\".</string>
-    <string name="whats_new_feature_3">🔣 Phím gạch chéo</string>
-    <string name="whats_new_feature_3_desc">Nút \"/\" nằm ở hàng icon bàn phím, bấm một lần để bắt đầu lệnh.</string>
+    <string name="whats_new_version">v59</string>
+    <string name="whats_new_feature_1">🧩 Thư viện native JNA 5.19.1</string>
+    <string name="whats_new_feature_1_desc">Bản Minecraft dùng JNA 5.19.1-mojang không còn báo thiếu tệp native khi khởi động: launcher bỏ hậu tố -mojang và tải jna-5.19.1.aar từ Maven Central.</string>
+    <string name="whats_new_feature_2">📥 Tải lại khi thiếu tệp native</string>
+    <string name="whats_new_feature_2_desc">Nếu tệp native vẫn thiếu sau bước tải xuống, launcher thử lại URL đã ghi và ghi log bỏ qua, không làm ứng dụng bị dừng.</string>
+    <string name="whats_new_feature_3">📦 Kiểm tra phần mở rộng thật của tệp</string>
+    <string name="whats_new_feature_3_desc">Launcher dùng tệp .aar trong metadata phiên bản nếu có, và chỉ mở tệp .jar hoặc .aar.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>

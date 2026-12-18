@@ -1518,13 +1518,13 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v58</string>
-    <string name="whats_new_feature_1">⌨️ Symbol pages match the phone layout</string>
-    <string name="whats_new_feature_1_desc">The 1/2 and 2/2 pages now have the number row and every key in the same order as your phone keyboard, including ₫, _, `, comma and ▪.</string>
-    <string name="whats_new_feature_2">🇻🇳 Telex fixes</string>
-    <string name="whats_new_feature_2_desc">Typing \"moiw\" gives \"mơi\", \"nguoiw\" gives \"ngươi\", and \"mois\" gives \"mói\".</string>
-    <string name="whats_new_feature_3">🔣 Slash key</string>
-    <string name="whats_new_feature_3_desc">A \"/\" button now sits in the keyboard icon row, so you can start a command with one tap.</string>
+    <string name="whats_new_version">v59</string>
+    <string name="whats_new_feature_1">🧩 JNA 5.19.1 native library</string>
+    <string name="whats_new_feature_1_desc">Minecraft versions with JNA 5.19.1-mojang no longer fail with a missing native archive: the launcher drops the -mojang suffix and downloads jna-5.19.1.aar from Maven Central.</string>
+    <string name="whats_new_feature_2">📥 Missing native archive is fetched again</string>
+    <string name="whats_new_feature_2_desc">If a native archive is still missing after the download step, the launcher tries its recorded URL again and logs a skip instead of crashing.</string>
+    <string name="whats_new_feature_3">📦 Real file extension is checked</string>
+    <string name="whats_new_feature_3_desc">The launcher uses an .aar from the version metadata when it is listed there, and only opens .jar or .aar archives.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
