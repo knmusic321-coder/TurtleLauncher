@@ -1453,13 +1453,13 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v60</string>
-    <string name="whats_new_feature_1">⚡ Vào Minecraft nhanh hơn</string>
-    <string name="whats_new_feature_1_desc">Khởi động nhanh giờ bỏ qua tệp game đã có mà không xếp hàng, bỏ qua quét xung đột mod và dùng lại phiên Microsoft đã làm mới trong 10 phút gần nhất, nên game vào sớm hơn.</string>
-    <string name="whats_new_feature_2">🚀 Chuẩn bị chạy ở luồng nền</string>
-    <string name="whats_new_feature_2_desc">Thiết lập runtime, renderer và tài khoản giờ chạy ở luồng nền và JSON phiên bản đã đọc được dùng lại trong 15 giây, nên bấm Chạy game không còn chờ các bước lặp lại.</string>
-    <string name="whats_new_feature_3">🗂️ Class Data Sharing (tùy chọn)</string>
-    <string name="whats_new_feature_3_desc">Cài đặt → Thử nghiệm → Class Data Sharing (mặc định tắt) lưu kho lớp JVM trên Java 17+ để các lần chạy sau tải lớp Minecraft nhanh hơn; lần chạy đầu tạo kho khi game thoát.</string>
+    <string name="whats_new_version">v61</string>
+    <string name="whats_new_feature_1">🛠️ Sửa lỗi văng app do Class Data Sharing</string>
+    <string name="whats_new_feature_1_desc">Mục thử nghiệm Class Data Sharing làm game thoát ngay sau màn hình đen trên Android. Mục này đã bị gỡ, nên bấm Chạy game giờ vào game bình thường trở lại.</string>
+    <string name="whats_new_feature_2">⚡ Vào Minecraft nhanh hơn</string>
+    <string name="whats_new_feature_2_desc">Khởi động nhanh bỏ qua tệp game đã có mà không xếp hàng, bỏ qua quét xung đột mod và dùng lại phiên Microsoft đã làm mới trong 10 phút gần nhất, nên game vào sớm hơn.</string>
+    <string name="whats_new_feature_3">🚀 Chuẩn bị chạy ở luồng nền</string>
+    <string name="whats_new_feature_3_desc">Thiết lập runtime, renderer và tài khoản chạy ở luồng nền và JSON phiên bản đã đọc được dùng lại trong 15 giây, nên bấm Chạy game không còn chờ các bước lặp lại.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1592,8 +1592,6 @@
     <string name="crash_rule_editor_empty">Chưa có quy tắc tùy chỉnh nào. Hãy thêm bên dưới.</string>
     <string name="setting_fast_boot_title">Khởi động nhanh</string>
     <string name="setting_fast_boot_desc">Tải trước tệp game của phiên bản đã chọn (thư viện, tài nguyên, native) trong nền và bỏ qua kiểm tra mã băm/danh sách phiên bản, hộp thoại kiểm tra RAM, quét xung đột mod và quét tệp đã có, đồng thời dùng lại phiên đăng nhập Microsoft trong 10 phút gần nhất. Chỉ bật nếu tệp game đã chắc chắn tốt — tệp hỏng sẽ không được tự tải lại.</string>
-    <string name="setting_cds_sharing_title">Class Data Sharing</string>
-    <string name="setting_cds_sharing_desc">Chỉ dùng cho Java 17+. Yêu cầu JVM của game giữ kho Class Data Sharing trong cache/cds và dùng lại ở các lần chạy sau, để lớp Minecraft tải nhanh hơn. Lần chạy đầu tạo kho khi game thoát. Mặc định tắt.</string>
     <string name="setting_crash_diagnostics_title">Xem chẩn đoán sự cố</string>
     <string name="setting_crash_diagnostics_desc">Hiện số lần mỗi mẫu sự cố đã biết được phát hiện trên thiết bị này. Chỉ là số liệu, lưu cục bộ, không bao giờ tải lên.</string>
     <string name="crash_diagnostics_dialog_title">Chẩn đoán sự cố</string>

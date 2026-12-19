@@ -6,8 +6,11 @@ Pressing Play used to repeat work before the game JVM started:
   * the mod conflict detector scanned every mod jar;
   * the six-request Microsoft sign-in chain ran again right after the last one;
   * runtime/renderer setup and the blocking launch ran on the UI thread path;
-  * the same version JSON was read and parsed about five times;
-  * the Class Data Sharing helper existed but was never wired into LaunchArgs.
+  * the same version JSON was read and parsed about five times.
+
+v61 also guards against passing JVM Class Data Sharing flags at launch: the
+Android game JVMs quit right after the black screen when given
+-XX:ArchiveClassesAtExit/-XX:+AutoCreateSharedArchive/-XX:SharedArchiveFile.
 """
 from pathlib import Path
 
@@ -53,13 +56,13 @@ need(tools, "VERSION_INFO_CACHE_TTL_MS = 15000L", "short-lived version JSON cach
 need(tools, "CachedVersionInfo", "cached parsed version info holder")
 
 settings = read(main / "com/endiq/turtlelauncher/setting/AllSettings.kt")
-need(settings, 'cdsClassSharing          = BooleanSettingUnit("cdsClassSharing", false)',
-     "Class Data Sharing setting (default OFF)")
+if "cdsClassSharing" in settings:
+    errors.append("CDS setting must stay removed: Android game JVMs crash with CDS flags")
 
 launch_args = read(main / "com/endiq/turtlelauncher/launch/LaunchArgs.kt")
-cds = launch_args.split("private fun getCdsArgs", 1)[1].split("private fun getMinecraftJVMArgs", 1)[0]
-need(cds, "AllSettings.cdsClassSharing.getValue()", "CDS setting gate")
-need(cds, "CdsArchiveManager.resolveArgs(", "wiring the existing CDS archive helper")
+for token in ("getCdsArgs", "CdsArchiveManager", "SharedArchiveFile", "ArchiveClassesAtExit"):
+    if token in launch_args:
+        errors.append(f"LaunchArgs must not pass CDS JVM args (found `{token}`)")
 
 if errors:
     print("Launch speed checks failed:")
@@ -67,4 +70,4 @@ if errors:
         print("  - " + error)
     raise SystemExit(1)
 
-print("Launch speed OK: fast Boot skips, cached JSON, background setup, CDS wired")
+print("Launch speed OK: fast Boot skips, cached JSON, background setup, no CDS crash flags")

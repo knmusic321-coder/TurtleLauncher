@@ -34,7 +34,6 @@ class LaunchArgs(
 
         argsList.addAll(getJavaArgs())
         argsList.addAll(getMinecraftJVMArgs())
-        argsList.addAll(getCdsArgs())
 
         argsList.removeAll { it.startsWith("-Djava.library.path=") || it.startsWith("-Djna.boot.library.path=") }
         val nativeLibraryPath = resolveNativeLibraryPath()
@@ -149,16 +148,6 @@ class LaunchArgs(
         val versionSpecificNativesDir = File(PathManager.DIR_CACHE, "natives/${minecraftVersion.getVersionName()}")
         if (!versionSpecificNativesDir.exists()) versionSpecificNativesDir.mkdirs()
         return "${versionSpecificNativesDir.absolutePath}:${PathManager.DIR_NATIVE_LIB}"
-    }
-
-    private fun getCdsArgs(): List<String> {
-        if (!com.endiq.turtlelauncher.setting.AllSettings.cdsClassSharing.getValue()) return emptyList()
-        return CdsArchiveManager.resolveArgs(
-            runtime.javaVersion,
-            runtime.name,
-            versionFileName,
-            File(minecraftVersion.getVersionPath(), versionFileName + ".json")
-        )
     }
 
     private fun getMinecraftJVMArgs(): Array<String> {
