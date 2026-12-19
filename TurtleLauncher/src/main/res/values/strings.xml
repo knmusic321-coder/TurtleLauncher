@@ -1518,13 +1518,13 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v59</string>
-    <string name="whats_new_feature_1">🧩 JNA 5.19.1 native library</string>
-    <string name="whats_new_feature_1_desc">Minecraft versions with JNA 5.19.1-mojang no longer fail with a missing native archive: the launcher drops the -mojang suffix and downloads jna-5.19.1.aar from Maven Central.</string>
-    <string name="whats_new_feature_2">📥 Missing native archive is fetched again</string>
-    <string name="whats_new_feature_2_desc">If a native archive is still missing after the download step, the launcher tries its recorded URL again and logs a skip instead of crashing.</string>
-    <string name="whats_new_feature_3">📦 Real file extension is checked</string>
-    <string name="whats_new_feature_3_desc">The launcher uses an .aar from the version metadata when it is listed there, and only opens .jar or .aar archives.</string>
+    <string name="whats_new_version">v60</string>
+    <string name="whats_new_feature_1">⚡ Faster Play to Minecraft</string>
+    <string name="whats_new_feature_1_desc">Fast Boot now skips existing game files without queueing them, skips the mod conflict scan and reuses a Microsoft session refreshed in the last 10 minutes, so the game starts sooner.</string>
+    <string name="whats_new_feature_2">🚀 Setup runs off the UI thread</string>
+    <string name="whats_new_feature_2_desc">Runtime, renderer and account setup now run on a background thread and the parsed version JSON is reused for 15 seconds, so Play no longer waits on repeated work.</string>
+    <string name="whats_new_feature_3">🗂️ Class Data Sharing (optional)</string>
+    <string name="whats_new_feature_3_desc">Settings → Experimental → Class Data Sharing (default off) stores a JVM class archive on Java 17+ so later launches load Minecraft classes faster; the first launch creates it at exit.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1660,7 +1660,9 @@
     <string name="crash_rule_editor_tip_hint">Tip to show when this matches</string>
     <string name="crash_rule_editor_empty">No custom rules yet. Add one below.</string>
     <string name="setting_fast_boot_title">Fast Boot</string>
-    <string name="setting_fast_boot_desc">Preloads the selected version\'s game files (libraries, assets, natives) in the background and skips checksum/manifest verification and the pre-launch RAM check dialog, so Minecraft starts almost instantly. Only enable if your game files are already known-good — corrupted files won\'t be auto-redownloaded.</string>
+    <string name="setting_fast_boot_desc">Preloads the selected version\'s game files (libraries, assets, natives) in the background and skips checksum/manifest verification, the pre-launch RAM check dialog, the mod conflict scan and the existing-file scan, and reuses a Microsoft sign-in from the last 10 minutes. Only enable if your game files are already known-good — corrupted files won\'t be auto-redownloaded.</string>
+    <string name="setting_cds_sharing_title">Class Data Sharing</string>
+    <string name="setting_cds_sharing_desc">Java 17+ only. Asks the game JVM to keep a Class Data Sharing archive under cache/cds and reuse it on later launches, so Minecraft classes load faster. The first launch creates the archive when the game exits. Off by default.</string>
     <string name="setting_crash_diagnostics_title">View Crash Diagnostics</string>
     <string name="setting_crash_diagnostics_desc">Shows how many times each known crash pattern has been detected on this device. Counts only, stored locally, never uploaded.</string>
     <string name="crash_diagnostics_dialog_title">Crash Diagnostics</string>

@@ -44,6 +44,9 @@ import org.greenrobot.eventbus.EventBus
 
 class LaunchGame {
     companion object {
+        /** Fast Boot reuses a Microsoft session refreshed by the real login this recently. */
+        private const val MICROSOFT_SESSION_REUSE_MS = 10 * 60 * 1000L
+
         /**
          * Changed to happen before the game launches.
          * - perform the login while refreshing the account info right away (obviously more
@@ -178,6 +181,21 @@ class LaunchGame {
                 return
             }
 
+            // Fast Boot: the Xbox/Minecraft sign-in chain is six HTTPS requests. A session
+            // refreshed minutes ago still carries a valid Minecraft token, so reuse it and
+            // let the game start straight away instead of repeating the whole chain.
+            if (AllSettings.fastBoot.getValue()
+                && AccountUtils.isMicrosoftAccount(currentAccount)
+                && !currentAccount.accessToken.isNullOrBlank()
+                && currentAccount.lastMicrosoftProfileRefreshMs > 0
+                && System.currentTimeMillis() - currentAccount.lastMicrosoftProfileRefreshMs < MICROSOFT_SESSION_REUSE_MS
+            ) {
+                Logging.i("LaunchGame", "Fast Boot: reusing Microsoft session refreshed " +
+                        (System.currentTimeMillis() - currentAccount.lastMicrosoftProfileRefreshMs) / 1000L + "s ago")
+                launch()
+                return
+            }
+
             AccountsManager.performLogin(
                 context, currentAccount,
                 { _ ->
@@ -211,56 +229,6 @@ class LaunchGame {
         @Throws(Throwable::class)
         @JvmStatic
         fun runGame(activity: AppCompatActivity, minecraftVersion: Version, version: JMinecraftVersionList.Version) {
-            // Auto Settings Optimizer: pick best renderer+driver+RAM+FPS Boost flags for this device
-            if (AllSettings.autoSettingsOptimizer.getValue()) {
-                AutoSettingsOptimizer.apply(activity, version.id ?: "")
-            }
-
-            // MainActivity resolved these before auto-tuning ran. Resolve them again from
-            // the instance (which falls back to global settings), otherwise recommendations
-            // only change the Settings UI and this launch still uses the previous backend.
-            Renderers.setCurrentRenderer(activity, minecraftVersion.getRenderer())
-            com.endiq.turtlelauncher.plugins.driver.DriverPluginManager.setDriverByName(minecraftVersion.getDriver())
-
-                var account = AccountsManager.currentAccount
-                if (account == null) {
-                    Logging.w("LaunchGame", "No account set, launching with a throwaway offline account")
-                    account = MinecraftAccount().apply {
-                        this.username = "Player"
-                        this.accountType = AccountType.LOCAL.type
-                        this.profileId = MinecraftAccount.generateOfflineUUID("Player").toString()
-                    }
-                }
-                if (minecraftVersion.offlineAccountLogin) {
-                val offlineUsername = account.username
-                account = MinecraftAccount().apply {
-                    this.username = offlineUsername
-                    this.accountType = AccountType.LOCAL.type
-                    this.profileId = MinecraftAccount.generateOfflineUUID(offlineUsername).toString()
-                }
-            }
-
-            val baseArgs = minecraftVersion.getJavaArgs().takeIf { it.isNotBlank() } ?: ""
-
-            // Resolve actual required Java version — Mojang's JSON still reports 21
-            // for MC 26.x even though 26.1.2+ requires Java 25. Override here.
-            val jsonJavaVersion = version.javaVersion?.majorVersion ?: 8
-            val mcId = version.id ?: ""
-            val requiredJava = LaunchArgs.resolveRequiredJava(mcId, jsonJavaVersion)
-            val javaRuntime = getRuntime(activity, minecraftVersion, requiredJava)
-
-            val actualJavaVersion = runCatching { MultiRTUtils.read(javaRuntime).javaVersion }
-                .getOrDefault(requiredJava)
-                .let { if (it <= 0) requiredJava else it }
-            val customArgs = mergeJvmArgs(baseArgs, buildFpsBoostArgs(actualJavaVersion, baseArgs))
-
-            printLauncherInfo(
-                minecraftVersion,
-                customArgs.takeIf { it.isNotBlank() } ?: "NONE",
-                javaRuntime,
-                account
-            )
-
             minecraftVersion.modCheckResult?.let { modCheckResult ->
                 if (modCheckResult.hasTouchController) {
                     Logger.appendToLog("Mod Perception: TouchController Mod found, attempting to automatically enable control proxy!")
@@ -279,11 +247,61 @@ class LaunchGame {
                 JREUtils.redirectAndPrintJRELog()
             }
 
-            // This callback runs on the UI thread, while launch() stalls for the whole game
-            // session and its prep now waits for the app-kill pass before planning the heap.
-            // Do the blocking work on a background thread so the press never freezes the UI.
+            // The surface callback runs on the UI thread. Do every setup step and the launch
+            // itself on a background thread so the game JVM starts right away and the UI never
+            // stalls while the runtime, renderer or account is resolved.
             TaskExecutors.getDefault().execute {
                 try {
+                    // Auto Settings Optimizer: pick best renderer+driver+RAM+FPS Boost flags for this device
+                    if (AllSettings.autoSettingsOptimizer.getValue()) {
+                        AutoSettingsOptimizer.apply(activity, version.id ?: "")
+                    }
+
+                    // MainActivity resolved these before auto-tuning ran. Resolve them again from
+                    // the instance (which falls back to global settings), otherwise recommendations
+                    // only change the Settings UI and this launch still uses the previous backend.
+                    Renderers.setCurrentRenderer(activity, minecraftVersion.getRenderer())
+                    com.endiq.turtlelauncher.plugins.driver.DriverPluginManager.setDriverByName(minecraftVersion.getDriver())
+
+                    var account = AccountsManager.currentAccount
+                    if (account == null) {
+                        Logging.w("LaunchGame", "No account set, launching with a throwaway offline account")
+                        account = MinecraftAccount().apply {
+                            this.username = "Player"
+                            this.accountType = AccountType.LOCAL.type
+                            this.profileId = MinecraftAccount.generateOfflineUUID("Player").toString()
+                        }
+                    }
+                    if (minecraftVersion.offlineAccountLogin) {
+                        val offlineUsername = account.username
+                        account = MinecraftAccount().apply {
+                            this.username = offlineUsername
+                            this.accountType = AccountType.LOCAL.type
+                            this.profileId = MinecraftAccount.generateOfflineUUID(offlineUsername).toString()
+                        }
+                    }
+
+                    val baseArgs = minecraftVersion.getJavaArgs().takeIf { it.isNotBlank() } ?: ""
+
+                    // Resolve actual required Java version — Mojang's JSON still reports 21
+                    // for MC 26.x even though 26.1.2+ requires Java 25. Override here.
+                    val jsonJavaVersion = version.javaVersion?.majorVersion ?: 8
+                    val mcId = version.id ?: ""
+                    val requiredJava = LaunchArgs.resolveRequiredJava(mcId, jsonJavaVersion)
+                    val javaRuntime = getRuntime(activity, minecraftVersion, requiredJava)
+
+                    val actualJavaVersion = runCatching { MultiRTUtils.read(javaRuntime).javaVersion }
+                        .getOrDefault(requiredJava)
+                        .let { if (it <= 0) requiredJava else it }
+                    val customArgs = mergeJvmArgs(baseArgs, buildFpsBoostArgs(actualJavaVersion, baseArgs))
+
+                    printLauncherInfo(
+                        minecraftVersion,
+                        customArgs.takeIf { it.isNotBlank() } ?: "NONE",
+                        javaRuntime,
+                        account
+                    )
+
                     launch(activity, account, minecraftVersion, javaRuntime, customArgs)
                 } catch (t: Throwable) {
                     Logging.e("LaunchGame", "The launch failed", t)

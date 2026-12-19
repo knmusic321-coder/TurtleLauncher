@@ -62,6 +62,13 @@ class ExperimentalSettingsFragment :
 
         SwitchSettingsWrapper(
             context,
+            AllSettings.cdsClassSharing,
+            binding.cdsClassSharingLayout,
+            binding.cdsClassSharing
+        )
+
+        SwitchSettingsWrapper(
+            context,
             AllSettings.modConflictDetection,
             binding.modConflictDetectionLayout,
             binding.modConflictDetection

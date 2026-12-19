@@ -83,6 +83,21 @@ public final class Tools {
     // New since 3.0.0
     public static String DIRNAME_HOME_JRE = "lib";
 
+    /** Short-lived parsed version JSON cache: one launch resolves the same JSON ~5 times. */
+    private static final long VERSION_INFO_CACHE_TTL_MS = 15000L;
+    private static final java.util.concurrent.ConcurrentHashMap<String, CachedVersionInfo> VERSION_INFO_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static final class CachedVersionInfo {
+        final JMinecraftVersionList.Version info;
+        final long cachedAt;
+
+        CachedVersionInfo(JMinecraftVersionList.Version info, long cachedAt) {
+            this.info = info;
+            this.cachedAt = cachedAt;
+        }
+    }
+
     /**
      * Checks if the Turtle's storage root is accessible and read-writable
      * @return true if storage is fine, false if storage is not accessible
@@ -560,7 +575,15 @@ public final class Tools {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static JMinecraftVersionList.Version getVersionInfo(Version version, boolean skipInheriting) {
         try {
-            JMinecraftVersionList.Version customVer = Tools.GLOBAL_GSON.fromJson(read(new File(version.getVersionPath(), version.getVersionName() + ".json")), JMinecraftVersionList.Version.class);
+            File jsonFile = new File(version.getVersionPath(), version.getVersionName() + ".json");
+            // shortcut: the key tracks the instance JSON only; parent JSON edits show up after
+            // the 15 s TTL, when to upgrade: per-file cache if a parent edit mid-launch matters.
+            String cacheKey = jsonFile.getAbsolutePath() + "|" + jsonFile.lastModified() + "|" + jsonFile.length() + "|" + skipInheriting;
+            CachedVersionInfo cached = VERSION_INFO_CACHE.get(cacheKey);
+            if (cached != null && System.currentTimeMillis() - cached.cachedAt < VERSION_INFO_CACHE_TTL_MS) {
+                return cached.info;
+            }
+            JMinecraftVersionList.Version customVer = Tools.GLOBAL_GSON.fromJson(read(jsonFile), JMinecraftVersionList.Version.class);
             if (customVer == null) {
                 throw new RuntimeException("Corrupt version json for " + version.getVersionName() + " (parsed to null)");
             }
@@ -704,6 +727,8 @@ public final class Tools {
                     customVer.javaVersion.majorVersion = 25;
                 }
             }
+            if (VERSION_INFO_CACHE.size() > 8) VERSION_INFO_CACHE.clear();
+            VERSION_INFO_CACHE.put(cacheKey, new CachedVersionInfo(customVer, System.currentTimeMillis()));
             return customVer;
         } catch (Exception e) {
             throw new RuntimeException(e);

@@ -152,7 +152,13 @@ class LaunchArgs(
     }
 
     private fun getCdsArgs(): List<String> {
-        return emptyList()
+        if (!com.endiq.turtlelauncher.setting.AllSettings.cdsClassSharing.getValue()) return emptyList()
+        return CdsArchiveManager.resolveArgs(
+            runtime.javaVersion,
+            runtime.name,
+            versionFileName,
+            File(minecraftVersion.getVersionPath(), versionFileName + ".json")
+        )
     }
 
     private fun getMinecraftJVMArgs(): Array<String> {

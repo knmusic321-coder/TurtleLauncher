@@ -385,6 +385,8 @@ class AllSettings {
         @JvmStatic val bigCoreAffinity          = BooleanSettingUnit("bigCoreAffinity", false)
         /** Fast Boot: skips file checksum/manifest verification and the pre-launch RAM check dialog to launch faster. */
         @JvmStatic val fastBoot                 = BooleanSettingUnit("fastBoot", true)
+        /** Class Data Sharing archive for the game JVM (Java 17+): reuses already-parsed classes across launches. */
+        @JvmStatic val cdsClassSharing          = BooleanSettingUnit("cdsClassSharing", false)
 
         // ── TurtleLauncher Phone Settings: CPU ───────────────────────────────────
         /** Detect this device's core count via Runtime.availableProcessors() each launch

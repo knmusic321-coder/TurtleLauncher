@@ -55,6 +55,7 @@ public class MinecraftDownloader {
     private File mSourceJarFile; // The source client JAR picked during the inheritance process
     private File mTargetJarFile; // The destination client JAR to which the source will be copied to.
     private boolean mUseFileCounter; // Whether a file counter or a size counter should be used for progress
+    private int mFastBootSkippedFiles; // Existing files Fast Boot did not need to schedule at all
 
     private static final ThreadLocal<byte[]> sThreadLocalDownloadBuffer = new ThreadLocal<>();
 
@@ -112,8 +113,12 @@ public class MinecraftDownloader {
         mInternetUsageCounter = new AtomicLong(0);
         mDownloaderThreadException = new AtomicReference<>(null);
         mUseFileCounter = false;
+        mFastBootSkippedFiles = 0;
 
         downloadAndProcessMetadata(verInfo, versionName);
+        if (mFastBootSkippedFiles > 0) {
+            Logging.i("MCDownloader", "Fast Boot: skipped " + mFastBootSkippedFiles + " existing game files");
+        }
 
         ThreadPoolExecutor downloaderPool = createThreadPoolExecutor();
 
@@ -344,8 +349,19 @@ public class MinecraftDownloader {
 
     private void scheduleDownload(File targetFile, int downloadClass, String url, String sha1,
                                   long size, boolean skipIfFailed) throws IOException {
-        FileUtils.ensureParentDirectory(targetFile);
         mTotalFileCount++;
+        // Fast Boot does not verify checksums, so an existing file would only become a queued
+        // task that does nothing. Count it as processed here and skip the stat/mkdir/queue work.
+        if (AllSettings.getFastBoot().getValue() && sha1 == null && targetFile.isFile()) {
+            mFastBootSkippedFiles++;
+            mProcessedFileCounter.incrementAndGet();
+            if (size > 0) {
+                mTotalSize += size;
+                mProcessedSizeCounter.addAndGet(size);
+            }
+            return;
+        }
+        FileUtils.ensureParentDirectory(targetFile);
         // Only attempt to check size if we still use the size counter and didn't switch to file counter.
         if(size <= 0 && !mUseFileCounter) {
             try {

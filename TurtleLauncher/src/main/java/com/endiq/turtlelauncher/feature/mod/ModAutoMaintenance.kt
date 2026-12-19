@@ -50,11 +50,14 @@ object ModAutoMaintenance {
         onComplete: Runnable
     ) {
         val skipNetworkChecks = recentlyChecked(version)
+        val fastBoot = runCatching { AllSettings.fastBoot.getValue() }.getOrDefault(false)
         val dependencyEnabled = runCatching { AllSettings.autoDependencyInstall.getValue() }.getOrDefault(true) &&
-                !runCatching { AllSettings.fastBoot.getValue() }.getOrDefault(false) && !skipNetworkChecks
+                !fastBoot && !skipNetworkChecks
         val updateCheckEnabled = runCatching { AllSettings.autoModUpdateCheck.getValue() }.getOrDefault(true) &&
-                !runCatching { AllSettings.fastBoot.getValue() }.getOrDefault(false) && !skipNetworkChecks
-        val conflictCheckEnabled = runCatching { AllSettings.modConflictDetection.getValue() }.getOrDefault(true)
+                !fastBoot && !skipNetworkChecks
+        // Scanning every mod jar for mixin targets is pre-launch work; Fast Boot skips it too.
+        val conflictCheckEnabled = runCatching { AllSettings.modConflictDetection.getValue() }.getOrDefault(true) &&
+                !fastBoot
 
         if (!dependencyEnabled && !updateCheckEnabled && !conflictCheckEnabled) {
             onComplete.run()
