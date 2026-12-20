@@ -31,7 +31,9 @@ object FramePacing {
     /** Cap to write at launch, or 0 when pacing is off or the user asked for uncapped FPS. */
     @JvmStatic
     fun desiredCapFps(context: Context): Int =
-        if (AllSettings.framePacing.getValue() && !AllSettings.unlimitedFps.getValue()) {
+        if ((AllSettings.framePacing.getValue() || AllSettings.framePacingController.getValue()) &&
+            !AllSettings.unlimitedFps.getValue()
+        ) {
             targetFps(context)
         } else 0
 }

@@ -385,6 +385,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                         "and the background image has been cleared to prevent certain issues from occurring.");
 
                 com.endiq.turtlelauncher.feature.inputstats.SessionStatsTracker.start();
+                // Dynamic Resolution Scaling + Thermal Throttle Detector run while the game renders.
+                com.endiq.turtlelauncher.launch.GamePerformanceMonitor.start(MainActivity.this, binding.mainGameRenderView);
             });
 
             if (AllSettings.getEnableLogOutput().getValue()) binding.mainLoggerView.setVisibilityWithAnim(true);
@@ -487,11 +489,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         super.onResume();
         if (mGameMenuWrapper != null) mGameMenuWrapper.onResume();
         if (AllStaticSettings.enableGyro) mGyroControl.enable();
+        com.endiq.turtlelauncher.launch.GamePerformanceMonitor.INSTANCE.onResume();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1);
     }
 
     @Override
     protected void onPause() {
+        com.endiq.turtlelauncher.launch.GamePerformanceMonitor.INSTANCE.onPause();
         if (mGameMenuWrapper != null) mGameMenuWrapper.onPause();
         mGyroControl.disable();
         if (CallbackBridge.isGrabbing()){
@@ -518,6 +522,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (mGameMenuWrapper != null) mGameMenuWrapper.dispose();
         com.endiq.turtlelauncher.bridge.NativeFileDialogs.release(this);
         super.onDestroy();
+        com.endiq.turtlelauncher.launch.GamePerformanceMonitor.INSTANCE.stop();
         com.endiq.turtlelauncher.feature.inputstats.SessionStatsTracker.stop();
         com.endiq.turtlelauncher.feature.inputstats.InputStatsTracker.reset();
         if (mMenuSettingsInitListener != null) mMenuSettingsInitListener.closeSpinner();

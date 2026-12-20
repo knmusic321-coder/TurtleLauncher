@@ -28,12 +28,35 @@ object GameScheduling {
      */
     @SuppressLint("NewApi")
     fun apply(context: Context, window: Window) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        val mode = systemMode(context)
-        Log.i(TAG, "game mode = $mode")
-        if (!AllSettings.gameModeApi.getValue()) return
-        val sustained = AllSettings.sustainedPerformance.getValue() ||
-            mode == GameManager.GAME_MODE_BATTERY
-        window.setSustainedPerformanceMode(sustained)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && AllSettings.gameModeApi.getValue()) {
+            val mode = systemMode(context)
+            Log.i(TAG, "game mode = $mode")
+            val sustained = AllSettings.sustainedPerformance.getValue() ||
+                mode == GameManager.GAME_MODE_BATTERY
+            window.setSustainedPerformanceMode(sustained)
+        }
+        // GPU settings: Sustained performance + max refresh rate. Not tied to Game Mode API.
+        if (AllSettings.gpuSustainedMaxRefresh.getValue()) {
+            window.setSustainedPerformanceMode(true)
+            applyMaxRefresh(context, window)
+        }
+    }
+
+    /** Requests the panel's highest refresh mode for this game window (API 23+). */
+    private fun applyMaxRefresh(context: Context, window: Window) {
+        try {
+            val displayManager = context.getSystemService(Context.DISPLAY_SERVICE)
+                as? android.hardware.display.DisplayManager
+            val display = displayManager?.getDisplay(android.view.Display.DEFAULT_DISPLAY) ?: return
+            val best = display.supportedModes.maxByOrNull { it.refreshRate } ?: return
+            val attrs = window.attributes
+            if (attrs.preferredDisplayModeId != best.modeId) {
+                attrs.preferredDisplayModeId = best.modeId
+                window.attributes = attrs
+            }
+            Log.i(TAG, "Max refresh mode ${best.modeId} (${best.refreshRate} Hz)")
+        } catch (e: Throwable) {
+            Log.w(TAG, "Could not set max refresh mode: ${e.message}")
+        }
     }
 }

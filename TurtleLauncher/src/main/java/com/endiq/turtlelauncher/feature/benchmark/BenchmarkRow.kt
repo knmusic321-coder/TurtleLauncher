@@ -130,7 +130,10 @@ object BenchmarkRow {
                     result.tier,
                     result.megapixelsPerSecond,
                     result.durationMs.toInt(),
-                    result.glRenderer ?: ""
+                    result.glRenderer ?: "",
+                    result.peakScore,
+                    result.thermalDropPercent,
+                    result.callOverheadScore
                 ) + "\n" + fragment.getString(
                     R.string.setting_graphics_benchmark_current,
                     profile.gpuName,
@@ -144,7 +147,7 @@ object BenchmarkRow {
                     R.string.setting_graphics_benchmark_apply,
                     R.string.setting_graphics_benchmark_applied
                 ) {
-                    AutoSettingsOptimizer.applyGraphicsRecommendation(appContext)
+                    AutoSettingsOptimizer.applyGraphicsRecommendation(appContext, "", result)
                 }
             }
             .execute()
@@ -181,7 +184,10 @@ object BenchmarkRow {
                     result.tier,
                     result.cores,
                     FileTools.formatFileSize(result.totalRamBytes),
-                    FileTools.formatFileSize(result.freeRamBytes)
+                    FileTools.formatFileSize(result.freeRamBytes),
+                    result.prewarmMsPer64Mb,
+                    result.prewarmBandwidthMbPerSec,
+                    result.sustainedDropPercent
                 ) + "\n" + fragment.getString(
                     R.string.setting_device_benchmark_recommendation,
                     result.suggestedCores
@@ -224,6 +230,10 @@ object BenchmarkRow {
                     OptimizationBenchmark.Tier.UNSTABLE -> R.string.setting_benchmark_tier_unstable
                     OptimizationBenchmark.Tier.UNAVAILABLE -> R.string.setting_benchmark_tier_unavailable
                 }
+                val thermalLabel = fragment.getString(
+                    if (result.thermalRisk) R.string.setting_benchmark_thermal_risk
+                    else R.string.setting_benchmark_thermal_ok
+                )
                 val detail = fragment.getString(
                     R.string.setting_optimization_benchmark_result,
                     result.score,
@@ -231,7 +241,11 @@ object BenchmarkRow {
                     result.averageFrameMs,
                     result.worstFrameMs,
                     result.jitterPercent,
-                    result.averageFps
+                    result.averageFps,
+                    result.pacedJitterPercent,
+                    result.pacingLatencyMs,
+                    result.drsResponseMs,
+                    thermalLabel
                 )
                 showResult(
                     fragment, row, value, Scope.OPTIMIZATION, detail,

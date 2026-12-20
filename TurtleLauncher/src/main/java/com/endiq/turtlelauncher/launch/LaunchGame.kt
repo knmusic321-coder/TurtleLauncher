@@ -459,6 +459,7 @@ class LaunchGame {
             val pacingCap = if (uncapped) 0 else FramePacing.desiredCapFps(context)
             try {
                 GameFpsOptions.apply(gameDir, uncapped, pacingCap)
+                LighterGraphicsPreset.apply(gameDir, AllSettings.lighterGraphicsPreset.getValue())
             } catch (e: IOException) {
                 Logging.w("LaunchGame", "Could not apply/restore FPS options; leaving the game configuration available", e)
             }
@@ -497,6 +498,17 @@ class LaunchGame {
                 }
             }
 
+            // Memory Pre-warming: AlwaysPreTouch touches every game heap page while the JVM
+            // loads, so the first minutes of play page-fault less and GC stalls less. Skipped
+            // automatically when free RAM is low or the heap is a large share of device RAM.
+            if (AllSettings.memoryPrewarm.getValue()) {
+                if (isPreTouchSafe()) {
+                    args += "-XX:+AlwaysPreTouch"
+                } else {
+                    Logging.w("LaunchGame", "Skipping memory pre-warming: free RAM is low or the heap is too large a share of device RAM")
+                }
+            }
+
             if (AllSettings.autoMemoryCleanup.getValue()) {
                 if (usingG1 && javaMajorVersion >= 12) {
                     args += "-XX:+UnlockExperimentalVMOptions"
@@ -515,11 +527,14 @@ class LaunchGame {
         }
 
         /** AlwaysPreTouch commits and zero-fills the entire heap at startup, so it is only
-         *  worth it when the heap is a small share of physical RAM. */
+         *  worth it when the heap is a small share of physical RAM and free RAM is not low. */
         private fun isPreTouchSafe(): Boolean = runCatching {
+            val app = com.endiq.turtlelauncher.context.ContextExecutor.getApplication()
             val heapMb = AllSettings.ramAllocation.value.getValue()
-            val totalMb = Tools.getTotalDeviceMemory(com.endiq.turtlelauncher.context.ContextExecutor.getApplication())
-            totalMb > 0 && heapMb * 100L <= totalMb * 35L
+            val totalMb = Tools.getTotalDeviceMemory(app)
+            val freeMb = com.endiq.turtlelauncher.utils.platform.MemoryUtils.getFreeDeviceMemory(app) / (1024L * 1024L)
+            totalMb > 0 && heapMb * 100L <= totalMb * 35L &&
+                (freeMb <= 0 || heapMb * 100L <= freeMb * 80L)
         }.getOrDefault(false)
 
         /** User GC/VM settings take precedence over performance defaults. */

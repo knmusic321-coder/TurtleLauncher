@@ -271,12 +271,105 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
             }
         }
 
+        // ── Dynamic Resolution Scaling + Thermal Throttle Detector ───────────
+        SwitchSettingsWrapper(context, AllSettings.dynamicResolutionScaling,
+            binding.dynamicResolutionScalingLayout, binding.dynamicResolutionScaling)
+            .setOnCheckedChangeListener { _, _, save ->
+                save.onSave()
+                updateGpuSettingsVisibility()
+            }
+        ListSettingsWrapper(
+            context, AllSettings.dynamicResolutionTargetFps,
+            binding.dynamicResolutionTargetFpsLayout, binding.dynamicResolutionTargetFpsTitle,
+            binding.dynamicResolutionTargetFpsValue,
+            R.array.drs_target_fps_names, R.array.drs_target_fps_values
+        )
+        SwitchSettingsWrapper(context, AllSettings.thermalThrottleDetector,
+            binding.thermalThrottleDetectorLayout, binding.thermalThrottleDetector)
+
+        // ── GPU settings (adapts to this device's GPU and renderer) ──────────
+        bindGpuSettings(context)
+
         // ── Auto Settings Optimizer ──────────────────────────────────────────
         SwitchSettingsWrapper(context, AllSettings.autoSettingsOptimizer,
             binding.autoSettingsOptimizerLayout, binding.autoSettingsOptimizer)
 
         changeResolutionRatioPreview(AllSettings.resolutionRatio.getValue())
         computeVisibility()
+    }
+
+    private fun bindGpuSettings(context: android.content.Context) {
+        val gpuName = com.endiq.turtlelauncher.launch.AutoSettingsOptimizer.detectGpu()
+        val family = com.endiq.turtlelauncher.launch.GraphicsTuning.gpuFamily(gpuName)
+        val label = when (family) {
+            com.endiq.turtlelauncher.launch.GraphicsTuning.GpuFamily.ADRENO -> "Adreno"
+            com.endiq.turtlelauncher.launch.GraphicsTuning.GpuFamily.MALI -> "Mali"
+            com.endiq.turtlelauncher.launch.GraphicsTuning.GpuFamily.POWERVR -> "PowerVR"
+            else -> context.getString(R.string.setting_gpu_family_generic)
+        }
+        binding.gpuSettingsTitle.text = context.getString(R.string.setting_gpu_settings_title, label)
+        binding.gpuSettingsSubtitle.text = context.getString(
+            R.string.setting_gpu_settings_subtitle, gpuName.ifBlank { "-" }, label
+        )
+
+        val gpuToggles = listOf(
+            AllSettings.glCallOverheadOptimizer to binding.glCallOverhead,
+            AllSettings.mesaGlThread to binding.mesaGlThread,
+            AllSettings.unlimitedFps to binding.gpuUncapFps,
+            AllSettings.lighterGraphicsPreset to binding.lighterGraphicsPreset,
+            AllSettings.biggerShaderCache to binding.biggerShaderCache,
+            AllSettings.zinkLazyDescriptors to binding.zinkLazyDescriptors,
+            AllSettings.bigCoreAffinity to binding.gpuBigCoreAffinity,
+            AllSettings.gpuSustainedMaxRefresh to binding.gpuSustainedMaxRefresh
+        )
+        SwitchSettingsWrapper(context, AllSettings.gpuFpsBoost, binding.gpuFpsBoostLayout, binding.gpuFpsBoost)
+            .setOnCheckedChangeListener { _, isChecked, save ->
+                save.onSave()
+                gpuToggles.forEach { (unit, switchView) ->
+                    unit.put(isChecked).save()
+                    switchView.isChecked = isChecked
+                }
+                updateGpuSettingsVisibility()
+            }
+        SwitchSettingsWrapper(context, AllSettings.glCallOverheadOptimizer, binding.glCallOverheadLayout, binding.glCallOverhead)
+        SwitchSettingsWrapper(context, AllSettings.mesaGlThread, binding.mesaGlThreadLayout, binding.mesaGlThread)
+        SwitchSettingsWrapper(context, AllSettings.unlimitedFps, binding.gpuUncapFpsLayout, binding.gpuUncapFps)
+        SwitchSettingsWrapper(context, AllSettings.lighterGraphicsPreset, binding.lighterGraphicsPresetLayout, binding.lighterGraphicsPreset)
+        SwitchSettingsWrapper(context, AllSettings.biggerShaderCache, binding.biggerShaderCacheLayout, binding.biggerShaderCache)
+        SwitchSettingsWrapper(context, AllSettings.zinkLazyDescriptors, binding.zinkLazyDescriptorsLayout, binding.zinkLazyDescriptors)
+        SwitchSettingsWrapper(context, AllSettings.bigCoreAffinity, binding.gpuBigCoreAffinityLayout, binding.gpuBigCoreAffinity)
+        SwitchSettingsWrapper(context, AllSettings.gpuSustainedMaxRefresh, binding.gpuSustainedMaxRefreshLayout, binding.gpuSustainedMaxRefresh)
+        updateGpuSettingsVisibility()
+    }
+
+    /** Shows only the GPU optimizations the selected renderer/GPU can actually use. */
+    private fun updateGpuSettingsVisibility() {
+        if (!::binding.isInitialized) return
+        val ctx = context ?: return
+        val rendererId = com.endiq.turtlelauncher.launch.GraphicsTuning.rendererIdOf(AllSettings.renderer.getValue())
+        val isGl4es = rendererId == com.endiq.turtlelauncher.renderer.renderers.HolyGL4ESRenderer.ID
+        val isZink = rendererId == com.endiq.turtlelauncher.renderer.renderers.ZinkRenderer.ID
+        val isMesa = isZink ||
+            rendererId == com.endiq.turtlelauncher.renderer.renderers.VirGLRenderer.ID ||
+            rendererId == com.endiq.turtlelauncher.renderer.renderers.FreedrenoRenderer.ID ||
+            rendererId == com.endiq.turtlelauncher.renderer.renderers.VGPURenderer.ID
+        val hasVulkan = Tools.checkVulkanSupport(ctx.packageManager)
+        binding.glCallOverheadLayout.visibility = if (isGl4es) View.VISIBLE else View.GONE
+        binding.mesaGlThreadLayout.visibility = if (isMesa) View.VISIBLE else View.GONE
+        binding.biggerShaderCacheLayout.visibility = if (isMesa) View.VISIBLE else View.GONE
+        binding.zinkLazyDescriptorsLayout.visibility = if (isZink && hasVulkan) View.VISIBLE else View.GONE
+
+        binding.dynamicResolutionScaling.isChecked = AllSettings.dynamicResolutionScaling.getValue()
+        binding.thermalThrottleDetector.isChecked = AllSettings.thermalThrottleDetector.getValue()
+        binding.gpuFpsBoost.isChecked = AllSettings.gpuFpsBoost.getValue()
+        binding.glCallOverhead.isChecked = AllSettings.glCallOverheadOptimizer.getValue()
+        binding.mesaGlThread.isChecked = AllSettings.mesaGlThread.getValue()
+        binding.gpuUncapFps.isChecked = AllSettings.unlimitedFps.getValue()
+        binding.lighterGraphicsPreset.isChecked = AllSettings.lighterGraphicsPreset.getValue()
+        binding.biggerShaderCache.isChecked = AllSettings.biggerShaderCache.getValue()
+        binding.zinkLazyDescriptors.isChecked = AllSettings.zinkLazyDescriptors.getValue()
+        binding.gpuBigCoreAffinity.isChecked = AllSettings.bigCoreAffinity.getValue()
+        binding.gpuSustainedMaxRefresh.isChecked = AllSettings.gpuSustainedMaxRefresh.getValue()
     }
 
     private fun changeResolutionRatioPreview(progress: Int) {
@@ -286,6 +379,7 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
     override fun onChange() {
         super.onChange()
         computeVisibility()
+        updateGpuSettingsVisibility()
     }
 
     private fun computeVisibility() {

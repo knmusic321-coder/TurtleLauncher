@@ -130,6 +130,9 @@ class PhoneSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
 
         SwitchSettingsWrapper(context, AllSettings.equalHeapSizes, binding.equalHeapSizesLayout, binding.equalHeapSizes)
 
+        // Memory Pre-warming: touches the whole game heap during loading; skipped if free RAM is low.
+        SwitchSettingsWrapper(context, AllSettings.memoryPrewarm, binding.memoryPrewarmLayout, binding.memoryPrewarm)
+
         ListSettingsWrapper(
             context,
             AllSettings.ramPreset,
@@ -195,6 +198,7 @@ class PhoneSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
         updateFramePacingValue()
         binding.autoRamCalculator.isChecked = AllSettings.autoRamCalculator.getValue()
         binding.equalHeapSizes.isChecked = AllSettings.equalHeapSizes.getValue()
+        binding.memoryPrewarm.isChecked = AllSettings.memoryPrewarm.getValue()
         binding.memoryPressureMonitor.isChecked = AllSettings.memoryPressureMonitor.getValue()
         binding.gcStatistics.isChecked = AllSettings.gcStatistics.getValue()
         binding.jniBatching.isChecked = AllSettings.jniBatching.getValue()

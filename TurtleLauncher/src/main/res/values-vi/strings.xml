@@ -150,10 +150,10 @@
     <string name="setting_renderer_debug_logging_title">Ghi nhật ký gỡ lỗi trình kết xuất</string>
     <string name="setting_renderer_debug_logging_desc">Ghi lại lựa chọn trình kết xuất và biến môi trường vào nhật ký trong ứng dụng, để chẩn đoán trình kết xuất không khởi động được.</string>
     <string name="setting_graphics_benchmark_title">Đo hiệu năng đồ họa</string>
-    <string name="setting_graphics_benchmark_desc">Đo tốc độ GPU tô đầy màn hình, rồi chỉ chỉnh các mục đồ họa trên trang này: trình kết xuất, driver và độ phân giải kết xuất. Mất khoảng hai giây.</string>
+    <string name="setting_graphics_benchmark_desc">Đo tốc độ tô điểm ảnh GPU duy trì, mức tụt do nhiệt và chi phí gọi GL trong khoảng 35 giây, rồi chỉ chỉnh các mục đồ họa ở trang này: trình kết xuất, trình điều khiển, độ phân giải, giảm độ phân giải động, bảo vệ nhiệt và tối ưu GL.</string>
     <string name="setting_graphics_benchmark_not_run">Chưa chạy</string>
     <string name="setting_graphics_benchmark_running">Đang đo…</string>
-    <string name="setting_graphics_benchmark_result">Điểm %1$d (%2$s)\n%3$d megapixel/giây, %4$d ms\n%5$s</string>
+    <string name="setting_graphics_benchmark_result">Điểm %1$d (%2$s)\n%3$d megapixel/s, %4$d ms\n%5$s\nĐỉnh %6$d · tụt do nhiệt %7$d%% · lệnh GL %8$d/s</string>
     <string name="setting_graphics_benchmark_failed">Không đo được: %1$s</string>
     <string name="setting_graphics_benchmark_apply">Áp dụng đề xuất</string>
     <string name="setting_graphics_benchmark_applied">Đã áp dụng đề xuất. Hãy chạy game để xem kết quả.</string>
@@ -162,16 +162,16 @@
 
     <!-- Benchmark trong Cài đặt điện thoại (chỉ CPU/RAM) -->
     <string name="setting_device_benchmark_current">%1$d nhân · CPU %2$d · RAM %3$s</string>
-    <string name="setting_device_benchmark_result">CPU: %1$d một nhân · %2$d đa nhân (%3$s)\n%4$d nhân · RAM tổng %5$s · trống %6$s</string>
+    <string name="setting_device_benchmark_result">CPU: %1$d một nhân · %2$d đa nhân (%3$s)\n%4$d nhân · %5$s RAM tổng · %6$s trống\nLàm ấm bộ nhớ: %7$d ms/64MB · %8$d MB/s · tụt duy trì %9$d%%</string>
     <string name="setting_device_benchmark_recommendation">Đề xuất cho game: %1$d nhân</string>
     <string name="setting_device_benchmark_apply">Áp dụng cho cài đặt điện thoại</string>
     <string name="setting_device_benchmark_applied">Đã cập nhật CPU và bộ nhớ. Chỉ trang này thay đổi.</string>
 
     <!-- Benchmark trong Tối ưu hóa (chỉ frame pacing) -->
     <string name="setting_optimization_benchmark_title">Đo độ ổn định khung hình</string>
-    <string name="setting_optimization_benchmark_desc">Đo độ đều của khung hình, rồi chỉ bật tắt các mục trên trang này (frame pacing, timing thích ứng, bỏ khung, độ trễ). Mất khoảng một giây.</string>
+    <string name="setting_optimization_benchmark_desc">Đo độ giật khung hình thô và có nhịp, phản hồi giảm độ phân giải động và trạng thái nhiệt trong khoảng 35 giây, rồi chỉ chỉnh các công tắc ở trang này (nhịp khung hình, bộ điều khiển, thời gian thích ứng, bỏ khung, độ trễ).</string>
     <string name="setting_optimization_benchmark_current">Độ ổn định %1$d/100 · %2$s</string>
-    <string name="setting_optimization_benchmark_result">Độ ổn định %1$d/100 (%2$s)\nKhung trung bình %3$.2f ms · tệ nhất %4$.2f ms · dao động %5$.1f%%\n≈ %6$d FPS</string>
+    <string name="setting_optimization_benchmark_result">Ổn định %1$d/100 (%2$s)\nKhung trung bình %3$.2f ms · tệ nhất %4$.2f ms · giật %5$.1f%%\n≈ %6$d FPS\nGiật có nhịp %7$.1f%% · trễ thêm %8$.1f ms\nPhản hồi DRS %9$d ms · nhiệt %10$s</string>
     <string name="setting_optimization_benchmark_apply">Áp dụng cho tối ưu hóa</string>
     <string name="setting_optimization_benchmark_applied">Đã cập nhật các mục tối ưu hóa. Chỉ trang này thay đổi.</string>
     <!-- Hoạt ảnh thích ứng (Tối ưu hóa) -->
@@ -541,7 +541,7 @@
     <string name="custom_background_video_failed">Không thêm được video: %1$s</string>
     <string name="setting_category_phone_benchmark">Benchmark thiết bị</string>
     <string name="setting_device_benchmark_title">Đo hiệu năng thiết bị</string>
-    <string name="setting_device_benchmark_desc">Đo tốc độ CPU và bộ nhớ của máy, rồi chỉ chỉnh số nhân CPU và dung lượng RAM trên trang này. Không đụng tới cấu hình đồ họa.</string>
+    <string name="setting_device_benchmark_desc">Đo tốc độ CPU duy trì, mức tụt do nhiệt và chi phí làm ấm bộ nhớ trong khoảng 35 giây, rồi chỉ chỉnh các mục nhân CPU và RAM ở trang này. Không đụng cài đặt đồ họa.</string>
     <string name="file_folder_dialog_insert_name">Nhập tên thư mục</string>
     <string name="file_create_folder">Tạo thư mục</string>
     <string name="file_select_folder">Chọn thư mục</string>
@@ -1453,13 +1453,13 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v61</string>
-    <string name="whats_new_feature_1">🛠️ Sửa lỗi văng app do Class Data Sharing</string>
-    <string name="whats_new_feature_1_desc">Mục thử nghiệm Class Data Sharing làm game thoát ngay sau màn hình đen trên Android. Mục này đã bị gỡ, nên bấm Chạy game giờ vào game bình thường trở lại.</string>
-    <string name="whats_new_feature_2">⚡ Vào Minecraft nhanh hơn</string>
-    <string name="whats_new_feature_2_desc">Khởi động nhanh bỏ qua tệp game đã có mà không xếp hàng, bỏ qua quét xung đột mod và dùng lại phiên Microsoft đã làm mới trong 10 phút gần nhất, nên game vào sớm hơn.</string>
-    <string name="whats_new_feature_3">🚀 Chuẩn bị chạy ở luồng nền</string>
-    <string name="whats_new_feature_3_desc">Thiết lập runtime, renderer và tài khoản chạy ở luồng nền và JSON phiên bản đã đọc được dùng lại trong 15 giây, nên bấm Chạy game không còn chờ các bước lặp lại.</string>
+    <string name="whats_new_version">v62</string>
+    <string name="whats_new_feature_1">⚡ Năm công cụ tăng tốc mới</string>
+    <string name="whats_new_feature_1_desc">Giảm độ phân giải động, Bộ điều khiển nhịp khung hình, Làm ấm bộ nhớ trước, Tối ưu chi phí gọi GL và Phát hiện giảm hiệu năng do nhiệt đã có trong Cài đặt, tất cả mặc định tắt.</string>
+    <string name="whats_new_feature_2">🎮 Cài đặt GPU theo từng máy</string>
+    <string name="whats_new_feature_2_desc">Thẻ Cài đặt GPU mới thích ứng theo GPU (Mali, Adreno, PowerVR) và trình kết xuất, gồm Tăng tốc FPS, GL đa luồng, bộ đệm shader lớn hơn, Zink lazy descriptors, cấu hình đồ họa nhẹ, ghim nhân lớn và hiệu năng duy trì + tần số quét tối đa.</string>
+    <string name="whats_new_feature_3">📊 Benchmark được sửa và nâng cấp</string>
+    <string name="whats_new_feature_3_desc">Đã sửa lỗi văng khi bấm Áp dụng ở benchmark đồ họa. Cả ba benchmark giờ chạy khoảng 35 giây và đo các tính năng mới: tụt do nhiệt, chi phí gọi GL, làm ấm bộ nhớ, độ giật có nhịp và phản hồi giảm độ phân giải động.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1991,4 +1991,41 @@
     <string name="virtual_keyboard_sound">Âm thanh khi bấm phím</string>
     <string name="virtual_keyboard_telex">Gõ tiếng Việt (Telex)</string>
     <string name="virtual_keyboard_slash">Gạch chéo (lệnh)</string>
+
+    <!-- v62 performance features -->
+    <string name="setting_category_display_guard">Độ phân giải động &amp; nhiệt độ</string>
+    <string name="setting_drs_title">Giảm độ phân giải động</string>
+    <string name="setting_drs_desc">Theo dõi FPS trực tiếp. Giảm độ phân giải hiển thị khi FPS xuống dưới mức mục tiêu và tăng lại khi còn dư hiệu năng. Tỷ lệ độ phân giải ở trên luôn là mức tối đa.</string>
+    <string name="setting_drs_target_title">FPS mục tiêu</string>
+    <string name="setting_thermal_guard_title">Phát hiện giảm hiệu năng do nhiệt</string>
+    <string name="setting_thermal_guard_desc">Theo dõi nhiệt độ thiết bị và giảm độ phân giải hiển thị trước khi Android bắt đầu giảm hiệu năng CPU/GPU. Khôi phục độ phân giải khi máy nguội đi.</string>
+    <string name="setting_category_gpu_settings">Cài đặt GPU</string>
+    <string name="setting_gpu_settings_title">Cài đặt GPU %1$s</string>
+    <string name="setting_gpu_settings_subtitle">GPU của bạn: %1$s. Menu này chỉ hoạt động trên máy %2$s.</string>
+    <string name="setting_gpu_settings_subtitle_default">GPU của bạn: đang nhận diện…</string>
+    <string name="setting_gpu_family_generic">chung</string>
+    <string name="setting_gpu_master_title">Tăng tốc FPS</string>
+    <string name="setting_gpu_master_desc">Công tắc chính. Bật toàn bộ mục bên dưới. Có hiệu lực đầy đủ từ lần chạy game tiếp theo.</string>
+    <string name="setting_gpu_gl_overhead_title">Giảm chi phí gọi GL</string>
+    <string name="setting_gpu_gl_overhead_desc">Chỉ GL4ES: bỏ kiểm tra lỗi GL sau mỗi lệnh gọi và tính ma trận nhanh hơn. Giảm việc CPU mỗi khung hình. Đang thử nghiệm.</string>
+    <string name="setting_gpu_glthread_title">GL đa luồng (Mesa glthread)</string>
+    <string name="setting_gpu_glthread_desc">Chuyển việc GL sang luồng thứ hai. Hiệu quả nhất ở thế giới lớn. Chỉ trình kết xuất Mesa.</string>
+    <string name="setting_gpu_uncap_title">Bỏ giới hạn FPS / tắt VSync</string>
+    <string name="setting_gpu_uncap_desc">Bỏ giới hạn FPS của game và tắt VSync. Máy nóng hoặc đang tiết kiệm pin vẫn bị giới hạn.</string>
+    <string name="setting_gpu_lighter_title">Cấu hình đồ họa nhẹ</string>
+    <string name="setting_gpu_lighter_desc">Đồ họa nhanh, ít hạt, không bóng thực thể, giảm khoảng cách hiển thị và mô phỏng. Giá trị cũ được trả lại khi tắt tăng tốc.</string>
+    <string name="setting_gpu_shader_cache_title">Bộ đệm shader lớn hơn</string>
+    <string name="setting_gpu_shader_cache_desc">Giữ shader đã biên dịch trên ổ đĩa tới 1 GB để ít giật hơn. Chỉ trình kết xuất Mesa.</string>
+    <string name="setting_gpu_zink_lazy_title">Zink lazy descriptors</string>
+    <string name="setting_gpu_zink_lazy_desc">Xử lý descriptor rẻ hơn cho trình điều khiển Vulkan. Chỉ trình kết xuất Zink.</string>
+    <string name="setting_gpu_big_cores_title">Ghim game vào nhân CPU lớn</string>
+    <string name="setting_gpu_big_cores_desc">Giữ luồng game trên các nhân nhanh của máy.</string>
+    <string name="setting_gpu_sustained_title">Hiệu năng duy trì + tần số quét tối đa</string>
+    <string name="setting_gpu_sustained_desc">Ít bị giảm hiệu năng khi máy nóng hơn, và dùng tần số quét màn hình cao nhất.</string>
+    <string name="setting_fps_frame_pacing_controller_title">Bộ điều khiển nhịp khung hình</string>
+    <string name="setting_fps_frame_pacing_controller_desc">Hiển thị khung hình theo nhịp đều thay vì ngay khi sẵn sàng, giảm giật nhỏ dù FPS trung bình không đổi. Thêm vài mili giây độ trễ. Có hiệu lực đầy đủ từ lần chạy game tiếp theo.</string>
+    <string name="setting_memory_prewarm_title">Làm ấm bộ nhớ trước</string>
+    <string name="setting_memory_prewarm_desc">Chạm toàn bộ heap của game trong lúc tải, nên những phút đầu ít lỗi trang và ít tắc nghẽn GC hơn. Tải lâu hơn một chút. Tự bỏ qua khi RAM trống thấp.</string>
+    <string name="setting_benchmark_thermal_ok">ổn</string>
+    <string name="setting_benchmark_thermal_risk">cảnh báo</string>
 </resources>

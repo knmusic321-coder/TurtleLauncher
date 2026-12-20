@@ -10,26 +10,23 @@ import com.endiq.turtlelauncher.feature.log.Logging
 import kotlin.math.max
 
 /**
- * A short, self-contained GPU benchmark used to decide graphics settings.
+ * A sustained GPU benchmark used to decide graphics settings.
  *
- * Why an offscreen EGL probe instead of timing the game: the launcher needs a
- * number *before* a world loads (the auto optimizer runs at launch), and a real
- * in-game FPS sample would need a running Minecraft instance plus user patience.
- * A 1-2 second fill-rate test in a pbuffer measures the same thing the settings
- * care about - how many shaded pixels per second this GPU can push - without
- * touching the game, any renderer, or the user's world.
+ * It renders a full-screen quad with a deliberately expensive fragment shader in an
+ * offscreen EGL pbuffer for about 35 seconds, which is long enough to see real sustained
+ * throughput and any thermal drop instead of a short burst. It then measures GL draw-call
+ * overhead with many small draw calls.
  *
- * What it does: renders a full-screen quad with a deliberately expensive fragment
- * shader (several sin/pow/mod operations per pixel) for a fixed number of frames
- * at a fixed, non-native size, and reports the achieved throughput. The work per
- * pixel is fixed, so the score is comparable across devices and resolutions.
+ * What it measures:
+ *  - sustained fill rate (megapixels/s) -> score + tier
+ *  - peak (first chunk) vs last chunk -> thermal drop percent
+ *  - GL draw calls per second -> call overhead score
  *
- * The score is intentionally coarse (roughly 0-1000+). It is only ever compared
- * against [com.endiq.turtlelauncher.launch.GraphicsTuning]'s tier boundaries, so a
- * slightly different score on a different driver cannot flip a decision on its own.
+ * The score is intentionally coarse (roughly 0-1000+). It is only compared against
+ * [com.endiq.turtlelauncher.launch.GraphicsTuning]'s tier boundaries.
  *
- * Call [run] from a background thread: it blocks, and it creates its own EGL
- * context (never touching whatever context the caller may be using).
+ * Call [run] from a background thread: it blocks for roughly 35-38 seconds and creates
+ * its own EGL context (never touching whatever context the caller may be using).
  */
 object GraphicsBenchmark {
     private const val TAG = "GraphicsBenchmark"
@@ -38,17 +35,31 @@ object GraphicsBenchmark {
     private const val WIDTH = 480
     private const val HEIGHT = 270
     private const val WARMUP_FRAMES = 3
-    private const val TIMED_FRAMES = 24
+    private const val CHUNK_FRAMES = 30
+
+    /** The sustained fill-rate run. The whole benchmark stays inside the 30-45 s target. */
+    const val TARGET_DURATION_MS = 35_000L
+
+    /** Time spent on the GL draw-call overhead probe after the fill-rate run. */
+    private const val CALL_OVERHEAD_MS = 2_500L
+    private const val CALL_OVERHEAD_VIEWPORT = 16
+    private const val CALLS_PER_BATCH = 200
 
     data class Result(
         /** Higher is faster; normalised to roughly 1000 on a 2020-era flagship. */
         val score: Int,
         /** Raw megapixels per second, for the log/UI detail line. */
         val megapixelsPerSecond: Int,
-        /** Milliseconds the timed section took. */
+        /** Total milliseconds the benchmark ran. */
         val durationMs: Long,
         val glRenderer: String?,
         val glVersion: String?,
+        /** Fill-rate score from the first chunk (peak, before heat builds up). */
+        val peakScore: Int = 0,
+        /** GL draw calls per second measured by the call-overhead probe. */
+        val callOverheadScore: Int = 0,
+        /** How far the last chunk fell below the first chunk, in percent (thermal throttling). */
+        val thermalDropPercent: Int = 0,
         /** True when the probe could not run at all (no GLES2 context, driver refusal). */
         val failed: Boolean = false,
         val failureReason: String? = null
@@ -170,25 +181,69 @@ object GraphicsBenchmark {
             GLES20.glFinish()
 
             val startedNs = System.nanoTime()
-            drawFrames(TIMED_FRAMES, 1f)
-            GLES20.glFinish() // measure completed work, not queued work
-            val durationNs = System.nanoTime() - startedNs
+            val fillDeadlineNs = startedNs + TARGET_DURATION_MS * 1_000_000L
+            var totalPixels = 0L
+            var peakMpix = 0
+            var lastMpix = 0
+            var frameSeed = 1f
+            var chunkIndex = 0
+
+            while (System.nanoTime() < fillDeadlineNs) {
+                val chunkStartNs = System.nanoTime()
+                drawFrames(CHUNK_FRAMES, frameSeed)
+                frameSeed += CHUNK_FRAMES * 0.01f
+                GLES20.glFinish()
+                val chunkNs = max(1L, System.nanoTime() - chunkStartNs)
+                val chunkPixels = WIDTH.toLong() * HEIGHT.toLong() * CHUNK_FRAMES
+                totalPixels += chunkPixels
+                val mpix = (chunkPixels * 1000L / chunkNs).toInt()
+                if (chunkIndex == 0) peakMpix = mpix
+                lastMpix = mpix
+                chunkIndex++
+            }
+
+            val fillStartNs = System.nanoTime()
+            // Use wall time from the beginning of the fill run through the end of the call
+            // probe, so the reported duration matches the real time spent.
+            val megapixelsPerSecond = run {
+                val elapsed = max(1L, fillStartNs - startedNs)
+                (totalPixels * 1000L / elapsed).toInt()
+            }
+            val score = (megapixelsPerSecond / 10).coerceIn(0, 5000)
+            val peakScore = (peakMpix / 10).coerceIn(0, 5000)
+            val thermalDropPercent = if (peakMpix > 0) {
+                ((peakMpix - lastMpix).coerceAtLeast(0) * 100 / peakMpix)
+            } else 0
+
+            // GL draw-call overhead probe: many small draws, timed to completion.
+            GLES20.glViewport(0, 0, CALL_OVERHEAD_VIEWPORT, CALL_OVERHEAD_VIEWPORT)
+            val callStartNs = System.nanoTime()
+            val callDeadlineNs = callStartNs + CALL_OVERHEAD_MS * 1_000_000L
+            var calls = 0L
+            while (System.nanoTime() < callDeadlineNs) {
+                for (index in 0 until CALLS_PER_BATCH) {
+                    GLES20.glUniform1f(seedLocation, index * 0.01f)
+                    GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+                }
+                GLES20.glFinish()
+                calls += CALLS_PER_BATCH
+            }
+            val callNs = max(1L, System.nanoTime() - callStartNs)
+            val callOverheadScore = (calls * 1_000_000_000L / callNs).toInt().coerceIn(0, 1_000_000)
 
             GLES20.glDisableVertexAttribArray(positionLocation)
             GLES20.glDeleteProgram(program)
 
-            val safeDurationNs = max(1L, durationNs)
-            val durationMs = max(1L, safeDurationNs / 1_000_000L)
-            val pixels = WIDTH.toLong() * HEIGHT.toLong() * TIMED_FRAMES
-            val megapixelsPerSecond = (pixels * 1000L / safeDurationNs).toInt()
+            val durationMs = max(1L, (System.nanoTime() - startedNs) / 1_000_000L)
             Result(
-                // ~100 MPix/s of this shader is a low-end device; a 2020 flagship lands
-                // around 1000+. The constant only sets the scale, tier boundaries do the rest.
-                score = (megapixelsPerSecond / 10).coerceIn(0, 5000),
+                score = score,
                 megapixelsPerSecond = megapixelsPerSecond,
                 durationMs = durationMs,
                 glRenderer = glRenderer,
-                glVersion = glVersion
+                glVersion = glVersion,
+                peakScore = peakScore,
+                callOverheadScore = callOverheadScore,
+                thermalDropPercent = thermalDropPercent
             )
         } catch (e: Throwable) {
             Logging.w(TAG, "Graphics benchmark failed: ${e.message}")

@@ -225,7 +225,8 @@ public final class JREUtils {
         envMap.put("TMPDIR", PathManager.DIR_CACHE.getAbsolutePath());
         envMap.put("LD_LIBRARY_PATH", LD_LIBRARY_PATH);
         envMap.put("PATH", jreHome + "/bin:" + Os.getenv("PATH"));
-        envMap.put("FORCE_VSYNC", String.valueOf(AllSettings.getForceVsync().getValue()));
+        boolean framePacingController = com.endiq.turtlelauncher.setting.AllSettings.getFramePacingController().getValue();
+        envMap.put("FORCE_VSYNC", String.valueOf(AllSettings.getForceVsync().getValue() || framePacingController));
         envMap.put("AWTSTUB_WIDTH", Integer.toString(CallbackBridge.windowWidth > 0 ? CallbackBridge.windowWidth : CallbackBridge.physicalWidth));
         envMap.put("AWTSTUB_HEIGHT", Integer.toString(CallbackBridge.windowHeight > 0 ? CallbackBridge.windowHeight : CallbackBridge.physicalHeight));
         envMap.put("MOD_ANDROID_RUNTIME", PathManager.DIR_RUNTIME_MOD != null ? PathManager.DIR_RUNTIME_MOD.getAbsolutePath() : "");
@@ -286,6 +287,12 @@ public final class JREUtils {
                 envMap.put("LIBGL_SKIPTEXCOPIES", "1"); // skip a redundant texture copy on upload
             if (com.endiq.turtlelauncher.setting.AllSettings.getNativeObjectPooling().getValue())
                 envMap.put("LIBGL_RECYCLEFBO", "1"); // reuse framebuffer objects instead of recreating them
+            if (com.endiq.turtlelauncher.setting.AllSettings.getGlCallOverheadOptimizer().getValue()) {
+                // GL Call Overhead Optimizer: skip GL error checks and use gl4es' fast matrix math.
+                envMap.put("LIBGL_FASTMATH", "1");
+                envMap.put("LIBGL_NOERROR", "1");
+                envMap.put("LIBGL_NOBANNER", "1");
+            }
         }
 
         envMap.putAll(currentRenderer.getRendererEnv().getValue());
@@ -300,10 +307,29 @@ public final class JREUtils {
 
         boolean isZinkRenderer = rendererId.equals(ZinkRenderer.ID);
         boolean shaderCacheEnabled = com.endiq.turtlelauncher.setting.AllSettings.getRendererShaderCacheEnabled().getValue();
+        boolean mesaFamily = isZinkRenderer
+                || rendererId.equals(com.endiq.turtlelauncher.renderer.renderers.VirGLRenderer.ID)
+                || rendererId.equals(com.endiq.turtlelauncher.renderer.renderers.FreedrenoRenderer.ID)
+                || rendererId.equals(com.endiq.turtlelauncher.renderer.renderers.VGPURenderer.ID);
+
+        // GPU settings (per GPU/renderer): only the flags the selected renderer understands.
+        if (com.endiq.turtlelauncher.setting.AllSettings.getMesaGlThread().getValue() && mesaFamily) {
+            envMap.put("mesa_glthread", "true");
+        }
+        if (com.endiq.turtlelauncher.setting.AllSettings.getBiggerShaderCache().getValue()) {
+            envMap.put("MESA_SHADER_CACHE_MAX_SIZE", "1G");
+            envMap.put("MESA_GLSL_CACHE_MAX_SIZE", "1G");
+        }
+        if (com.endiq.turtlelauncher.setting.AllSettings.getZinkLazyDescriptors().getValue() && isZinkRenderer) {
+            envMap.put("ZINK_DESCRIPTORS", "lazy");
+        }
 
         if (isZinkRenderer) {
             envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "zink");
-            if (shaderCacheEnabled) envMap.put("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
+            if (shaderCacheEnabled) {
+                envMap.put("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
+                envMap.put("MESA_SHADER_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
+            }
             else envMap.put("MESA_GLSL_CACHE_DISABLE", "true");
             envMap.put("force_glsl_extensions_warn", "true");
             envMap.put("allow_higher_compat_version", "true");
@@ -312,7 +338,10 @@ public final class JREUtils {
         } else if (!isGl4esRenderer) {
             // VirGL, VGPU, Freedreno - Mesa-gallium-based, need the cache dir/compat flags
             // but not the Zink driver override.
-            if (shaderCacheEnabled) envMap.put("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
+            if (shaderCacheEnabled) {
+                envMap.put("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
+                envMap.put("MESA_SHADER_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
+            }
             else envMap.put("MESA_GLSL_CACHE_DISABLE", "true");
             envMap.put("force_glsl_extensions_warn", "true");
             envMap.put("allow_higher_compat_version", "true");

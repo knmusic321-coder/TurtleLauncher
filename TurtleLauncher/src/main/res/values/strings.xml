@@ -147,10 +147,10 @@
     <string name="setting_renderer_debug_logging_desc">Log renderer selection and environment variables to the in-app log, for diagnosing a renderer that won\'t start.</string>
     <!-- Graphics benchmark (Optimization settings) -->
     <string name="setting_graphics_benchmark_title">Graphics benchmark</string>
-    <string name="setting_graphics_benchmark_desc">Measures how fast this GPU fills the screen, then adjusts only the graphics settings on this page: renderer, driver and render resolution. Takes about two seconds.</string>
+    <string name="setting_graphics_benchmark_desc">Measures sustained GPU fill rate, thermal drop and GL call overhead for about 35 seconds, then adjusts only the graphics settings on this page: renderer, driver, render resolution, dynamic resolution, thermal guard and GL optimizer.</string>
     <string name="setting_graphics_benchmark_not_run">Not run yet</string>
     <string name="setting_graphics_benchmark_running">Benchmarking…</string>
-    <string name="setting_graphics_benchmark_result">Score %1$d (%2$s)\n%3$d megapixels/s, %4$d ms\n%5$s</string>
+    <string name="setting_graphics_benchmark_result">Score %1$d (%2$s)\n%3$d megapixels/s, %4$d ms\n%5$s\nPeak %6$d · thermal drop %7$d%% · GL calls %8$d/s</string>
     <string name="setting_graphics_benchmark_failed">Benchmark unavailable: %1$s</string>
     <string name="setting_graphics_benchmark_apply">Apply recommendation</string>
     <string name="setting_graphics_benchmark_applied">Recommendation applied. Launch the game to see it.</string>
@@ -159,16 +159,16 @@
 
     <!-- Phone settings benchmark (CPU/RAM only) -->
     <string name="setting_device_benchmark_current">%1$d cores · CPU %2$d · %3$s RAM</string>
-    <string name="setting_device_benchmark_result">CPU: %1$d single-core · %2$d multi-core (%3$s)\n%4$d cores · %5$s total RAM · %6$s free</string>
+    <string name="setting_device_benchmark_result">CPU: %1$d single-core · %2$d multi-core (%3$s)\n%4$d cores · %5$s total RAM · %6$s free\nMemory pre-warm: %7$d ms/64MB · %8$d MB/s · sustained drop %9$d%%</string>
     <string name="setting_device_benchmark_recommendation">Recommended for the game: %1$d cores</string>
     <string name="setting_device_benchmark_apply">Apply to phone settings</string>
     <string name="setting_device_benchmark_applied">CPU and memory settings updated. Only this page was changed.</string>
 
     <!-- Optimization benchmark (frame pacing only) -->
     <string name="setting_optimization_benchmark_title">Frame-pacing benchmark</string>
-    <string name="setting_optimization_benchmark_desc">Measures how evenly frames are delivered, then turns only the toggles on this page (frame pacing, adaptive timing, frame skipping, latency). Takes about a second.</string>
+    <string name="setting_optimization_benchmark_desc">Measures raw and paced frame jitter, Dynamic Resolution response and thermal state for about 35 seconds, then turns only the toggles on this page (frame pacing, controller, adaptive timing, frame skipping, latency).</string>
     <string name="setting_optimization_benchmark_current">Stability %1$d/100 · %2$s</string>
-    <string name="setting_optimization_benchmark_result">Stability %1$d/100 (%2$s)\nAverage frame %3$.2f ms · worst %4$.2f ms · jitter %5$.1f%%\n≈ %6$d FPS</string>
+    <string name="setting_optimization_benchmark_result">Stability %1$d/100 (%2$s)\nAverage frame %3$.2f ms · worst %4$.2f ms · jitter %5$.1f%%\n≈ %6$d FPS\nPaced jitter %7$.1f%% · added latency %8$.1f ms\nDRS response %9$d ms · thermal %10$s</string>
     <string name="setting_optimization_benchmark_apply">Apply to optimization</string>
     <string name="setting_optimization_benchmark_applied">Optimization toggles updated. Only this page was changed.</string>
     <!-- Adaptive launcher motion (Optimization) -->
@@ -551,7 +551,7 @@
     <string name="custom_background_video_failed">Could not add the video: %1$s</string>
     <string name="setting_category_phone_benchmark">Device benchmark</string>
     <string name="setting_device_benchmark_title">Measure device performance</string>
-    <string name="setting_device_benchmark_desc">Measures this phone\'s CPU throughput and memory, then tunes only the CPU-core and RAM settings on this page. Graphics settings are not touched.</string>
+    <string name="setting_device_benchmark_desc">Measures sustained CPU speed, thermal drop and memory pre-warm cost for about 35 seconds, then tunes only the CPU-core and RAM settings on this page. Graphics settings are not touched.</string>
     <!-- File -->
     <string name="file_folder_dialog_insert_name">Insert folder name</string>
     <string name="file_create_folder">Create folder</string>
@@ -1518,13 +1518,13 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v61</string>
-    <string name="whats_new_feature_1">🛠️ Fixed the Class Data Sharing crash</string>
-    <string name="whats_new_feature_1_desc">The experimental Class Data Sharing option made the game quit right after the black screen on Android. It is removed, so Play now starts the game normally again.</string>
-    <string name="whats_new_feature_2">⚡ Faster Play to Minecraft</string>
-    <string name="whats_new_feature_2_desc">Fast Boot skips existing game files without queueing them, skips the mod conflict scan and reuses a Microsoft session refreshed in the last 10 minutes, so the game starts sooner.</string>
-    <string name="whats_new_feature_3">🚀 Setup runs off the UI thread</string>
-    <string name="whats_new_feature_3_desc">Runtime, renderer and account setup run on a background thread and the parsed version JSON is reused for 15 seconds, so Play no longer waits on repeated work.</string>
+    <string name="whats_new_version">v62</string>
+    <string name="whats_new_feature_1">⚡ Five new performance tools</string>
+    <string name="whats_new_feature_1_desc">Dynamic Resolution Scaling, Frame Pacing Controller, Memory Pre-warming, GL Call Overhead Optimizer and Thermal Throttle Detector are in Settings, all off by default.</string>
+    <string name="whats_new_feature_2">🎮 GPU settings per phone</string>
+    <string name="whats_new_feature_2_desc">The new GPU settings card adapts to your GPU (Mali, Adreno, PowerVR) and renderer, with FPS Boost, Threaded GL, bigger shader cache, Zink lazy descriptors, lighter graphics preset, big-core pinning and sustained performance + max refresh rate.</string>
+    <string name="whats_new_feature_3">📊 Benchmark fixed and upgraded</string>
+    <string name="whats_new_feature_3_desc">The graphics benchmark Apply crash is fixed. All three benchmarks now run for about 35 seconds and measure the new features: thermal drop, GL call overhead, memory pre-warm, paced jitter and Dynamic Resolution response.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -2066,4 +2066,41 @@
     <string name="virtual_keyboard_sound">Key click sound</string>
     <string name="virtual_keyboard_telex">Vietnamese typing (Telex)</string>
     <string name="virtual_keyboard_slash">Slash (commands)</string>
+
+    <!-- v62 performance features -->
+    <string name="setting_category_display_guard">Dynamic Resolution &amp; Thermal</string>
+    <string name="setting_drs_title">Dynamic Resolution Scaling</string>
+    <string name="setting_drs_desc">Watches live FPS. Lowers the render resolution when FPS drops below the target and raises it again when there is headroom. Your resolution ratio above is always the maximum.</string>
+    <string name="setting_drs_target_title">Target FPS</string>
+    <string name="setting_thermal_guard_title">Thermal Throttle Detector</string>
+    <string name="setting_thermal_guard_desc">Monitors device temperature and lowers the render resolution before Android starts throttling the CPU/GPU. Restores the resolution when the device cools down.</string>
+    <string name="setting_category_gpu_settings">GPU settings</string>
+    <string name="setting_gpu_settings_title">%1$s GPU settings</string>
+    <string name="setting_gpu_settings_subtitle">Your GPU: %1$s. This menu only works on %2$s phones.</string>
+    <string name="setting_gpu_settings_subtitle_default">Your GPU: detecting…</string>
+    <string name="setting_gpu_family_generic">Generic</string>
+    <string name="setting_gpu_master_title">FPS Boost</string>
+    <string name="setting_gpu_master_desc">Master switch. Turns on everything below. Full effect from the next game start.</string>
+    <string name="setting_gpu_gl_overhead_title">Cut GL call overhead</string>
+    <string name="setting_gpu_gl_overhead_desc">GL4ES only: no GL error checks after every call and faster matrix math. Less CPU work per frame. Experimental.</string>
+    <string name="setting_gpu_glthread_title">Threaded GL (Mesa glthread)</string>
+    <string name="setting_gpu_glthread_desc">Moves GL work to a second thread. Helps most in big worlds. Mesa renderers only.</string>
+    <string name="setting_gpu_uncap_title">Uncap FPS / VSync off</string>
+    <string name="setting_gpu_uncap_desc">Removes the game FPS limit and turns its VSync off. Hot or battery-saving devices stay capped.</string>
+    <string name="setting_gpu_lighter_title">Lighter graphics preset</string>
+    <string name="setting_gpu_lighter_desc">Fast graphics, fewer particles, no entity shadows, lower render and simulation distance. Your old values come back when you turn the boost off.</string>
+    <string name="setting_gpu_shader_cache_title">Bigger shader cache</string>
+    <string name="setting_gpu_shader_cache_desc">Keeps compiled shaders on disk up to 1 GB so there are fewer stutters. Mesa renderers only.</string>
+    <string name="setting_gpu_zink_lazy_title">Zink lazy descriptors</string>
+    <string name="setting_gpu_zink_lazy_desc">Cheaper descriptor handling for Vulkan drivers. Zink renderer only.</string>
+    <string name="setting_gpu_big_cores_title">Pin game to big CPU cores</string>
+    <string name="setting_gpu_big_cores_desc">Keeps the game threads on the fast cores of the phone.</string>
+    <string name="setting_gpu_sustained_title">Sustained performance + max refresh rate</string>
+    <string name="setting_gpu_sustained_desc">Less throttling when the phone gets warm, and the highest screen refresh rate.</string>
+    <string name="setting_fps_frame_pacing_controller_title">Frame Pacing Controller</string>
+    <string name="setting_fps_frame_pacing_controller_desc">Presents frames on a steady rhythm instead of as soon as they are ready, which reduces micro-stutter even when average FPS is unchanged. Adds a few milliseconds of latency. Full effect from the next game start.</string>
+    <string name="setting_memory_prewarm_title">Memory Pre-warming</string>
+    <string name="setting_memory_prewarm_desc">Touches the whole game heap while the game loads, so the first minutes have fewer page faults and GC stalls. Loading takes a little longer. Skipped automatically when free RAM is low.</string>
+    <string name="setting_benchmark_thermal_ok">ok</string>
+    <string name="setting_benchmark_thermal_risk">risk</string>
 </resources>

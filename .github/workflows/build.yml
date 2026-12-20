@@ -110,6 +110,7 @@ jobs:
           python3 tests/check_virtual_keyboard.py
           python3 tests/check_jna_natives.py
           python3 tests/check_launch_speed.py
+          python3 tests/check_v62_features.py
           tests/native/run.sh
           tests/native/run-discord.sh
 

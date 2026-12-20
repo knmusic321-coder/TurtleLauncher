@@ -10,6 +10,7 @@ import com.endiq.turtlelauncher.utils.platform.BatterySaverManager
 import com.endiq.turtlelauncher.utils.platform.ThermalManager
 import net.endiq.launcher.Tools
 import net.endiq.launcher.prefs.LauncherPreferences
+import kotlin.math.roundToInt
 
 object AutoSettingsOptimizer {
     private const val TAG = "AutoSettingsOptimizer"
@@ -39,23 +40,38 @@ object AutoSettingsOptimizer {
      * decisions stay unit-testable without an Android device.
      */
     internal fun buildProfile(context: Context, mcVersionId: String): GraphicsTuning.DeviceProfile {
-        @Suppress("DEPRECATION")
-        val display = if (Build.VERSION.SDK_INT >= 30) context.display
-            else (context.getSystemService(Context.WINDOW_SERVICE) as? android.view.WindowManager)?.defaultDisplay
-        val metrics = context.resources.displayMetrics
-        val powerSaving = BatterySaverManager.isPowerSaveMode(context)
+        // Always read from the application context: a non-visual Context has no display, and
+        // Context.getDisplay() throws there (the benchmark "Apply" crash on Android 11+).
+        val app = context.applicationContext ?: context
+        val metrics = app.resources.displayMetrics
+        val powerSaving = BatterySaverManager.isPowerSaveMode(app)
         return GraphicsTuning.DeviceProfile(
             gpuName = detectGpu(),
-            totalRamMb = Tools.getTotalDeviceMemory(context).toLong(),
+            totalRamMb = Tools.getTotalDeviceMemory(app).toLong(),
             screenPixels = metrics.widthPixels.toLong() * metrics.heightPixels.toLong(),
-            refreshRateHz = display?.refreshRate?.toInt() ?: 60,
-            hasVulkan = Tools.checkVulkanSupport(context.packageManager),
+            refreshRateHz = queryRefreshRate(app),
+            hasVulkan = Tools.checkVulkanSupport(app.packageManager),
             minecraftVersion = mcVersionId,
             benchmarkScore = AllSettings.lastGraphicsBenchmark.getValue()
                 .substringBefore('|').toIntOrNull()?.takeIf { it > 0 },
-            severeThermal = ThermalManager.isSeverelyThrottled(context),
+            severeThermal = ThermalManager.isSeverelyThrottled(app),
             powerSaving = powerSaving
         )
+    }
+
+    /**
+     * Display refresh rate read through DisplayManager instead of Context.getDisplay().
+     * getDisplay() throws UnsupportedOperationException on an application Context on
+     * Android 11+, which is what crashed the benchmark result dialog's Apply button.
+     */
+    internal fun queryRefreshRate(context: Context): Int = try {
+        val displayManager = context.getSystemService(Context.DISPLAY_SERVICE)
+            as? android.hardware.display.DisplayManager
+        val display = displayManager?.getDisplay(android.view.Display.DEFAULT_DISPLAY)
+        val rate = display?.refreshRate ?: 60f
+        if (rate.isFinite() && rate > 1f) rate.roundToInt().coerceIn(30, 240) else 60
+    } catch (e: Throwable) {
+        60
     }
 
     private fun applyGraphics(context: Context, profile: GraphicsTuning.DeviceProfile) {
@@ -175,11 +191,30 @@ object AutoSettingsOptimizer {
      * resolution only. Phone/RAM/optimization flags are deliberately left alone - those
      * screens own their own benchmark rows.
      */
-    fun applyGraphicsRecommendation(context: Context, mcVersionId: String = "") {
+    fun applyGraphicsRecommendation(
+        context: Context,
+        mcVersionId: String = "",
+        result: com.endiq.turtlelauncher.feature.benchmark.GraphicsBenchmark.Result? = null
+    ) {
         val profile = buildProfile(context, mcVersionId)
         applyGraphics(context, profile)
         val auto = AutoProfile(force = true)
         auto.tune(AllSettings.resolutionRatio, GraphicsTuning.resolutionPercent(profile))
+        if (result != null && !result.failed) {
+            val tier = GraphicsTuning.benchTier(result.score)
+            val thermalRisk = result.thermalDropPercent >= 5 ||
+                ThermalManager.isThrottled(context) || ThermalManager.isThrottleRisk(context)
+            auto.tune(
+                AllSettings.dynamicResolutionScaling,
+                tier != GraphicsTuning.BenchTier.HIGH || result.thermalDropPercent >= 5
+            )
+            auto.tune(AllSettings.thermalThrottleDetector, thermalRisk)
+            val rendererId = GraphicsTuning.rendererIdOf(AllSettings.renderer.getValue())
+            auto.tune(
+                AllSettings.glCallOverheadOptimizer,
+                rendererId == com.endiq.turtlelauncher.renderer.renderers.HolyGL4ESRenderer.ID
+            )
+        }
         auto.save()
     }
 
@@ -215,6 +250,10 @@ object AutoSettingsOptimizer {
         auto.tune(AllSettings.equalHeapSizes, true)
         auto.tune(AllSettings.ramPreset, if (high) "high" else if (mid) "balanced" else "low")
         auto.tune(AllSettings.memoryPressureMonitor, lowMemory)
+        auto.tune(
+            AllSettings.memoryPrewarm,
+            !lowMemory && result.prewarmBandwidthMbPerSec >= 400
+        )
         auto.tune(AllSettings.gcStatistics, false)
         // JNI
         auto.tune(AllSettings.jniBatching, true)
@@ -254,6 +293,7 @@ object AutoSettingsOptimizer {
         auto.tune(AllSettings.unlimitedFps, false)
         auto.tune(AllSettings.lowLatencyRendering, stable)
         auto.tune(AllSettings.framePacing, !stable)
+        auto.tune(AllSettings.framePacingController, !stable)
         auto.tune(AllSettings.frameSkipping, unstable)
         auto.tune(AllSettings.adaptiveFrameTiming, !unstable)
         auto.tune(AllSettings.autoMemoryCleanup, unstable)

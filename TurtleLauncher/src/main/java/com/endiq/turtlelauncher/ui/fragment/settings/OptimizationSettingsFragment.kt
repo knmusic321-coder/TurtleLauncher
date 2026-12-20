@@ -44,6 +44,9 @@ class OptimizationSettingsFragment : AbstractSettingsFragment(R.layout.settings_
         SwitchSettingsWrapper(context, AllSettings.framePacing,
             binding.framePacingLayout, binding.framePacing)
 
+        SwitchSettingsWrapper(context, AllSettings.framePacingController,
+            binding.framePacingControllerLayout, binding.framePacingController)
+
         SwitchSettingsWrapper(context, AllSettings.frameSkipping,
             binding.frameSkippingLayout, binding.frameSkipping)
 
@@ -91,6 +94,7 @@ class OptimizationSettingsFragment : AbstractSettingsFragment(R.layout.settings_
         binding.unlimitedFps.isChecked = AllSettings.unlimitedFps.getValue()
         binding.lowLatencyRendering.isChecked = AllSettings.lowLatencyRendering.getValue()
         binding.framePacing.isChecked = AllSettings.framePacing.getValue()
+        binding.framePacingController.isChecked = AllSettings.framePacingController.getValue()
         binding.frameSkipping.isChecked = AllSettings.frameSkipping.getValue()
         binding.adaptiveFrameTiming.isChecked = AllSettings.adaptiveFrameTiming.getValue()
         binding.autoMemoryCleanup.isChecked = AllSettings.autoMemoryCleanup.getValue()

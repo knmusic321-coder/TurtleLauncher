@@ -437,6 +437,32 @@ class AllSettings {
         @JvmStatic val adaptiveFrameTiming      = BooleanSettingUnit("adaptiveFrameTiming", true)
         @JvmStatic val autoMemoryCleanup        = BooleanSettingUnit("autoMemoryCleanup", false)
 
+        // ── TurtleLauncher v62 performance features (all default OFF) ─────────
+        /** Dynamic Resolution Scaling: lowers the render resolution while live FPS is under the target and raises it when there is headroom. The Video resolution ratio is always the maximum. */
+        @JvmStatic val dynamicResolutionScaling = BooleanSettingUnit("dynamicResolutionScaling", false)
+        /** Target FPS for Dynamic Resolution Scaling, stored as a string for the list picker. */
+        @JvmStatic val dynamicResolutionTargetFps = StringSettingUnit("dynamicResolutionTargetFps", "60")
+        /** Frame Pacing Controller: vsync + refresh-matched cap + forced swap interval, so frames present on a steady rhythm (adds a few ms of latency). */
+        @JvmStatic val framePacingController = BooleanSettingUnit("framePacingController", false)
+        /** Memory Pre-warming: -XX:+AlwaysPreTouch touches the whole game heap during loading; skipped automatically when free RAM is low. */
+        @JvmStatic val memoryPrewarm = BooleanSettingUnit("memoryPrewarm", false)
+        /** GL Call Overhead Optimizer: GL4ES-only flags that skip GL error checks and use faster matrix math. */
+        @JvmStatic val glCallOverheadOptimizer = BooleanSettingUnit("glCallOverheadOptimizer", false)
+        /** Thermal Throttle Detector: lowers the render resolution before Android throttles the CPU/GPU and restores it when the device is cool again. */
+        @JvmStatic val thermalThrottleDetector = BooleanSettingUnit("thermalThrottleDetector", false)
+        /** GPU settings master switch: turns on every GPU optimization shown below it. */
+        @JvmStatic val gpuFpsBoost = BooleanSettingUnit("gpuFpsBoost", false)
+        /** Threaded GL (Mesa glthread): moves GL work to a second thread on Mesa renderers. */
+        @JvmStatic val mesaGlThread = BooleanSettingUnit("mesaGlThread", false)
+        /** Bigger shader cache: raises Mesa's on-disk shader cache limit to 1 GB. */
+        @JvmStatic val biggerShaderCache = BooleanSettingUnit("biggerShaderCache", false)
+        /** Zink lazy descriptors: ZINK_DESCRIPTORS=lazy, Zink renderer only. */
+        @JvmStatic val zinkLazyDescriptors = BooleanSettingUnit("zinkLazyDescriptors", false)
+        /** Lighter graphics preset: fast graphics, fewer particles, no entity shadows, lower render/simulation distance (reversible). */
+        @JvmStatic val lighterGraphicsPreset = BooleanSettingUnit("lighterGraphicsPreset", false)
+        /** Sustained performance + max refresh rate: highest panel refresh mode and sustained performance mode for the game window. */
+        @JvmStatic val gpuSustainedMaxRefresh = BooleanSettingUnit("gpuSustainedMaxRefresh", false)
+
         // ── TurtleLauncher Renderer/Driver Plugin Updater ───────────────────────
         /** Automatically check for renderer/driver plugin updates from upstream sources on launcher start. */
         @JvmStatic val autoCheckPluginUpdates   = BooleanSettingUnit("autoCheckPluginUpdates", true)
