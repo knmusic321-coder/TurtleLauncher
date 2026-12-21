@@ -445,9 +445,19 @@ jobs:
             exit 1
           fi
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$SOURCE_SHA" \
+            if ! gh release create "$TAG" --target "$SOURCE_SHA" \
               --title "TurtleLauncher $TAG" \
-              --notes "TurtleLauncher $TAG arm64-v8a APK, verified from GitHub Actions build $SOURCE_SHA."
+              --notes "TurtleLauncher $TAG arm64-v8a APK, verified from GitHub Actions build $SOURCE_SHA." \
+              >/tmp/release-create.log 2>&1; then
+              ERROR=$(tr '\n' ' ' </tmp/release-create.log | head -c 1500)
+              echo "::error title=Release creation failed::$ERROR"
+              exit 1
+            fi
           fi
-          gh release upload "$TAG" ./arm64-artifact/TurtleLauncher-arm64-v8a.apk ./arm64-artifact/TurtleLauncher-arm64-v8a.apk.sha256 --clobber
+          if ! gh release upload "$TAG" ./arm64-artifact/TurtleLauncher-arm64-v8a.apk ./arm64-artifact/TurtleLauncher-arm64-v8a.apk.sha256 --clobber \
+            >/tmp/release-upload.log 2>&1; then
+            ERROR=$(tr '\n' ' ' </tmp/release-upload.log | head -c 1500)
+            echo "::error title=Release asset upload failed::$ERROR"
+            exit 1
+          fi
           gh release view "$TAG" --json url,assets --jq '{url, assets: [.assets[] | {name, size}]}'
