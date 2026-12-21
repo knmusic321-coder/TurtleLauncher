@@ -1453,7 +1453,7 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v62</string>
+    <string name="whats_new_version">v63</string>
     <string name="whats_new_feature_1">⚡ Năm công cụ tăng tốc mới</string>
     <string name="whats_new_feature_1_desc">Giảm độ phân giải động, Bộ điều khiển nhịp khung hình, Làm ấm bộ nhớ trước, Tối ưu chi phí gọi GL và Phát hiện giảm hiệu năng do nhiệt đã có trong Cài đặt, tất cả mặc định tắt.</string>
     <string name="whats_new_feature_2">🎮 Cài đặt GPU theo từng máy</string>

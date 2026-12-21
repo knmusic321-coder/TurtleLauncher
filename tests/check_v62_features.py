@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the v62 performance features, GPU settings, benchmark fix and 35 s benchmark runs."""
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 main = root / "TurtleLauncher/src/main/java"
@@ -79,6 +80,10 @@ need(sched, "preferredDisplayModeId", "highest refresh mode applied")
 # ── 5. GPU settings card wires every toggle and adapts to GPU/renderer ───────
 video_kt = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/VideoSettingsFragment.kt")
 video_xml = read(res / "layout/settings_fragment_video.xml")
+video_layout = ET.fromstring(video_xml)
+scroll_views = [element for element in video_layout.iter() if element.tag.rsplit("}", 1)[-1] == "ScrollView"]
+if len(scroll_views) != 1 or len(list(scroll_views[0])) != 1:
+    errors.append("video settings ScrollView must contain exactly one direct child")
 for binding in ("gpuSettingsTitle", "gpuSettingsSubtitle", "gpuFpsBoost", "glCallOverhead",
                 "mesaGlThread", "gpuUncapFps", "lighterGraphicsPreset", "biggerShaderCache",
                 "zinkLazyDescriptors", "gpuBigCoreAffinity", "gpuSustainedMaxRefresh",
