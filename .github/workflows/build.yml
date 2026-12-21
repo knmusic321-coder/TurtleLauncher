@@ -6,21 +6,9 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
-    inputs:
-      publish_versioned_release:
-        description: Publish the arm64 APK as a versioned release asset
-        required: false
-        type: boolean
-        default: false
-      publish_existing_arm64_run_id:
-        description: Publish the arm64 artifact from a completed Actions run without rebuilding
-        required: false
-        type: string
-        default: ''
 
 jobs:
   build:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_existing_arm64_run_id == '' }}
     runs-on: ubuntu-24.04
     # Needed by the last step, which attaches the APK to a release so it has a
     # download link that does not require a GitHub login. Everything else only reads.
@@ -232,7 +220,6 @@ jobs:
   # universal (all-ABI) packaging. A fresh runner guarantees the arm64-only variant, and
   # running in parallel with the universal build does not lengthen the pipeline.
   build-arm64:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_existing_arm64_run_id == '' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -372,92 +359,3 @@ jobs:
           fi
           gh release upload "$TAG" ./TurtleLauncher-arm64-v8a.apk ./TurtleLauncher-arm64-v8a.apk.sha256 --clobber
           gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) bytes"'
-
-      # A manually requested feature-branch build normally stays an Actions artifact.
-      # Explicit opt-in publishes only the arm64 APK under its version tag, never replacing
-      # the stable latest-apk release, which remains exclusive to main.
-      - name: Publish arm64 APK as a versioned release
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_versioned_release
-        working-directory: ${{ steps.locate.outputs.dir }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          TAG=$(sed -n 's/^launcher_version_name=//p' TurtleLauncher/gradle.properties | head -n1 | tr -d '\r')
-          if [[ ! "$TAG" =~ ^v[0-9]+$ ]]; then
-            echo "::error::Unexpected version tag: $TAG"
-            exit 1
-          fi
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" \
-              --title "TurtleLauncher $TAG" \
-              --notes "TurtleLauncher $TAG arm64-v8a release built by GitHub Actions from $GITHUB_SHA."
-          fi
-          gh release upload "$TAG" ./TurtleLauncher-arm64-v8a.apk ./TurtleLauncher-arm64-v8a.apk.sha256 --clobber
-          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) bytes"'
-
-  # Publish a verified arm64 artifact from a previous run without paying for another
-  # Android build. This is useful when the APK build succeeded but only publishing failed.
-  publish-existing-arm64:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_existing_arm64_run_id != '' }}
-    runs-on: ubuntu-24.04
-    permissions:
-      actions: read
-      contents: write
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Download arm64 artifact from the source run
-        uses: actions/download-artifact@v6
-        with:
-          name: TurtleLauncher-arm64-v8a-apk
-          path: ./arm64-artifact
-          run-id: ${{ inputs.publish_existing_arm64_run_id }}
-          github-token: ${{ github.token }}
-
-      - name: Verify artifact and source branch
-        id: verify
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN_ID: ${{ inputs.publish_existing_arm64_run_id }}
-        run: |
-          set -euo pipefail
-          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
-          test -s arm64-artifact/TurtleLauncher-arm64-v8a.apk
-          (cd arm64-artifact && sha256sum -c TurtleLauncher-arm64-v8a.apk.sha256)
-          SOURCE_BRANCH=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" --jq '.head_branch')
-          SOURCE_SHA=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" --jq '.head_sha')
-          if [[ "$SOURCE_BRANCH" != "$GITHUB_REF_NAME" ]]; then
-            echo "::error::Artifact run branch $SOURCE_BRANCH does not match this workflow ref $GITHUB_REF_NAME"
-            exit 1
-          fi
-          echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
-
-      - name: Publish APK under the version tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ steps.verify.outputs.source_sha }}
-        run: |
-          set -euo pipefail
-          TAG=$(sed -n 's/^launcher_version_name=//p' TurtleLauncher/gradle.properties | head -n1 | tr -d '\r')
-          if [[ ! "$TAG" =~ ^v[0-9]+$ ]]; then
-            echo "::error::Unexpected version tag: $TAG"
-            exit 1
-          fi
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            if ! gh release create "$TAG" --target "$SOURCE_SHA" \
-              --title "TurtleLauncher $TAG" \
-              --notes "TurtleLauncher $TAG arm64-v8a APK, verified from GitHub Actions build $SOURCE_SHA." \
-              >/tmp/release-create.log 2>&1; then
-              ERROR=$(tr '\n' ' ' </tmp/release-create.log | head -c 1500)
-              echo "::error title=Release creation failed::$ERROR"
-              exit 1
-            fi
-          fi
-          if ! gh release upload "$TAG" ./arm64-artifact/TurtleLauncher-arm64-v8a.apk ./arm64-artifact/TurtleLauncher-arm64-v8a.apk.sha256 --clobber \
-            >/tmp/release-upload.log 2>&1; then
-            ERROR=$(tr '\n' ' ' </tmp/release-upload.log | head -c 1500)
-            echo "::error title=Release asset upload failed::$ERROR"
-            exit 1
-          fi
-          gh release view "$TAG" --json url,assets --jq '{url, assets: [.assets[] | {name, size}]}'
