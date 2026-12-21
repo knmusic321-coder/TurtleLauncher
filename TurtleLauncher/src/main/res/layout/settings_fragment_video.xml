@@ -793,9 +793,6 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
     
     
-        </androidx.appcompat.widget.LinearLayoutCompat>
-    
-
             <!-- ── Dynamic Resolution Scaling & Thermal Throttle Detector ──── -->
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:id="@+id/display_guard_category"
@@ -1241,6 +1238,7 @@
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
+        </androidx.appcompat.widget.LinearLayoutCompat>
     </ScrollView>
 
 </LinearLayout>

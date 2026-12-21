@@ -1518,7 +1518,7 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v62</string>
+    <string name="whats_new_version">v63</string>
     <string name="whats_new_feature_1">⚡ Five new performance tools</string>
     <string name="whats_new_feature_1_desc">Dynamic Resolution Scaling, Frame Pacing Controller, Memory Pre-warming, GL Call Overhead Optimizer and Thermal Throttle Detector are in Settings, all off by default.</string>
     <string name="whats_new_feature_2">🎮 GPU settings per phone</string>
