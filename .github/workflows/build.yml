@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      publish_versioned_release:
+        description: Publish the arm64 APK as a versioned release asset
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -356,6 +362,29 @@ jobs:
               --title "TurtleLauncher APK (ban moi nhat / latest build)" \
               --notes "APK dung tu dong boi GitHub Actions. TurtleLauncher-arm64-v8a.apk chi chua thu vien native arm64-v8a (dien thoai Android 64-bit)." \
               || true
+          fi
+          gh release upload "$TAG" ./TurtleLauncher-arm64-v8a.apk ./TurtleLauncher-arm64-v8a.apk.sha256 --clobber
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) bytes"'
+
+      # A manually requested feature-branch build normally stays an Actions artifact.
+      # Explicit opt-in publishes only the arm64 APK under its version tag, never replacing
+      # the stable latest-apk release, which remains exclusive to main.
+      - name: Publish arm64 APK as a versioned release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_versioned_release
+        working-directory: ${{ steps.locate.outputs.dir }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG=$(sed -n 's/^launcher_version_name=//p' gradle.properties | head -n1 | tr -d '\r')
+          if [[ ! "$TAG" =~ ^v[0-9]+$ ]]; then
+            echo "::error::Unexpected version tag: $TAG"
+            exit 1
+          fi
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" \
+              --title "TurtleLauncher $TAG" \
+              --notes "TurtleLauncher $TAG arm64-v8a release built by GitHub Actions from $GITHUB_SHA."
           fi
           gh release upload "$TAG" ./TurtleLauncher-arm64-v8a.apk ./TurtleLauncher-arm64-v8a.apk.sha256 --clobber
           gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) bytes"'
