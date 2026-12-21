@@ -329,8 +329,7 @@ class AllSettings {
         @JvmStatic val matchedTransition        = BooleanSettingUnit("matchedTransition", false)
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
         // ── Liquid glass (Settings -> Liquid glass) ─────────────────────────────
-        /** Draws the launcher's cards as panes of glass (utils/anim/GlassPaneDrawable). Read on
-         *  every refresh of the home screen, so turning it on or off never closes the launcher. */
+        /** Enables the animated card shader on the home screen, settings and in-game menu. */
         @JvmStatic val liquidGlass              = BooleanSettingUnit("liquidGlass", false)
         /** Accessibility fallback for liquid glass: swaps the translucent, backdrop-blurred
          *  panes for a slightly opaque solid sheet, so text keeps a 4.5:1 contrast over a

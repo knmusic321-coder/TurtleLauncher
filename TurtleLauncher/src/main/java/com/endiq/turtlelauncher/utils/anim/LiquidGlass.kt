@@ -1,7 +1,7 @@
 package com.endiq.turtlelauncher.utils.anim
 
 import android.graphics.Bitmap
-import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
@@ -23,15 +23,14 @@ import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.image.ImageUtils
 import java.util.WeakHashMap
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Liquid glass: the launcher's cards become panes of glass.
  *
- * With Settings -> Liquid glass on, each surface is drawn by [GlassPaneDrawable]: it samples the
- * wallpaper behind it, bends it under the rim (real SDF refraction - the model from
- * QWEA0/Liquid-Glass-Android), disperses the edge into a faint spectral fringe and lights the
- * bevel. There is no WebView and no page to load - the pane is one cached bitmap.
+ * With Settings -> Liquid glass on, each rounded surface gets the AGSL shader from
+ * [LiquidGlassView], adapted as [LiquidGlassCardDrawable] so it paints only the card background,
+ * samples the wallpaper when available, and never intercepts the card's taps. The shader keeps
+ * its moving refraction, edge highlights and press spring; older devices use a rounded fallback.
  *
  * Which surfaces turn to glass: the ids named in [surfaces] plus every card the screen happens
  * to be built from - anything with a rounded background and enough size. That is what makes the
@@ -138,18 +137,26 @@ object LiquidGlass {
         return radius / density
     }
 
-    /** The corner radius hiding inside a card background, whatever wrapper it is packed in. */
-    private fun cornerOf(drawable: Drawable?): Float? = when (drawable) {
-        null -> null
-        is GradientDrawable -> drawable.cornerRadius.takeIf { it > 0f }
-        is RippleDrawable -> cornerOf(drawable.getDrawable(0))
-        is StateListDrawable -> cornerOf(drawable.current)
-        is TransitionDrawable -> cornerOf(drawable.getDrawable(0))
-        is InsetDrawable -> cornerOf(drawable.drawable)
-        is LayerDrawable -> (0 until drawable.numberOfLayers)
-            .mapNotNull { cornerOf(drawable.getDrawable(it)) }
-            .maxOrNull()
-        else -> null
+    /** The corner radius hiding inside a card background, including Material/Outline shapes. */
+    private fun cornerOf(drawable: Drawable?): Float? {
+        if (drawable == null) return null
+        val wrapped = when (drawable) {
+            is GradientDrawable -> drawable.cornerRadius.takeIf { it > 0f }
+            is RippleDrawable -> runCatching { cornerOf(drawable.getDrawable(0)) }.getOrNull()
+            is StateListDrawable -> cornerOf(drawable.current)
+            is TransitionDrawable -> runCatching { cornerOf(drawable.getDrawable(0)) }.getOrNull()
+            is InsetDrawable -> cornerOf(drawable.drawable)
+            is LayerDrawable -> (0 until drawable.numberOfLayers)
+                .mapNotNull { cornerOf(drawable.getDrawable(it)) }
+                .maxOrNull()
+            else -> null
+        }
+        if (wrapped != null) return wrapped
+        return runCatching {
+            val outline = Outline()
+            drawable.getOutline(outline)
+            outline.radius.takeIf { it > 0f }
+        }.getOrNull()
     }
 
     private fun apply(view: View, radiusDp: Float, paper: Paper?) {
@@ -164,31 +171,29 @@ object LiquidGlass {
         val radius = radiusDp * view.resources.displayMetrics.density
         val accent = view.id == R.id.play_button
         val slice = if (accent) null else paper?.let { source(it, view) }
-        // One string says everything the pane was drawn from: a new wallpaper, a new size, a
-        // moved slider or a rotated screen rebuilds it, and nothing else does.
+        // Rebuild only when the sampled image, measured shape or motion preference changes.
         val key = buildString {
             append(paper?.key)
             append(':').append(radiusDp)
             append(':').append(view.width).append('x').append(view.height)
-            append(':').append(paramsKey())
+            append(':').append(AllSettings.animation.getValue())
+            append(':').append(AllSettings.liquidGlassBlurRadius.getValue())
         }
         val known = panes[view]
         if (known == null || known.key != key) {
             val original = originals.getOrPut(view) {
-                view.background ?: ColorDrawable(Color.TRANSPARENT)
+                view.background ?: ColorDrawable(android.graphics.Color.TRANSPARENT)
             }
-            // Everything except the Play button samples the wallpaper; the Play button keeps its
-            // accent tint so its dark label stays readable, with the same gloss and rim.
-            val glass: Drawable = if (accent) {
-                gradient(radius, true)
-            } else {
-                val side = min(view.width, view.height).toFloat()
-                GlassPaneDrawable(
-                    paper?.blurred,
-                    slice,
-                    GlassPaneDrawable.spec(side, radius, light = light(paper?.blurred, slice))
-                )
-            }
+            // The supplied shader is adapted to paint only the rounded card surface. It uses
+            // the wallpaper crop when available, and the source's animated gradient otherwise.
+            val glass: Drawable = LiquidGlassCardDrawable(
+                view.context,
+                if (accent) null else paper?.blurred,
+                slice,
+                radius,
+                animated = surfaces.containsKey(view.id) && AllSettings.animation.getValue(),
+                accent = accent
+            )
             val from: Drawable = known?.transition ?: original
             val fade = TransitionDrawable(arrayOf<Drawable>(from, glass)).apply {
                 isCrossFadeEnabled = true
@@ -223,6 +228,7 @@ object LiquidGlass {
         // A cross-fade can hand over a placeholder for a moment: sample nothing until the real
         // wallpaper is in place and let the retries above pick it up.
         if (bitmap.width < 32 || bitmap.height < 32) return null
+        // The shader keeps a modestly downsampled wallpaper for fast per-card sampling.
         val blur = AllSettings.liquidGlassBlurRadius.getValue()
         val key = System.identityHashCode(bitmap).toString() + ':' + blur
         val shrunk = soft?.takeIf { key == softKey }
@@ -273,71 +279,4 @@ object LiquidGlass {
         )
     }
 
-    /** Everything the pane is drawn from, so a moved slider rebuilds it on the next refresh. */
-    private fun paramsKey(): String = listOf(
-        AllSettings.liquidGlassEdgeIntensity.getValue(),
-        AllSettings.liquidGlassRimIntensity.getValue(),
-        AllSettings.liquidGlassBaseIntensity.getValue(),
-        AllSettings.liquidGlassEdgeDistance.getValue(),
-        AllSettings.liquidGlassRimDistance.getValue(),
-        AllSettings.liquidGlassBaseDistance.getValue(),
-        AllSettings.liquidGlassCornerBoost.getValue(),
-        AllSettings.liquidGlassBlurRadius.getValue(),
-        AllSettings.liquidGlassTintOpacity.getValue(),
-        AllSettings.liquidGlassFalloff.getValue(),
-        AllSettings.liquidGlassDispersion.getValue(),
-        AllSettings.liquidGlassGloss.getValue(),
-        AllSettings.liquidGlassSpecular.getValue(),
-        AllSettings.liquidGlassReflection.getValue(),
-        AllSettings.liquidGlassReduceTransparency.getValue()
-    ).joinToString(",")
-
-    /**
-     * Average light of the picture a pane covers (a 3x3 sample of the same blurred wallpaper it
-     * refracts). The rim and the sheen take this colour, so a warm backdrop warms the glass and
-     * a dark one keeps its reflections quiet - the pane is lit by the room it hangs in.
-     */
-    private fun light(picture: Bitmap?, slice: RectF?, fallback: Int = 0xE9EDF2.toInt()): Int {
-        if (picture == null || picture.isRecycled || picture.width < 1 || picture.height < 1) {
-            return fallback
-        }
-        val box = slice ?: RectF(0f, 0f, picture.width.toFloat(), picture.height.toFloat())
-        var red = 0
-        var green = 0
-        var blue = 0
-        var taken = 0
-        for (row in 0 until 3) {
-            for (column in 0 until 3) {
-                val x = (box.left + box.width() * (column + 0.5f) / 3f)
-                    .toInt().coerceIn(0, picture.width - 1)
-                val y = (box.top + box.height() * (row + 0.5f) / 3f)
-                    .toInt().coerceIn(0, picture.height - 1)
-                val pixel = runCatching { picture.getPixel(x, y) }.getOrNull() ?: continue
-                red += (pixel shr 16) and 0xFF
-                green += (pixel shr 8) and 0xFF
-                blue += pixel and 0xFF
-                taken++
-            }
-        }
-        if (taken == 0) return fallback
-        return Color.rgb(red / taken, green / taken, blue / taken)
-    }
-
-    /**
-     * The Play button's pane: it is the one surface that keeps its accent tone, so the dark label
-     * on it stays legible, with a translucent top half and a bright hairline rim like the rest.
-     */
-    private fun gradient(radius: Float, accent: Boolean): GradientDrawable {
-        val top = if (accent) 0xD9EDF7DE.toInt() else 0xA6505850.toInt()
-        val bottom = if (accent) 0xC7AED2A3.toInt() else 0x99222921.toInt()
-        return GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)
-        ).apply {
-            cornerRadius = radius
-            setStroke(
-                (radius * 0.05f).coerceAtLeast(2f).toInt(),
-                if (accent) 0x99FFFFFF.toInt() else 0x8CFFFFFF.toInt()
-            )
-        }
-    }
 }

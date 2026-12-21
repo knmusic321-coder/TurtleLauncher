@@ -78,10 +78,17 @@ glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
 require(glass, "TransitionDrawable", "the cross-fade between the original and the glass surface")
 require(glass, "LiquidSheen.setEnabled(view, radiusDp, false)", "the sheen removed with the glass")
 require(glass, "LiquidSheen.setEnabled(view, radiusDp, true)", "the sheen added with the glass")
-require(glass, "GlassPaneDrawable.spec(side, radius, light = light(paper?.blurred, slice))",
-        "the pane taking the wallpaper and its light when there is one")
-require(glass, "private fun light(picture: Bitmap?",
-        "the backdrop's average light reaching the pane")
+require(glass, "LiquidGlassCardDrawable(",
+        "the supplied AGSL shader adapted to card backgrounds")
+require(glass, "AllSettings.liquidGlassBlurRadius.getValue()",
+        "the blur slider reaching the sampled wallpaper")
+card = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlassCardDrawable.kt")
+require(card, "RuntimeShader(LiquidGlassView.AGSL)",
+        "the supplied shader running on each rounded card")
+require(card, "setInputShader(\"uBackdrop\", input)",
+        "the glass shader sampling the wallpaper crop")
+require(card, "override fun onStateChange(state: IntArray)",
+        "pressed cards retaining a spring response")
 require(glass, "private fun want(view: View): Float?", "every rounded card on a screen turning to glass")
 require(glass, "is StateListDrawable -> cornerOf(drawable.current)",
         "selector backgrounds being measured for their corner radius")
