@@ -1453,13 +1453,13 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v63</string>
-    <string name="whats_new_feature_1">⚡ Năm công cụ tăng tốc mới</string>
-    <string name="whats_new_feature_1_desc">Giảm độ phân giải động, Bộ điều khiển nhịp khung hình, Làm ấm bộ nhớ trước, Tối ưu chi phí gọi GL và Phát hiện giảm hiệu năng do nhiệt đã có trong Cài đặt, tất cả mặc định tắt.</string>
-    <string name="whats_new_feature_2">🎮 Cài đặt GPU theo từng máy</string>
-    <string name="whats_new_feature_2_desc">Thẻ Cài đặt GPU mới thích ứng theo GPU (Mali, Adreno, PowerVR) và trình kết xuất, gồm Tăng tốc FPS, GL đa luồng, bộ đệm shader lớn hơn, Zink lazy descriptors, cấu hình đồ họa nhẹ, ghim nhân lớn và hiệu năng duy trì + tần số quét tối đa.</string>
-    <string name="whats_new_feature_3">📊 Benchmark được sửa và nâng cấp</string>
-    <string name="whats_new_feature_3_desc">Đã sửa lỗi văng khi bấm Áp dụng ở benchmark đồ họa. Cả ba benchmark giờ chạy khoảng 35 giây và đo các tính năng mới: tụt do nhiệt, chi phí gọi GL, làm ấm bộ nhớ, độ giật có nhịp và phản hồi giảm độ phân giải động.</string>
+    <string name="whats_new_version">v64</string>
+    <string name="whats_new_feature_1">🫧 Liquid Glass được tinh chỉnh</string>
+    <string name="whats_new_feature_1_desc">Các thẻ ở sảnh, Cài đặt và menu trong game giờ lấy mẫu hình nền chính xác với shader kính động.</string>
+    <string name="whats_new_feature_2">✨ Khúc xạ hình nền mượt hơn</string>
+    <string name="whats_new_feature_2_desc">Đã sửa các dải màu bị kéo giãn bằng cách ánh xạ đúng vùng hình nền của từng thẻ và giới hạn vùng lấy mẫu.</string>
+    <string name="whats_new_feature_3">🎮 Giữ nguyên thao tác hiện có</string>
+    <string name="whats_new_feature_3_desc">Thẻ vẫn giữ nội dung, vùng chạm và hoạt ảnh; Liquid Glass là tùy chọn và mặc định tắt cho đến khi bật trong Cài đặt.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>

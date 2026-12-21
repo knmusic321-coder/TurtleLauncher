@@ -87,6 +87,10 @@ require(card, "RuntimeShader(LiquidGlassView.AGSL)",
         "the supplied shader running on each rounded card")
 require(card, "setInputShader(\"uBackdrop\", input)",
         "the glass shader sampling the wallpaper crop")
+require(card, "matrix.setRectToRect(src, dst, Matrix.ScaleToFit.FILL)",
+        "the wallpaper crop mapped source-to-card without stretching a narrow strip")
+require(card, "if (!src.intersect(full)",
+        "out-of-bounds wallpaper crops clamped before shader sampling")
 require(card, "override fun onStateChange(state: IntArray)",
         "pressed cards retaining a spring response")
 require(glass, "private fun want(view: View): Float?", "every rounded card on a screen turning to glass")

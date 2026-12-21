@@ -1518,13 +1518,13 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v63</string>
-    <string name="whats_new_feature_1">⚡ Five new performance tools</string>
-    <string name="whats_new_feature_1_desc">Dynamic Resolution Scaling, Frame Pacing Controller, Memory Pre-warming, GL Call Overhead Optimizer and Thermal Throttle Detector are in Settings, all off by default.</string>
-    <string name="whats_new_feature_2">🎮 GPU settings per phone</string>
-    <string name="whats_new_feature_2_desc">The new GPU settings card adapts to your GPU (Mali, Adreno, PowerVR) and renderer, with FPS Boost, Threaded GL, bigger shader cache, Zink lazy descriptors, lighter graphics preset, big-core pinning and sustained performance + max refresh rate.</string>
-    <string name="whats_new_feature_3">📊 Benchmark fixed and upgraded</string>
-    <string name="whats_new_feature_3_desc">The graphics benchmark Apply crash is fixed. All three benchmarks now run for about 35 seconds and measure the new features: thermal drop, GL call overhead, memory pre-warm, paced jitter and Dynamic Resolution response.</string>
+    <string name="whats_new_version">v64</string>
+    <string name="whats_new_feature_1">🫧 Liquid Glass refined</string>
+    <string name="whats_new_feature_1_desc">The launcher, Settings and in-game cards now sample the wallpaper correctly through the animated glass shader.</string>
+    <string name="whats_new_feature_2">✨ Cleaner wallpaper refraction</string>
+    <string name="whats_new_feature_2_desc">Fixed stretched color bands by mapping each card's wallpaper crop correctly and clamping out-of-bounds samples.</string>
+    <string name="whats_new_feature_3">🎮 Existing controls preserved</string>
+    <string name="whats_new_feature_3_desc">Cards keep their content, taps and animations; Liquid Glass remains optional and off until enabled in Settings.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>

@@ -154,13 +154,17 @@ internal class LiquidGlassCardDrawable(
             floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP
         )
         if (bitmapShader != null && backdrop != null && !backdrop.isRecycled) {
-            val src = sourceRect?.takeIf { it.width() > 0f && it.height() > 0f }
-                ?: RectF(0f, 0f, backdrop.width.toFloat(), backdrop.height.toFloat())
-            matrix.setRectToRect(
-                RectF(0f, 0f, width.toFloat(), height.toFloat()),
-                src,
-                Matrix.ScaleToFit.FILL
-            )
+            val full = RectF(0f, 0f, backdrop.width.toFloat(), backdrop.height.toFloat())
+            val src = RectF(sourceRect ?: full)
+            // Scrolled/off-screen cards and center-crop rounding can put a crop just outside the
+            // sampled bitmap. Clamp it instead of letting CLAMP smear one edge across the pane.
+            if (!src.intersect(full) || src.width() < 1f || src.height() < 1f) src.set(full)
+            // BitmapShader's local matrix maps bitmap/source coordinates into the drawable's
+            // local canvas. The old code supplied these rectangles backwards, so the hardware
+            // shader sampled only a thin strip of the wallpaper and stretched it across each
+            // card (the vertical green/blue bands visible in the supplied screenshots).
+            val dst = RectF(0f, 0f, width.toFloat(), height.toFloat())
+            matrix.setRectToRect(src, dst, Matrix.ScaleToFit.FILL)
             bitmapShader.setLocalMatrix(matrix)
         }
     }
