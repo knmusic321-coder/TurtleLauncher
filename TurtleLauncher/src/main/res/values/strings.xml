@@ -1522,7 +1522,7 @@
     <string name="whats_new_feature_1">🫧 Liquid Glass refined</string>
     <string name="whats_new_feature_1_desc">The launcher, Settings and in-game cards now sample the wallpaper correctly through the animated glass shader.</string>
     <string name="whats_new_feature_2">✨ Cleaner wallpaper refraction</string>
-    <string name="whats_new_feature_2_desc">Fixed stretched color bands by mapping each card's wallpaper crop correctly and clamping out-of-bounds samples.</string>
+    <string name="whats_new_feature_2_desc">Fixed stretched color bands by mapping each card&apos;s wallpaper crop correctly and clamping out-of-bounds samples.</string>
     <string name="whats_new_feature_3">🎮 Existing controls preserved</string>
     <string name="whats_new_feature_3_desc">Cards keep their content, taps and animations; Liquid Glass remains optional and off until enabled in Settings.</string>
     <!-- In-game change notice -->
