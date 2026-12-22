@@ -91,7 +91,8 @@ require(card, "override fun onStateChange(state: IntArray)", "the press spring o
 
 shader = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlassShader.kt")
 for token in ("uniform float uTime", "uniform float uPress", "sdRoundRect", "uBackdrop.eval(p)",
-              "float3 normal", "float spec1", "float fresnel"):
+              "float3 normal", "float spec1", "float fresnel", "float2 faceBend",
+              "float dispersion", "float glossSweep", "float topReflection"):
     require(shader, token, f"playground shader feature {token}")
 
 settings = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/LiquidGlassSettingsFragment.kt")

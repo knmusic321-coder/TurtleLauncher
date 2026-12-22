@@ -66,7 +66,7 @@ object LiquidGlass {
     private val panes = WeakHashMap<View, Pane>()
 
     /** Fixed backdrop quality; visual tuning is built into the shader, not exposed as settings. */
-    private const val BACKDROP_DOWNSAMPLE = 7f
+    private const val BACKDROP_DOWNSAMPLE = 4f
 
     /** The wallpaper, shrunk once: every pane samples this same blurry copy. */
     private var soft: Bitmap? = null

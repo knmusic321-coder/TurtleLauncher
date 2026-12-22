@@ -1453,11 +1453,11 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v65</string>
-    <string name="whats_new_feature_1">🫧 Shader Liquid Glass từ playground</string>
-    <string name="whats_new_feature_1_desc">Lưới, sóng, khúc xạ và viền sáng động mang giao diện playground độc lập lên các thẻ launcher.</string>
+    <string name="whats_new_version">v66</string>
+    <string name="whats_new_feature_1">🫧 Khúc xạ Liquid Glass rõ hơn</string>
+    <string name="whats_new_feature_1_desc">Chi tiết hình nền được bẻ cong trên toàn mặt kính, bổ sung tán sắc ở viền và vệt sáng phản chiếu dễ nhận thấy.</string>
     <string name="whats_new_feature_2">✨ Điều khiển gọn hơn</string>
-    <string name="whats_new_feature_2_desc">Liquid Glass chỉ còn công tắc bật/tắt; thanh trượt nâng cao và nút đặt lại đã được gỡ bỏ.</string>
+    <string name="whats_new_feature_2_desc">Liquid Glass chỉ còn một công tắc bật/tắt; thanh trượt nâng cao và nút đặt lại vẫn được gỡ bỏ.</string>
     <string name="whats_new_feature_3">🎮 Giữ nguyên thao tác hiện có</string>
     <string name="whats_new_feature_3_desc">Thẻ vẫn giữ nội dung, vùng chạm và hoạt ảnh; Liquid Glass là tùy chọn và mặc định tắt cho đến khi bật trong Cài đặt.</string>
     <!-- Thông báo tính năng khi vào game -->

@@ -1518,11 +1518,11 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v65</string>
-    <string name="whats_new_feature_1">🫧 Liquid Glass playground shader</string>
-    <string name="whats_new_feature_1_desc">Animated grid, waves, refraction and soft highlights now bring the standalone playground look to launcher cards.</string>
+    <string name="whats_new_version">v66</string>
+    <string name="whats_new_feature_1">🫧 Stronger Liquid Glass refraction</string>
+    <string name="whats_new_feature_1_desc">Wallpaper details now bend across the whole glass face, with chromatic rim separation and visible reflected light sweeps.</string>
     <string name="whats_new_feature_2">✨ One simple control</string>
-    <string name="whats_new_feature_2_desc">Liquid Glass now has only an on/off switch; advanced sliders and reset controls are removed.</string>
+    <string name="whats_new_feature_2_desc">Liquid Glass keeps a single on/off switch; advanced sliders and reset controls remain removed.</string>
     <string name="whats_new_feature_3">🎮 Existing controls preserved</string>
     <string name="whats_new_feature_3_desc">Cards keep their content, taps and animations; Liquid Glass remains optional and off until enabled in Settings.</string>
     <!-- In-game change notice -->
