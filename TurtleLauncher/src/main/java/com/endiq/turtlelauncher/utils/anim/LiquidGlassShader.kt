@@ -2,7 +2,7 @@ package com.endiq.turtlelauncher.utils.anim
 
 /** AGSL port of the standalone Liquid Glass Playground shader. */
 internal object LiquidGlassShader {
-    const val AGSL = """
+    val AGSL = """
         uniform float2 uRes;
         uniform float uTime;
         uniform float4 uRect;
