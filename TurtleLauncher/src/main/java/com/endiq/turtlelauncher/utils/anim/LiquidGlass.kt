@@ -13,37 +13,21 @@ import android.graphics.drawable.StateListDrawable
 import android.graphics.drawable.TransitionDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.ProgressBar
+import android.widget.SeekBar
+import android.widget.Switch
 import com.endiq.turtlelauncher.R
-import com.endiq.turtlelauncher.feature.background.BackgroundManager
-import com.endiq.turtlelauncher.feature.background.BackgroundType
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.image.ImageUtils
+import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 import kotlin.math.max
 
-/**
- * Liquid glass: the launcher's cards become panes of glass.
- *
- * With Settings -> Liquid glass on, each rounded surface gets the playground AGSL shader from
- * [LiquidGlassShader], adapted as [LiquidGlassCardDrawable] so it paints only the card background,
- * samples the wallpaper when available, and never intercepts the card's taps. The shader keeps
- * its moving refraction, edge highlights and press spring; older devices use a rounded fallback.
- *
- * Which surfaces turn to glass: the ids named in [surfaces] plus every card the screen happens
- * to be built from - anything with a rounded background and enough size. That is what makes the
- * glass cover the whole interface instead of a handful of islands: the home screen, the settings
- * hub, the in-game menu and the dialogs are all made of the same rounded cards.
- *
- * The switch is read here, on every refresh, instead of while the process starts, so flipping
- * it never closes the launcher: the screen cross-fades to glass (or back to the plain
- * backgrounds) as soon as it is looked at again.
- */
+/** Applies the same simple frosted-glass surface to every rounded launcher card. */
 object LiquidGlass {
-    /** Corner radius in dp for the surfaces that are glass even when their card is flat. */
-    private val surfaces: Map<Int, Float> = mapOf(
+    private val forcedSurfaces = mapOf(
         R.id.home_top_bar to 32f,
         R.id.play_layout to 24f,
         R.id.play_button to 27f,
@@ -57,104 +41,123 @@ object LiquidGlass {
         R.id.menu_island to 22f
     )
 
-    /** The smallest card that can carry a pane without turning into a smear. */
     private const val MIN_WIDTH_DP = 56f
     private const val MIN_HEIGHT_DP = 26f
+    private const val RETRY_DELAY_MS = 250L
+    private const val LAYOUT_REFRESH_DELAY_MS = 180L
 
-    /** The background each surface had before it turned to glass, so off can come back. */
-    private val originals = WeakHashMap<View, Drawable>()
-    private val panes = WeakHashMap<View, Pane>()
-
-    /** Fixed backdrop quality; visual tuning is built into the shader, not exposed as settings. */
-    private const val BACKDROP_DOWNSAMPLE = 4f
-
-    /** The wallpaper, shrunk once: every pane samples this same blurry copy. */
-    private var soft: Bitmap? = null
-    private var softKey: String? = null
-    /** Glide hands the wallpaper over a moment after the screen is built: keep asking. */
-    private var attempts = 0
-
-    private class Paper(
-        val view: ImageView,
+    private data class Paper(
+        val backgroundView: View,
         val bitmap: Bitmap,
-        val blurred: Bitmap,
+        val frosted: Bitmap,
         val key: String
     )
 
-    private class Pane(val transition: TransitionDrawable, val key: String)
+    private data class Applied(val drawable: Drawable, val key: String)
 
-    /**
-     * Applies the current setting to [root] and every glass surface below it. Called after a
-     * screen is inflated and again on resume, so surfaces created later are picked up and a
-     * switch flipped in Settings shows up as soon as the screen is looked at.
-     */
+    private val originals = WeakHashMap<View, Drawable>()
+    private val applied = WeakHashMap<View, Applied>()
+    private val watchedRoots = WeakHashMap<View, ViewTreeObserver.OnGlobalLayoutListener>()
+    private val refreshPending = WeakHashMap<View, Boolean>()
+    private val retryCounts = WeakHashMap<View, Int>()
+
+    private var cachedBackdrop: Bitmap? = null
+    private var cachedBackdropKey: String? = null
+
+    /** Called by activity and fragment lifecycle hooks; layout changes pick up recycled/new rows. */
     @JvmStatic
     fun refresh(root: View?) {
         if (root == null) return
-        val on = AllSettings.liquidGlass.getValue()
-        val paper = if (on) paper(root) else null
-        if (on && paper == null) {
-            // The wallpaper is still decoding (Glide hands it over a moment later): come back
-            // for it instead of staying light-empty.
-            if (attempts++ < 12) {
-                root.postDelayed({ if (root.isAttachedToWindow) refresh(root) }, 250L)
+        watchForNewCards(root)
+        if (!AllSettings.liquidGlass.getValue()) {
+            restoreTree(root)
+            return
+        }
+
+        val paper = paper(root)
+        if (paper == null) {
+            retryCounts[root] = (retryCounts[root] ?: 0) + 1
+            if ((retryCounts[root] ?: 0) <= 6 && root.isAttachedToWindow) {
+                root.postDelayed({ if (root.isAttachedToWindow) refresh(root) }, RETRY_DELAY_MS)
             }
         } else {
-            attempts = 0
+            retryCounts.remove(root)
         }
-        chase(root, paper)
+        applyTree(root, paper)
     }
 
-    /**
-     * The in-game menu: the panel itself plus every card inside it. The panel has no launcher
-     * wallpaper behind it, so its panes are drawn from the light face but keep the refraction,
-     * gloss and rim of the wallpaper panes.
-     */
+    /** Frosts the in-game overlay too; when the game surface cannot be sampled, use a matte pane. */
     @JvmStatic
     fun panel(root: View?) {
         if (root == null) return
-        apply(root, 26f, null)
-        chase(root, null)
-    }
-
-    private fun chase(view: View, paper: Paper?) {
-        want(view)?.let { apply(view, it, paper) }
-        if (view is ViewGroup) {
-            for (index in 0 until view.childCount) chase(view.getChildAt(index), paper)
+        watchForNewCards(root)
+        if (AllSettings.liquidGlass.getValue()) {
+            applyTree(root, null, forceRootRadius = 26f)
+        } else {
+            restoreTree(root)
         }
     }
 
-    /** The radius in dp this view should be glass at, or null when it stays a normal card. */
-    private fun want(view: View): Float? {
-        if (view.id == R.id.background_view) return null
-        if (view.visibility != View.VISIBLE) return null
-        if (view is EditText || view is ProgressBar) return null
-        if (view.javaClass.simpleName.contains("Switch")) return null
-        val density = view.resources.displayMetrics.density
-        surfaces[view.id]?.let { return it }
-        if (view.width < MIN_WIDTH_DP * density || view.height < MIN_HEIGHT_DP * density) return null
-        // A card already wearing a pane keeps it: its original background is what we measure.
-        val background = originals[view] ?: view.background
-        val radius = cornerOf(background) ?: return null
-        if (radius < 8f * density) return null
-        return radius / density
+    private fun watchForNewCards(root: View) {
+        if (watchedRoots.containsKey(root)) return
+        val rootReference = WeakReference(root)
+        val listener = ViewTreeObserver.OnGlobalLayoutListener {
+            rootReference.get()?.let(::scheduleRefresh)
+        }
+        watchedRoots[root] = listener
+        root.viewTreeObserver.addOnGlobalLayoutListener(listener)
     }
 
-    /** The corner radius hiding inside a card background, including Material/Outline shapes. */
-    private fun cornerOf(drawable: Drawable?): Float? {
+    private fun scheduleRefresh(root: View) {
+        if (refreshPending[root] == true) return
+        refreshPending[root] = true
+        root.postDelayed({
+            refreshPending.remove(root)
+            if (root.isAttachedToWindow) refresh(root)
+        }, LAYOUT_REFRESH_DELAY_MS)
+    }
+
+    private fun applyTree(view: View, paper: Paper?, forceRootRadius: Float? = null) {
+        val radius = forceRootRadius ?: wantsGlass(view)
+        if (radius != null) apply(view, radius, paper) else restore(view)
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) applyTree(view.getChildAt(index), paper)
+        }
+    }
+
+    private fun restoreTree(view: View) {
+        restore(view)
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) restoreTree(view.getChildAt(index))
+        }
+    }
+
+    /** Any sizeable rounded surface is treated as a card, not just a hand-picked set of ids. */
+    private fun wantsGlass(view: View): Float? {
+        if (view.id == R.id.background_view || view.id == R.id.background_video) return null
+        if (view.visibility != View.VISIBLE || view is EditText || view is ProgressBar || view is SeekBar || view is Switch) return null
+        val density = view.resources.displayMetrics.density
+        forcedSurfaces[view.id]?.let { return it }
+        if (view.width < MIN_WIDTH_DP * density || view.height < MIN_HEIGHT_DP * density) return null
+        val original = originals[view] ?: view.background
+        val radius = roundedRadius(original) ?: return null
+        return radius.takeIf { it >= 8f * density }?.div(density)
+    }
+
+    private fun roundedRadius(drawable: Drawable?): Float? {
         if (drawable == null) return null
-        val wrapped = when (drawable) {
+        val direct = when (drawable) {
             is GradientDrawable -> drawable.cornerRadius.takeIf { it > 0f }
-            is RippleDrawable -> runCatching { cornerOf(drawable.getDrawable(0)) }.getOrNull()
-            is StateListDrawable -> cornerOf(drawable.current)
-            is TransitionDrawable -> runCatching { cornerOf(drawable.getDrawable(0)) }.getOrNull()
-            is InsetDrawable -> cornerOf(drawable.drawable)
+            is RippleDrawable -> runCatching { roundedRadius(drawable.getDrawable(0)) }.getOrNull()
+            is StateListDrawable -> roundedRadius(drawable.current)
+            is TransitionDrawable -> runCatching { roundedRadius(drawable.getDrawable(0)) }.getOrNull()
+            is InsetDrawable -> roundedRadius(drawable.drawable)
             is LayerDrawable -> (0 until drawable.numberOfLayers)
-                .mapNotNull { cornerOf(drawable.getDrawable(it)) }
+                .mapNotNull { roundedRadius(drawable.getDrawable(it)) }
                 .maxOrNull()
             else -> null
         }
-        if (wrapped != null) return wrapped
+        if (direct != null) return direct
         return runCatching {
             val outline = Outline()
             drawable.getOutline(outline)
@@ -163,122 +166,95 @@ object LiquidGlass {
     }
 
     private fun apply(view: View, radiusDp: Float, paper: Paper?) {
-        if (!AllSettings.liquidGlass.getValue()) {
-            if (surfaces.containsKey(view.id)) LiquidSheen.setEnabled(view, radiusDp, false)
-            // Back to the background the surface had before it turned to glass. The settings
-            // sheet and the launcher share one process, so this is the switch being felt, not
-            // a restart.
-            fadeOut(view)
-            return
-        }
-        val radius = radiusDp * view.resources.displayMetrics.density
-        val accent = view.id == R.id.play_button
-        val slice = if (accent) null else paper?.let { source(it, view) }
-        // Rebuild only when the sampled image, measured shape or motion preference changes.
+        val radiusPx = radiusDp * view.resources.displayMetrics.density
+        val source = paper?.let { sourceRect(it, view) }
         val key = buildString {
-            append(paper?.key)
+            append(paper?.key ?: "matte")
             append(':').append(radiusDp)
             append(':').append(view.width).append('x').append(view.height)
-            append(':').append(AllSettings.animation.getValue())
-            append(':').append(BACKDROP_DOWNSAMPLE)
         }
-        val known = panes[view]
-        if (known == null || known.key != key) {
-            val original = originals.getOrPut(view) {
-                view.background ?: ColorDrawable(android.graphics.Color.TRANSPARENT)
-            }
-            // The supplied shader is adapted to paint only the rounded card surface. It uses
-            // the wallpaper crop when available, and the source's animated gradient otherwise.
-            val glass: Drawable = LiquidGlassCardDrawable(
-                view.context,
-                if (accent) null else paper?.blurred,
-                slice,
-                radius,
-                animated = surfaces.containsKey(view.id) && AllSettings.animation.getValue(),
-                accent = accent
-            )
-            val from: Drawable = known?.transition ?: original
-            val fade = TransitionDrawable(arrayOf<Drawable>(from, glass)).apply {
+        if (applied[view]?.key == key) return
+
+        val original = originals.getOrPut(view) {
+            view.background?.mutate() ?: ColorDrawable(android.graphics.Color.TRANSPARENT)
+        }
+        val glass = FrostedGlassDrawable(
+            view.context,
+            paper?.frosted,
+            source,
+            radiusPx
+        )
+        val transition = TransitionDrawable(arrayOf(original, glass)).apply {
+            isCrossFadeEnabled = true
+        }
+        view.background = transition
+        applied[view] = Applied(transition, key)
+        transition.startTransition(150)
+    }
+
+    private fun restore(view: View) {
+        val old = applied.remove(view) ?: return
+        originals[view]?.let { original ->
+            val fade = TransitionDrawable(arrayOf(old.drawable, original)).apply {
                 isCrossFadeEnabled = true
             }
             view.background = fade
-            panes[view] = Pane(fade, key)
-            fade.startTransition(260)
+            fade.startTransition(140)
         }
-        // Only the eleven named surfaces get the travelling sheen: one animator each, and the
-        // list rows are far too many for that.
-        if (surfaces.containsKey(view.id)) LiquidSheen.setEnabled(view, radiusDp, true)
     }
 
-    /** Cross-fades one surface from the glass back to the background it had before. */
-    private fun fadeOut(view: View) {
-        val pane = panes.remove(view) ?: return
-        val original = originals[view] ?: return
-        val fade = TransitionDrawable(arrayOf<Drawable>(pane.transition, original)).apply {
-            isCrossFadeEnabled = true
-        }
-        view.background = fade
-        fade.startTransition(260)
-    }
-
-    /** The wallpaper behind the launcher, shrunk; null when there is none to sample. */
+    /** Capture the launcher wallpaper once, then create a shared low-resolution frosted copy. */
     private fun paper(root: View): Paper? {
-        val view = backgroundView(root) ?: return null
-        if (view.width <= 0 || view.height <= 0 || view.visibility != View.VISIBLE) return null
-        // A clip is a TextureView: the panes cannot sample it, so they keep the light face.
-        if (BackgroundManager.hasBackgroundVideo(BackgroundType.MAIN_MENU)) return null
-        val bitmap = ImageUtils.getBitmapFromImageView(view) ?: return null
-        // A cross-fade can hand over a placeholder for a moment: sample nothing until the real
-        // wallpaper is in place and let the retries above pick it up.
-        if (bitmap.width < 32 || bitmap.height < 32) return null
-        // The shader keeps a modestly downsampled wallpaper for fast per-card sampling.
-        val key = System.identityHashCode(bitmap).toString() + ':' + BACKDROP_DOWNSAMPLE
-        val shrunk = soft?.takeIf { key == softKey }
-            ?: blurred(bitmap, BACKDROP_DOWNSAMPLE).also { soft = it; softKey = key }
-        return Paper(view, bitmap, shrunk, key)
+        val image = findImageBackground(root) ?: return null
+        if (image.width <= 0 || image.height <= 0 || image.visibility != View.VISIBLE) return null
+        val bitmap = ImageUtils.getBitmapFromImageView(image) ?: return null
+        if (bitmap.width < 16 || bitmap.height < 16) return null
+
+        val intensity = AllSettings.liquidGlassBlur.getValue().coerceIn(0, 100)
+        val sourceKey = System.identityHashCode(image.drawable).toString() + ":" +
+            "${image.width}x${image.height}:$intensity"
+        val frosted = cachedBackdrop?.takeIf { sourceKey == cachedBackdropKey }
+            ?: downsampleForBlur(bitmap, intensity).also {
+                cachedBackdrop = it
+                cachedBackdropKey = sourceKey
+            }
+        return Paper(image, bitmap, frosted, sourceKey)
     }
 
-    /** The wallpaper image sits in the activity layout, above a screen's own view tree. */
-    private fun backgroundView(view: View): ImageView? {
+    private fun findImageBackground(view: View): android.widget.ImageView? {
         var node: View? = view
         while (node != null) {
-            val found = node.findViewById<View>(R.id.background_view)
-            if (found is ImageView) return found
+            val background = node.findViewById<View>(R.id.background_view)
+            if (background is android.widget.ImageView) return background
             node = node.parent as? View
         }
         return null
     }
 
-    /**
-     * The wallpaper, shrunk by the blur radius. The pane stretches this copy when it draws, so
-     * the bilinear filter is the blur: one small bitmap, no blur pass per frame.
-     */
-    private fun blurred(bitmap: Bitmap, radius: Float): Bitmap {
-        val factor = 1f + radius.coerceIn(1f, 15f) * 0.3f
-        val width = (bitmap.width / factor).toInt().coerceIn(48, bitmap.width)
-        val height = (bitmap.height * width / bitmap.width).coerceAtLeast(1)
+    /** Pyramid-style down/up-sampling provides a real frosted blur without an expensive per-card pass. */
+    private fun downsampleForBlur(bitmap: Bitmap, intensity: Int): Bitmap {
+        if (intensity <= 0) return bitmap
+        val factor = 1f + intensity / 100f * 9f
+        val width = (bitmap.width / factor).toInt().coerceIn(1, bitmap.width)
+        val height = (bitmap.height / factor).toInt().coerceIn(1, bitmap.height)
         return Bitmap.createScaledBitmap(bitmap, width, height, true)
     }
 
-    /** The pane's rectangle in the shrunk wallpaper, following the wallpaper's center-crop. */
-    private fun source(paper: Paper, view: View): RectF? {
-        val image = paper.bitmap
-        val viewWidth = paper.view.width
-        val viewHeight = paper.view.height
-        val scale = max(viewWidth / image.width.toFloat(), viewHeight / image.height.toFloat())
-        if (scale <= 0f || view.width <= 0 || view.height <= 0) return null
-        val cropLeft = (viewWidth - image.width * scale) / 2f
-        val cropTop = (viewHeight - image.height * scale) / 2f
-        val origin = IntArray(2).also { paper.view.getLocationInWindow(it) }
+    /** Map a card's window position to the matching rectangle in the downsampled wallpaper. */
+    private fun sourceRect(paper: Paper, view: View): RectF? {
+        val image = paper.backgroundView
+        val viewWidth = image.width
+        val viewHeight = image.height
+        if (viewWidth <= 0 || viewHeight <= 0 || view.width <= 0 || view.height <= 0) return null
+        val scale = max(viewWidth / paper.bitmap.width.toFloat(), viewHeight / paper.bitmap.height.toFloat())
+        if (scale <= 0f) return null
+        val cropLeft = (viewWidth - paper.bitmap.width * scale) / 2f
+        val cropTop = (viewHeight - paper.bitmap.height * scale) / 2f
+        val origin = IntArray(2).also { image.getLocationInWindow(it) }
         val spot = IntArray(2).also { view.getLocationInWindow(it) }
-        val ratio = paper.blurred.width / image.width.toFloat()
+        val ratio = paper.frosted.width / paper.bitmap.width.toFloat()
         val left = (spot[0] - origin[0] - cropLeft) / scale * ratio
         val top = (spot[1] - origin[1] - cropTop) / scale * ratio
-        return RectF(
-            left, top,
-            left + view.width / scale * ratio,
-            top + view.height / scale * ratio
-        )
+        return RectF(left, top, left + view.width / scale * ratio, top + view.height / scale * ratio)
     }
-
 }

@@ -1518,11 +1518,11 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v66</string>
-    <string name="whats_new_feature_1">🫧 Stronger Liquid Glass refraction</string>
-    <string name="whats_new_feature_1_desc">Wallpaper details now bend across the whole glass face, with chromatic rim separation and visible reflected light sweeps.</string>
-    <string name="whats_new_feature_2">✨ One simple control</string>
-    <string name="whats_new_feature_2_desc">Liquid Glass keeps a single on/off switch; advanced sliders and reset controls remain removed.</string>
+    <string name="whats_new_version">v67</string>
+    <string name="whats_new_feature_1">🫧 Frosted glass across the launcher</string>
+    <string name="whats_new_feature_1_desc">Every rounded card now uses a calm blurred-glass surface, including downloads, AI, mod installation, Minecraft versions and the in-game menu.</string>
+    <string name="whats_new_feature_2">✨ Adjustable glass blur</string>
+    <string name="whats_new_feature_2_desc">Turn the effect on or off and set its blur strength in Liquid Glass settings.</string>
     <string name="whats_new_feature_3">🎮 Existing controls preserved</string>
     <string name="whats_new_feature_3_desc">Cards keep their content, taps and animations; Liquid Glass remains optional and off until enabled in Settings.</string>
     <!-- In-game change notice -->
@@ -1962,10 +1962,12 @@
 
     <!-- Liquid glass, rendered with the playground shader. -->
     <string name="settings_row_liquid_glass_title">Liquid glass</string>
-    <string name="settings_row_liquid_glass_desc">Animated glass effect for launcher cards</string>
+    <string name="settings_row_liquid_glass_desc">Frosted glass across rounded launcher cards</string>
     <string name="setting_category_liquid_glass">Liquid glass</string>
     <string name="setting_liquid_glass_title">Glass panes</string>
-    <string name="setting_liquid_glass_desc">Applies the animated Liquid Glass shader from the playground to launcher cards. Toggle it on or off; the appearance updates as screens refresh.</string>
+    <string name="setting_liquid_glass_desc">Use a soft frosted surface across rounded launcher cards. The blur strength below applies everywhere, including the in-game menu.</string>
+    <string name="setting_liquid_glass_blur_title">Glass blur strength</string>
+    <string name="setting_liquid_glass_blur_desc">Adjust how strongly the background behind every glass card is diffused.</string>
     <string name="appearance_paused_by_glass">Paused while liquid glass is on</string>
 
     <!-- Layout tuning (group 16): the layout is arranged on the screen itself. -->

@@ -329,8 +329,10 @@ class AllSettings {
         @JvmStatic val matchedTransition        = BooleanSettingUnit("matchedTransition", false)
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
         // ── Liquid glass (Settings -> Liquid glass) ─────────────────────────────
-        /** Enables the animated card shader on the home screen, settings and in-game menu. */
+        /** Replaces rounded app surfaces with the optional frosted-glass treatment. */
         @JvmStatic val liquidGlass              = BooleanSettingUnit("liquidGlass", false)
+        /** Blur amount for frosted glass cards, from clear (0) to heavily diffused (100). */
+        @JvmStatic val liquidGlassBlur          = IntSettingUnit("liquidGlassBlur", 55)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)

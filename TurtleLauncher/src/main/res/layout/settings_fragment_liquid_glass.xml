@@ -126,6 +126,49 @@
                         android:checked="false" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
+                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/liquidGlassBlur_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="@dimen/_12sdp">
+
+                    <TextView
+                        android:id="@+id/liquidGlassBlur_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentStart="true"
+                        android:layout_toStartOf="@+id/liquidGlassBlur_value"
+                        android:layout_marginEnd="@dimen/_8sdp"
+                        android:text="@string/setting_liquid_glass_blur_title"
+                        android:textColor="@color/turtle_primary_text" />
+
+                    <TextView
+                        android:id="@+id/liquidGlassBlur_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:textColor="@color/turtle_text_secondary"
+                        tools:text="55 %" />
+
+                    <TextView
+                        android:id="@+id/liquidGlassBlur_summary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/liquidGlassBlur_title"
+                        android:layout_marginTop="@dimen/_2sdp"
+                        android:text="@string/setting_liquid_glass_blur_desc" />
+
+                    <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
+                        android:id="@+id/liquidGlassBlur"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/liquidGlassBlur_summary"
+                        android:layout_marginTop="@dimen/_4sdp"
+                        android:max="100"
+                        android:min="0" />
+                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
             </androidx.appcompat.widget.LinearLayoutCompat>
         </androidx.appcompat.widget.LinearLayoutCompat>
     </ScrollView>

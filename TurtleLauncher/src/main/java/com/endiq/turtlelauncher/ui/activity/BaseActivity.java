@@ -85,6 +85,9 @@ public abstract class BaseActivity extends AppCompatActivity {
         com.endiq.turtlelauncher.utils.anim.TurtleTransitions.installMotion(getWindow().getDecorView());
         // Frame health for this window: adaptive motion + UI thread priority.
         com.endiq.turtlelauncher.utils.anim.MotionGovernor.onResume();
+        // Traverse the whole window so cards added by pagers, RecyclerViews, AI and mod/download
+        // screens receive the same frosted glass even when they were not in the first layout pass.
+        com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(getWindow().getDecorView());
     }
 
     @Override

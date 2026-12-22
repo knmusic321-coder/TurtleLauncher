@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard Frame Pacing and the liquid-glass sheen.
+"""Guard Frame Pacing and the launcher-wide frosted-glass treatment.
 
 Regressions this keeps out:
 
@@ -59,55 +59,56 @@ require(phone, "FramePacing.targetFps(requireContext())", "the summary showing t
 require(phone, "binding.framePacing.isChecked = AllSettings.framePacing.getValue()",
         "the toggle refresh after a benchmark")
 
-# ── 3. the playground shader is the only Liquid Glass implementation ─────────
-sheen = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidSheen.kt")
-require(sheen, "ValueAnimator.INFINITE", "the optional looping surface sheen")
-require(sheen, "view.overlay.add(sheen)", "the sheen drawn above the surface's children")
-require(sheen, "AllSettings.animation.getValue()", "the animations gate")
-require(sheen, "addRoundRect", "the sheen staying inside the surface's corners")
-
+# ── 3. one frosted-glass implementation, applied through all screen lifecycles ─
 menu = read(main / "net/endiq/launcher/fragments/MainMenuFragment.java")
 require(menu, "LiquidGlass.refresh(binding.getRoot())", "the launcher glass surfaces")
-
 activity = read(main / "net/endiq/launcher/MainActivity.java")
 require(activity, "LiquidGlass.panel(mGameMenuBinding.getRoot())",
         "the in-game menu glass surfaces")
+base_activity = read(main / "com/endiq/turtlelauncher/ui/activity/BaseActivity.java")
+require(base_activity, "LiquidGlass.refresh(getWindow().getDecorView())",
+        "glass applied to every activity window")
 
 glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
-require(glass, "TransitionDrawable", "the cross-fade between original and glass backgrounds")
-require(glass, "LiquidGlassCardDrawable(", "the playground shader adapted to card backgrounds")
-require(glass, "BACKDROP_DOWNSAMPLE", "fixed shader quality without an advanced setting")
-require(glass, "private fun want(view: View): Float?", "rounded cards being converted to glass")
-require(glass, "fun panel(root: View?)", "the in-game menu using the same glass adapter")
-require(glass, "fadeOut(view)", "the switch taking glass off the surface")
-require(glass, "R.id.play_button", "the Play button getting the glass treatment")
+for token, description in (
+    ("private fun wantsGlass(view: View): Float?", "rounded-card detection across all pages"),
+    ("private fun watchForNewCards(root: View)", "new/recycled cards picked up after layout"),
+    ("every rounded launcher card", "shared all-surface behavior"),
+    ("AllSettings.liquidGlassBlur.getValue()", "the user-selected blur strength"),
+    ("downsampleForBlur", "frost blur generated once for the shared wallpaper"),
+    ("fun panel(root: View?)", "the in-game menu using the frosted treatment"),
+    ("restoreTree(root)", "the off switch restoring original surfaces"),
+):
+    require(glass, token, description)
 
-card = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlassCardDrawable.kt")
-require(card, "RuntimeShader(LiquidGlassShader.AGSL)", "the playground AGSL running on each card")
-require(card, "setInputShader(\"uBackdrop\", input)", "the shader sampling the wallpaper crop")
-require(card, "matrix.setRectToRect(src, dst, Matrix.ScaleToFit.FILL)",
-        "the wallpaper crop mapped source-to-card")
-require(card, "override fun onStateChange(state: IntArray)", "the press spring on glass surfaces")
-
-shader = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlassShader.kt")
-for token in ("uniform float uTime", "uniform float uPress", "sdRoundRect", "uBackdrop.eval(p)",
-              "float3 normal", "float spec1", "float fresnel", "float2 faceBend",
-              "float dispersion", "float glossSweep", "float topReflection"):
-    require(shader, token, f"playground shader feature {token}")
+drawable = read(main / "com/endiq/turtlelauncher/utils/anim/FrostedGlassDrawable.kt")
+require(drawable, "canvas.drawBitmap(bitmap, src, boundsRect, imagePaint)",
+        "the actual blurred wallpaper crop sampled behind a card")
+require(drawable, "Color.argb(47, 238, 243, 247)", "a neutral translucent frost instead of saturated bands")
+require(drawable, "LinearGradient", "the restrained frosted highlight")
+require(drawable, "clipPath(clipPath)", "rounded clipping for all card sizes")
 
 settings = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/LiquidGlassSettingsFragment.kt")
 settings_xml = read(res / "layout/settings_fragment_liquid_glass.xml")
-require(settings, "AllSettings.liquidGlass", "the single Liquid Glass setting")
-require(settings, "SwitchSettingsWrapper", "the on/off switch binding")
-require(settings_xml, 'android:id=\"@+id/liquidGlass\"', "the only Liquid Glass control")
-for obsolete in ("Advanced", "Reset", "LiquidGlassDialog", "liquidGlassEdgeIntensity",
-                 "liquidGlassBlurRadius", "liquidGlassReduceTransparency"):
-    if obsolete in settings or obsolete in settings_xml or obsolete in glass:
-        errors.append(f"obsolete advanced Liquid Glass setting remains: {obsolete}")
-if (main / "com/endiq/turtlelauncher/ui/dialog/LiquidGlassDialog.kt").exists():
-    errors.append("the removed advanced Liquid Glass dialog still exists")
-if (main / "com/endiq/turtlelauncher/utils/anim/GlassPaneDrawable.kt").exists():
-    errors.append("the superseded GlassPaneDrawable still exists")
+all_settings = read(main / "com/endiq/turtlelauncher/setting/AllSettings.kt")
+require(all_settings, 'BooleanSettingUnit("liquidGlass", false)', "Liquid Glass disabled by default")
+require(all_settings, 'IntSettingUnit("liquidGlassBlur", 55)', "persisted frosted-glass blur setting")
+require(settings, "SwitchSettingsWrapper", "the on/off switch")
+require(settings, "SeekBarSettingsWrapper", "the single blur-strength slider")
+require(settings, "AllSettings.liquidGlassBlur", "the slider bound to the persisted blur amount")
+require(settings_xml, 'android:id="@+id/liquidGlass"', "the Liquid Glass toggle")
+require(settings_xml, 'android:id="@+id/liquidGlassBlur"', "the blur slider")
+require(settings_xml, 'android:max="100"', "the slider range")
+
+for obsolete in ("LiquidGlassShader.kt", "LiquidGlassCardDrawable.kt", "LiquidSheen.kt",
+                 "GlassPaneDrawable.kt", "LiquidGlassDialog.kt"):
+    if any(p.name == obsolete for p in (main / "com/endiq/turtlelauncher/utils/anim").rglob("*")):
+        errors.append(f"superseded Liquid Glass implementation remains: {obsolete}")
+for layout in ("fragment_ai_chat.xml", "fragment_download_resource.xml", "fragment_versions_list.xml",
+               "fragment_install_game.xml", "fragment_mods.xml"):
+    body = read(res / "layout" / layout)
+    if all(token not in body for token in ("background_card", "background_grid_card", "background_item")):
+        errors.append(f"expected a rounded card surface in {layout}")
 
 # The in-game HUD is back to the v30 single window, hosted in the content view so the game
 # keeps every touch that misses the screenshot button.
@@ -135,4 +136,4 @@ if errors:
         print(f"  - {error}")
     raise SystemExit(1)
 
-print("Frame pacing and liquid glass are wired through launch, Phone Settings and both surfaces.")
+print("Frame pacing and launcher-wide frosted glass checks passed.")
