@@ -1518,11 +1518,11 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v64</string>
-    <string name="whats_new_feature_1">🫧 Liquid Glass refined</string>
-    <string name="whats_new_feature_1_desc">The launcher, Settings and in-game cards now sample the wallpaper correctly through the animated glass shader.</string>
-    <string name="whats_new_feature_2">✨ Cleaner wallpaper refraction</string>
-    <string name="whats_new_feature_2_desc">Fixed stretched color bands by mapping each card\'s wallpaper crop correctly and clamping out-of-bounds samples.</string>
+    <string name="whats_new_version">v65</string>
+    <string name="whats_new_feature_1">🫧 Liquid Glass playground shader</string>
+    <string name="whats_new_feature_1_desc">Animated grid, waves, refraction and soft highlights now bring the standalone playground look to launcher cards.</string>
+    <string name="whats_new_feature_2">✨ One simple control</string>
+    <string name="whats_new_feature_2_desc">Liquid Glass now has only an on/off switch; advanced sliders and reset controls are removed.</string>
     <string name="whats_new_feature_3">🎮 Existing controls preserved</string>
     <string name="whats_new_feature_3_desc">Cards keep their content, taps and animations; Liquid Glass remains optional and off until enabled in Settings.</string>
     <!-- In-game change notice -->
@@ -1960,35 +1960,12 @@
     <string name="setting_appearance_advanced_desc">Shape, spacing, text size, surfaces, contrast and motion</string>
     <string name="new_badge_label">NEW</string>
 
-    <!-- Liquid glass: panes drawn on the device, see utils/anim/GlassPaneDrawable. -->
+    <!-- Liquid glass, rendered with the playground shader. -->
     <string name="settings_row_liquid_glass_title">Liquid glass</string>
-    <string name="settings_row_liquid_glass_desc">Glass that bends the wallpaper, live tuning</string>
+    <string name="settings_row_liquid_glass_desc">Animated glass effect for launcher cards</string>
     <string name="setting_category_liquid_glass">Liquid glass</string>
     <string name="setting_liquid_glass_title">Glass panes</string>
-    <string name="setting_liquid_glass_desc">Draws the launcher cards as panes of glass: the wallpaper behind each pane is blurred and bent at the rim, then tinted so labels stay readable. The switch applies the next time the home screen is shown; nothing restarts.</string>
-    <string name="setting_liquid_glass_advanced_title">Advanced parameters</string>
-    <string name="setting_liquid_glass_advanced_desc">Fifteen values: lens bend and its falloff, edge dispersion, rim and base shade, gloss, rim light, background reflection, blur and tint. The pane sits in its own frame above the list, so scrolling the sliders never hides it.</string>
-    <string name="setting_liquid_glass_reset_title">Reset parameters</string>
-    <string name="setting_liquid_glass_reset_desc">Puts all fifteen values back to their defaults.</string>
-    <string name="setting_liquid_glass_reduce_transparency_title">Reduce transparency</string>
-    <string name="setting_liquid_glass_reduce_transparency_desc">Swaps the lens for an opaque sheet so text keeps 4.5:1 contrast over a busy wallpaper, and skips the per-pixel pass on weak devices.</string>
-    <string name="liquid_glass_summary">Edge %1$s · Blur %2$s · Tint %3$s</string>
-    <string name="liquid_glass_edge_intensity">Edge intensity</string>
-    <string name="liquid_glass_rim_intensity">Rim intensity</string>
-    <string name="liquid_glass_base_intensity">Base intensity</string>
-    <string name="liquid_glass_edge_distance">Edge distance</string>
-    <string name="liquid_glass_rim_distance">Rim distance</string>
-    <string name="liquid_glass_base_distance">Base distance</string>
-    <string name="liquid_glass_corner_boost">Corner boost</string>
-    <string name="liquid_glass_blur_radius">Blur radius</string>
-    <string name="liquid_glass_tint_opacity">Tint opacity</string>
-    <string name="liquid_glass_falloff">Edge falloff</string>
-    <string name="liquid_glass_dispersion">Edge dispersion</string>
-    <string name="liquid_glass_specular">Rim light</string>
-    <string name="liquid_glass_gloss">Gloss</string>
-    <string name="liquid_glass_reflection">Background reflection</string>
-    <string name="liquid_glass_preview">Live preview - the real pane, redrawn as you drag</string>
-    <string name="liquid_glass_source">Source image (what the glass is bending)</string>
+    <string name="setting_liquid_glass_desc">Applies the animated Liquid Glass shader from the playground to launcher cards. Toggle it on or off; the appearance updates as screens refresh.</string>
     <string name="appearance_paused_by_glass">Paused while liquid glass is on</string>
 
     <!-- Layout tuning (group 16): the layout is arranged on the screen itself. -->

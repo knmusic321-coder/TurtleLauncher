@@ -27,8 +27,8 @@ import kotlin.math.max
 /**
  * Liquid glass: the launcher's cards become panes of glass.
  *
- * With Settings -> Liquid glass on, each rounded surface gets the AGSL shader from
- * [LiquidGlassView], adapted as [LiquidGlassCardDrawable] so it paints only the card background,
+ * With Settings -> Liquid glass on, each rounded surface gets the playground AGSL shader from
+ * [LiquidGlassShader], adapted as [LiquidGlassCardDrawable] so it paints only the card background,
  * samples the wallpaper when available, and never intercepts the card's taps. The shader keeps
  * its moving refraction, edge highlights and press spring; older devices use a rounded fallback.
  *
@@ -64,6 +64,9 @@ object LiquidGlass {
     /** The background each surface had before it turned to glass, so off can come back. */
     private val originals = WeakHashMap<View, Drawable>()
     private val panes = WeakHashMap<View, Pane>()
+
+    /** Fixed backdrop quality; visual tuning is built into the shader, not exposed as settings. */
+    private const val BACKDROP_DOWNSAMPLE = 7f
 
     /** The wallpaper, shrunk once: every pane samples this same blurry copy. */
     private var soft: Bitmap? = null
@@ -177,7 +180,7 @@ object LiquidGlass {
             append(':').append(radiusDp)
             append(':').append(view.width).append('x').append(view.height)
             append(':').append(AllSettings.animation.getValue())
-            append(':').append(AllSettings.liquidGlassBlurRadius.getValue())
+            append(':').append(BACKDROP_DOWNSAMPLE)
         }
         val known = panes[view]
         if (known == null || known.key != key) {
@@ -229,10 +232,9 @@ object LiquidGlass {
         // wallpaper is in place and let the retries above pick it up.
         if (bitmap.width < 32 || bitmap.height < 32) return null
         // The shader keeps a modestly downsampled wallpaper for fast per-card sampling.
-        val blur = AllSettings.liquidGlassBlurRadius.getValue()
-        val key = System.identityHashCode(bitmap).toString() + ':' + blur
+        val key = System.identityHashCode(bitmap).toString() + ':' + BACKDROP_DOWNSAMPLE
         val shrunk = soft?.takeIf { key == softKey }
-            ?: blurred(bitmap, blur).also { soft = it; softKey = key }
+            ?: blurred(bitmap, BACKDROP_DOWNSAMPLE).also { soft = it; softKey = key }
         return Paper(view, bitmap, shrunk, key)
     }
 

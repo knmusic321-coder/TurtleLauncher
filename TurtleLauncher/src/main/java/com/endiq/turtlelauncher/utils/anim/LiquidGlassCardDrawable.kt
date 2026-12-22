@@ -16,19 +16,15 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.SystemClock
-import android.view.View
-import com.endiq.turtlelauncher.R
 import kotlin.math.abs
 import kotlin.math.max
 
 /**
- * Per-card version of the shader supplied in LiquidGlassView.java.
+ * Card-background adapter for the standalone playground's AGSL shader.
  *
- * The supplied view is a full-screen animated demo with a draggable pane. Reusing that View as a
- * card would cover its children and steal taps, so this Drawable uses the exact same AGSL shader
- * and maps its rounded pane to the card bounds. On the launcher, the shader samples the wallpaper
- * bitmap; on screens without a sample it keeps the source's animated colour field. Each Drawable
- * is only a background, so the existing view hierarchy, click targets and transitions stay intact.
+ * It paints only the rounded surface and samples the matching wallpaper crop. The view hierarchy,
+ * text, click targets and existing transitions stay untouched; the shader's press spring still
+ * reacts to the owning view's pressed state.
  */
 internal class LiquidGlassCardDrawable(
     context: Context,
@@ -49,7 +45,7 @@ internal class LiquidGlassCardDrawable(
         BitmapShader(it, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
     }
     private val shader: RuntimeShader? = if (Build.VERSION.SDK_INT >= 33) {
-        runCatching { RuntimeShader(LiquidGlassView.AGSL) }.getOrNull()
+        runCatching { RuntimeShader(LiquidGlassShader.AGSL) }.getOrNull()
     } else null
 
     private var alpha = 255
@@ -99,7 +95,6 @@ internal class LiquidGlassCardDrawable(
         runtime.setInputShader("uBackdrop", input)
         runtime.setFloatUniform("uHasBackdrop", if (bitmapShader != null) 1f else 0f)
         runtime.setFloatUniform("uCardMode", 0f)
-        runtime.setFloatUniform("uAccent", if (accent) 1f else 0f)
         runtime.setFloatUniform("uRes", width.toFloat(), height.toFloat())
         runtime.setFloatUniform("uTime", if (animated) (System.nanoTime() - startNs) / 1e9f else 0f)
         runtime.setFloatUniform(

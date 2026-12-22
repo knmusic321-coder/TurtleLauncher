@@ -1453,11 +1453,11 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v64</string>
-    <string name="whats_new_feature_1">🫧 Liquid Glass được tinh chỉnh</string>
-    <string name="whats_new_feature_1_desc">Các thẻ ở sảnh, Cài đặt và menu trong game giờ lấy mẫu hình nền chính xác với shader kính động.</string>
-    <string name="whats_new_feature_2">✨ Khúc xạ hình nền mượt hơn</string>
-    <string name="whats_new_feature_2_desc">Đã sửa các dải màu bị kéo giãn bằng cách ánh xạ đúng vùng hình nền của từng thẻ và giới hạn vùng lấy mẫu.</string>
+    <string name="whats_new_version">v65</string>
+    <string name="whats_new_feature_1">🫧 Shader Liquid Glass từ playground</string>
+    <string name="whats_new_feature_1_desc">Lưới, sóng, khúc xạ và viền sáng động mang giao diện playground độc lập lên các thẻ launcher.</string>
+    <string name="whats_new_feature_2">✨ Điều khiển gọn hơn</string>
+    <string name="whats_new_feature_2_desc">Liquid Glass chỉ còn công tắc bật/tắt; thanh trượt nâng cao và nút đặt lại đã được gỡ bỏ.</string>
     <string name="whats_new_feature_3">🎮 Giữ nguyên thao tác hiện có</string>
     <string name="whats_new_feature_3_desc">Thẻ vẫn giữ nội dung, vùng chạm và hoạt ảnh; Liquid Glass là tùy chọn và mặc định tắt cho đến khi bật trong Cài đặt.</string>
     <!-- Thông báo tính năng khi vào game -->
@@ -1885,35 +1885,12 @@
     <string name="setting_appearance_advanced_desc">Bo góc, khoảng cách, cỡ chữ, bề mặt, độ tương phản và chuyển động</string>
     <string name="new_badge_label">MỚI</string>
 
-    <!-- Liquid glass: các tấm kính vẽ ngay trên máy, xem utils/anim/GlassPaneDrawable. -->
+    <!-- Liquid glass, kết xuất bằng shader từ playground. -->
     <string name="settings_row_liquid_glass_title">Liquid glass</string>
-    <string name="settings_row_liquid_glass_desc">Kính bẻ cong ảnh nền, chỉnh trực tiếp</string>
+    <string name="settings_row_liquid_glass_desc">Hiệu ứng kính động cho các thẻ launcher</string>
     <string name="setting_category_liquid_glass">Liquid glass</string>
     <string name="setting_liquid_glass_title">Tấm kính</string>
-    <string name="setting_liquid_glass_desc">Vẽ các thẻ của launcher thành tấm kính: ảnh nền phía sau mỗi tấm được làm mờ và bẻ cong ở mép, rồi phủ lớp màu để chữ vẫn đọc được. Công tắc có hiệu lực ngay lần sau khi mở lại màn hình chính, không phải khởi động lại.</string>
-    <string name="setting_liquid_glass_advanced_title">Thông số nâng cao</string>
-    <string name="setting_liquid_glass_advanced_desc">Mười lăm giá trị: độ bẻ cong thấu kính và độ loang, tán sắc ở mép, viền và đáy, ánh bóng, sáng viền, phản xạ nền, độ mờ và độ phủ màu. Khung xem trước nằm riêng phía trên danh sách nên kéo thanh trượt không che mất.</string>
-    <string name="setting_liquid_glass_reset_title">Đặt lại thông số</string>
-    <string name="setting_liquid_glass_reset_desc">Đưa cả mười lăm giá trị về mặc định.</string>
-    <string name="setting_liquid_glass_reduce_transparency_title">Giảm độ trong suốt</string>
-    <string name="setting_liquid_glass_reduce_transparency_desc">Thay thấu kính bằng tấm mờ đặc để chữ giữ độ tương phản 4.5:1 trên nền rực rỡ, và bỏ qua bước vẽ từng điểm trên máy yếu.</string>
-    <string name="liquid_glass_summary">Mép %1$s · Mờ %2$s · Màu %3$s</string>
-    <string name="liquid_glass_edge_intensity">Cường độ mép</string>
-    <string name="liquid_glass_rim_intensity">Cường độ viền</string>
-    <string name="liquid_glass_base_intensity">Cường độ đáy</string>
-    <string name="liquid_glass_edge_distance">Khoảng loang ở mép</string>
-    <string name="liquid_glass_rim_distance">Khoảng loang ở viền</string>
-    <string name="liquid_glass_base_distance">Khoảng loang ở đáy</string>
-    <string name="liquid_glass_corner_boost">Sáng ở góc</string>
-    <string name="liquid_glass_blur_radius">Bán kính mờ</string>
-    <string name="liquid_glass_tint_opacity">Độ phủ màu</string>
-    <string name="liquid_glass_falloff">Độ loang ở mép</string>
-    <string name="liquid_glass_dispersion">Tán sắc ở mép</string>
-    <string name="liquid_glass_specular">Sáng viền</string>
-    <string name="liquid_glass_gloss">Ánh bóng</string>
-    <string name="liquid_glass_reflection">Phản xạ nền</string>
-    <string name="liquid_glass_preview">Xem trước trực tiếp - đúng tấm kính thật, đổi ngay khi kéo</string>
-    <string name="liquid_glass_source">Ảnh gốc (thứ mà tấm kính đang bẻ cong)</string>
+    <string name="setting_liquid_glass_desc">Áp dụng shader Liquid Glass động từ playground cho các thẻ launcher. Bật hoặc tắt bằng công tắc; giao diện cập nhật khi màn hình được làm mới.</string>
     <string name="appearance_paused_by_glass">Tạm dừng khi bật liquid glass</string>
 
     <!-- Tùy chỉnh bố cục (nhóm 16): chỉnh ngay trên màn hình. -->

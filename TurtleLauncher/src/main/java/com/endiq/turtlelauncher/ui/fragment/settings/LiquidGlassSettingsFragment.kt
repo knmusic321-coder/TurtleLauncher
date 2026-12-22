@@ -4,23 +4,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.FragmentActivity
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentLiquidGlassBinding
 import com.endiq.turtlelauncher.feature.update.NewFeatures
 import com.endiq.turtlelauncher.setting.AllSettings
-import com.endiq.turtlelauncher.ui.dialog.LiquidGlassDialog
-import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.BaseSettingsWrapper
 import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.SwitchSettingsWrapper
 import com.endiq.turtlelauncher.utils.ZHTools
 
-/**
- * Liquid glass: the panes the launcher draws natively, and their parameters.
- *
- * The switch is read when the home screen is refreshed, so it takes effect without closing the
- * launcher - no reboot tip, no kill. The parameters are read the same way, so the panes are
- * rebuilt with the new values the next time the screen is shown.
- */
+/** Settings for enabling or disabling the launcher's Liquid Glass surfaces. */
 class LiquidGlassSettingsFragment : AbstractSettingsFragment(
     R.layout.settings_fragment_liquid_glass, SettingCategory.LIQUID_GLASS
 ) {
@@ -40,32 +31,19 @@ class LiquidGlassSettingsFragment : AbstractSettingsFragment(
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val context = requireContext()
         binding.subSettingsBackButton.setOnClickListener {
             ZHTools.onBackPressed(requireActivity())
         }
 
         SwitchSettingsWrapper(
-            context,
+            requireContext(),
             AllSettings.liquidGlass,
             binding.liquidGlassLayout,
             binding.liquidGlass
-        ).apply {
-            setOnCheckedChangeListener { _, _, save ->
-                save.onSave()
-                NewFeatures.markSeen("liquid_glass")
-            }
+        ).setOnCheckedChangeListener { _, _, save ->
+            save.onSave()
+            NewFeatures.markSeen("liquid_glass")
         }
         NewFeatures.bind(binding.liquidGlassBadge, "liquid_glass")
-
-        BaseSettingsWrapper(context, binding.liquidGlassAdvancedLayout) {
-            (activity as? FragmentActivity)?.let { host -> LiquidGlassDialog.show(host) }
-        }
-        binding.liquidGlassAdvancedValue.text = LiquidGlassDialog.summary(context)
-
-        BaseSettingsWrapper(context, binding.liquidGlassResetLayout) {
-            LiquidGlassDialog.reset()
-            binding.liquidGlassAdvancedValue.text = LiquidGlassDialog.summary(context)
-        }
     }
 }
