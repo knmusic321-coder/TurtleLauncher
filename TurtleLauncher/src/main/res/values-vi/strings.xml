@@ -1890,7 +1890,7 @@
     <string name="settings_row_liquid_glass_desc">Kính mờ trên các thẻ bo góc của launcher</string>
     <string name="setting_category_liquid_glass">Liquid glass</string>
     <string name="setting_liquid_glass_title">Tấm kính</string>
-    <string name="setting_liquid_glass_desc">Dùng bề mặt kính mờ dịu trên các thẻ bo góc trong launcher. Mức làm mờ bên dưới áp dụng toàn bộ, kể cả menu trong game.</string>
+    <string name="setting_liquid_glass_desc">Dùng kính khúc xạ trên thẻ bo góc trong launcher và menu trong game. Các hiệu ứng giao diện khác sẽ tạm dừng khi bật; chuyển trang vẫn hoạt động.</string>
     <string name="setting_liquid_glass_blur_title">Độ mờ của kính</string>
     <string name="setting_liquid_glass_blur_desc">Điều chỉnh mức làm nhòe hình nền phía sau mọi thẻ kính.</string>
     <string name="appearance_paused_by_glass">Tạm dừng khi bật liquid glass</string>

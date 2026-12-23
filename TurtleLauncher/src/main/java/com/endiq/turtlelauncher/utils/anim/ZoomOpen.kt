@@ -15,12 +15,17 @@ import com.endiq.turtlelauncher.utils.ZHTools
 object ZoomOpen {
     @JvmStatic
     fun open(fragment: Fragment, source: View, target: Class<out Fragment>, tag: String?, bundle: Bundle?) {
-        if (!TurtleTransitions.isEnabled()) {
+        if (!TurtleTransitions.isPageTransitionEnabled()) {
             ZHTools.swapFragmentWithAnim(fragment, target, tag, bundle)
             return
         }
         if (MatchedTransition.begin(fragment, source)) {
             ZHTools.swapFragmentWithMorph(fragment, target, tag, bundle)
+            return
+        }
+        // Liquid Glass suppresses the tapped-tile lift, but still permits the page transition.
+        if (com.endiq.turtlelauncher.setting.AllSettings.liquidGlass.getValue()) {
+            ZHTools.swapFragmentWithZoom(fragment, target, tag, bundle)
             return
         }
         source.animate().cancel()

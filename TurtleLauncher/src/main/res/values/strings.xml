@@ -1965,7 +1965,7 @@
     <string name="settings_row_liquid_glass_desc">Frosted glass across rounded launcher cards</string>
     <string name="setting_category_liquid_glass">Liquid glass</string>
     <string name="setting_liquid_glass_title">Glass panes</string>
-    <string name="setting_liquid_glass_desc">Use a soft frosted surface across rounded launcher cards. The blur strength below applies everywhere, including the in-game menu.</string>
+    <string name="setting_liquid_glass_desc">Use refractive glass across rounded launcher cards and the in-game menu. Other UI effects are paused while enabled; page transitions remain available.</string>
     <string name="setting_liquid_glass_blur_title">Glass blur strength</string>
     <string name="setting_liquid_glass_blur_desc">Adjust how strongly the background behind every glass card is diffused.</string>
     <string name="appearance_paused_by_glass">Paused while liquid glass is on</string>

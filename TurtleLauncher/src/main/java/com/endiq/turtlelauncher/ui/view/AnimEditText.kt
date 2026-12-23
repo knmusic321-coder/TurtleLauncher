@@ -10,6 +10,7 @@ import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.ui.miuix.MiuixSquircle
 import com.endiq.turtlelauncher.ui.miuix.MiuixSquircleDrawable
 import com.endiq.turtlelauncher.ui.miuix.MiuixTheme
+import com.endiq.turtlelauncher.utils.anim.LiquidGlass
 import kotlin.math.roundToInt
 
 /**
@@ -87,6 +88,11 @@ class AnimEditText @JvmOverloads constructor(
         borderAnimator?.cancel()
         val startWidth = drawable.strokeWidth
         val targetWidth = if (focused) maxStrokeWidthPx else 0f
+        if (LiquidGlass.effectsSuppressed()) {
+            borderAnimator?.cancel()
+            drawable.strokeWidth = targetWidth
+            return
+        }
         if (startWidth == targetWidth) return
         borderAnimator = ValueAnimator.ofFloat(startWidth, targetWidth).apply {
             duration = 150L

@@ -70,29 +70,33 @@ require(base_activity, "LiquidGlass.refresh(getWindow().getDecorView())",
         "glass applied to every activity window")
 
 glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
+overlay = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlassComposeOverlay.kt")
+renderer = read(main / "com/endiq/turtlelauncher/utils/anim/Api33LiquidGlassRenderer.kt")
 for token, description in (
-    ("private fun wantsGlass(view: View): Float?", "rounded-card detection across all pages"),
-    ("private fun watchForNewCards(root: View)", "new/recycled cards picked up after layout"),
-    ("every rounded launcher card", "shared all-surface behavior"),
-    ("AllSettings.liquidGlassBlur.getValue()", "the user-selected blur strength"),
-    ("downsampleForBlur", "frost blur generated once for the shared wallpaper"),
-    ("fun panel(root: View?)", "the in-game menu using the frosted treatment"),
-    ("restoreTree(root)", "the off switch restoring original surfaces"),
+    ("fun effectsSuppressed(): Boolean", "the effect gate used by local UI motion"),
+    ("fun panel(root: View?)", "the in-game menu using the shared glass treatment"),
+    ("current?.dispose()", "the off switch restoring original surfaces"),
 ):
     require(glass, token, description)
-
-drawable = read(main / "com/endiq/turtlelauncher/utils/anim/FrostedGlassDrawable.kt")
-require(drawable, "canvas.drawBitmap(bitmap, src, boundsRect, imagePaint)",
-        "the actual blurred wallpaper crop sampled behind a card")
-require(drawable, "Color.argb(22, 238, 243, 247)", "the reduced neutral frost tint")
-require(drawable, "Color.argb(58, 17, 23, 28)", "the charcoal veil preventing bright wallpaper from washing cards white")
-require(drawable, "Color.alpha(frostPaint.color) * drawableAlpha / 255", "drawable alpha preserving the frost tint transparency")
-require(drawable, "Color.alpha(shadePaint.color) * drawableAlpha / 255", "drawable alpha preserving the dark veil transparency")
-require(drawable, "LinearGradient", "the restrained frosted highlight")
-require(glass, "drawable.cornerRadii?.maxOrNull()", "cards with non-uniform rounded corners being detected")
-require(glass, "drawable.stateCount", "selector cards being detected in every state")
-require(glass, "roundedViewOutline(view)", "custom rounded cards being detected from their outline")
-require(drawable, "clipPath(clipPath)", "rounded clipping for all card sizes")
+for token, description in (
+    ("private fun wantsGlass(view: View): Float?", "rounded-card detection across pages"),
+    ("private fun collectSurfaces(view: View, output: MutableList<GlassSurface>)", "new/recycled cards picked up on refresh"),
+    ("AllSettings.liquidGlassBlur.getValue()", "the user-selected blur strength"),
+    ("MAX_SNAPSHOT_DIMENSION", "bounded screenshot capture for the shared backdrop"),
+    ("restoreOriginals()", "the off switch restoring card backgrounds"),
+    ("drawable.cornerRadii?.maxOrNull()", "cards with non-uniform rounded corners"),
+    ("drawable.stateCount", "selector cards detected in every state"),
+    ("roundedViewOutline(view)", "custom rounded cards detected from their outline"),
+):
+    require(overlay, token, description)
+require(renderer, "RuntimeShader(AGSL)", "the API 33+ AGSL glass renderer")
+require(renderer, "uRefraction", "screen-space edge refraction")
+require(renderer, "uBackdrop.eval", "the real Activity backdrop sampled by the shader")
+require(overlay, "canvas.drawBitmap(backdropImage, source, rect, imagePaint)",
+        "the API 26-32 screenshot-backed fallback")
+require(overlay, "softenedBackdrop", "the minSdk-compatible softened screenshot fallback")
+require(overlay, "Color.argb(58, 17, 23, 28)", "the neutral charcoal glass veil")
+require(overlay, "Color.argb(24, 238, 243, 247)", "the subtle neutral frost tint")
 
 settings = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/LiquidGlassSettingsFragment.kt")
 settings_xml = read(res / "layout/settings_fragment_liquid_glass.xml")
@@ -127,6 +131,13 @@ if "LayoutTuning" in wrapper:
 # With the glass on, the launcher's own appearance knobs must stop reaching the screen.
 require(read(main / "com/endiq/turtlelauncher/feature/theme/Appearance.kt"), "paneOwnsTheLook",
         "the launcher appearance knobs pausing while the glass is on")
+transitions = read(main / "com/endiq/turtlelauncher/utils/anim/TurtleTransitions.kt")
+require(transitions, "pageMotionAllowed() && !AllSettings.liquidGlass.getValue()",
+        "non-page animations paused while glass is enabled")
+require(transitions, "fun isPageTransitionEnabled(): Boolean = pageMotionAllowed()",
+        "page transitions remaining available while glass is enabled")
+require(read(main / "com/endiq/turtlelauncher/ui/miuix/MiuixSpring.kt"),
+        "if (LiquidGlass.effectsSuppressed())", "control spring effects paused while glass is enabled")
 
 # ── 4. the description matches what the switch does ──────────────────────────
 english = read(res / "values/strings.xml")
