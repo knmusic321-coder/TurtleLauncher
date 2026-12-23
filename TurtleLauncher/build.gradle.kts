@@ -11,7 +11,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.kapt")
-    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.10"
 }
 
 // A GitHub chat-sync token used to be read here and written into InfoDistributor, i.e. into the
