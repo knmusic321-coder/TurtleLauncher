@@ -84,8 +84,14 @@ for token, description in (
 drawable = read(main / "com/endiq/turtlelauncher/utils/anim/FrostedGlassDrawable.kt")
 require(drawable, "canvas.drawBitmap(bitmap, src, boundsRect, imagePaint)",
         "the actual blurred wallpaper crop sampled behind a card")
-require(drawable, "Color.argb(47, 238, 243, 247)", "a neutral translucent frost instead of saturated bands")
+require(drawable, "Color.argb(22, 238, 243, 247)", "the reduced neutral frost tint")
+require(drawable, "Color.argb(58, 17, 23, 28)", "the charcoal veil preventing bright wallpaper from washing cards white")
+require(drawable, "Color.alpha(frostPaint.color) * drawableAlpha / 255", "drawable alpha preserving the frost tint transparency")
+require(drawable, "Color.alpha(shadePaint.color) * drawableAlpha / 255", "drawable alpha preserving the dark veil transparency")
 require(drawable, "LinearGradient", "the restrained frosted highlight")
+require(glass, "drawable.cornerRadii?.maxOrNull()", "cards with non-uniform rounded corners being detected")
+require(glass, "drawable.stateCount", "selector cards being detected in every state")
+require(glass, "roundedViewOutline(view)", "custom rounded cards being detected from their outline")
 require(drawable, "clipPath(clipPath)", "rounded clipping for all card sizes")
 
 settings = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/LiquidGlassSettingsFragment.kt")

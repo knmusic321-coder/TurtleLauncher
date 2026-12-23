@@ -34,11 +34,16 @@ internal class FrostedGlassDrawable(
     private var height = -1
 
     private val imagePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    // Cloudy wallpapers were washing the cards almost white. A quiet charcoal veil keeps the
+    // sampled image visible while preserving contrast for the launcher's light text and icons.
+    private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(58, 17, 23, 28)
+    }
     private val frostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(47, 238, 243, 247)
+        color = Color.argb(22, 238, 243, 247)
     }
     private val fallbackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(190, 37, 46, 54)
+        color = Color.argb(166, 25, 33, 39)
     }
     private val lightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -61,9 +66,13 @@ internal class FrostedGlassDrawable(
         val bitmap = backdrop?.takeUnless { it.isRecycled }
         if (bitmap != null) {
             val src = clippedSource(bitmap)
-            if (src != null) canvas.drawBitmap(bitmap, src, boundsRect, imagePaint)
-            else canvas.drawRect(boundsRect, fallbackPaint)
-            canvas.drawRoundRect(boundsRect, radius, radius, frostPaint)
+            if (src != null) {
+                canvas.drawBitmap(bitmap, src, boundsRect, imagePaint)
+                canvas.drawRoundRect(boundsRect, radius, radius, shadePaint)
+                canvas.drawRoundRect(boundsRect, radius, radius, frostPaint)
+            } else {
+                canvas.drawRoundRect(boundsRect, radius, radius, fallbackPaint)
+            }
         } else {
             canvas.drawRoundRect(boundsRect, radius, radius, fallbackPaint)
         }
@@ -86,7 +95,7 @@ internal class FrostedGlassDrawable(
             radius.coerceIn(0f, minOf(w, h) / 2f), Path.Direction.CW)
         lightPaint.shader = LinearGradient(
             0f, 0f, 0f, h.toFloat(),
-            intArrayOf(0x25FFFFFF, 0x08FFFFFF, 0x1AFFFFFF),
+            intArrayOf(0x16FFFFFF, 0x05FFFFFF, 0x0DFFFFFF),
             floatArrayOf(0f, 0.48f, 1f),
             Shader.TileMode.CLAMP
         )
@@ -104,10 +113,13 @@ internal class FrostedGlassDrawable(
 
     private fun applyAlphaAndFilter() {
         imagePaint.alpha = drawableAlpha
-        frostPaint.alpha = drawableAlpha
-        fallbackPaint.alpha = drawableAlpha
+        // Paint.alpha replaces (rather than multiplies) the color's own alpha. Preserve each
+        // layer's designed translucency, then apply Drawable alpha as a second multiplier.
+        shadePaint.alpha = Color.alpha(shadePaint.color) * drawableAlpha / 255
+        frostPaint.alpha = Color.alpha(frostPaint.color) * drawableAlpha / 255
+        fallbackPaint.alpha = Color.alpha(fallbackPaint.color) * drawableAlpha / 255
         lightPaint.alpha = drawableAlpha
-        rimPaint.alpha = drawableAlpha
+        rimPaint.alpha = Color.alpha(rimPaint.color) * drawableAlpha / 255
         imagePaint.colorFilter = colorFilter
         frostPaint.colorFilter = colorFilter
         fallbackPaint.colorFilter = colorFilter

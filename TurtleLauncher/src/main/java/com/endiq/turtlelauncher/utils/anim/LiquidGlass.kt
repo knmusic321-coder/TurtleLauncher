@@ -41,8 +41,8 @@ object LiquidGlass {
         R.id.menu_island to 22f
     )
 
-    private const val MIN_WIDTH_DP = 56f
-    private const val MIN_HEIGHT_DP = 26f
+    private const val MIN_WIDTH_DP = 40f
+    private const val MIN_HEIGHT_DP = 20f
     private const val RETRY_DELAY_MS = 250L
     private const val LAYOUT_REFRESH_DELAY_MS = 180L
 
@@ -140,17 +140,24 @@ object LiquidGlass {
         forcedSurfaces[view.id]?.let { return it }
         if (view.width < MIN_WIDTH_DP * density || view.height < MIN_HEIGHT_DP * density) return null
         val original = originals[view] ?: view.background
-        val radius = roundedRadius(original) ?: return null
+        val radius = roundedRadius(original) ?: roundedViewOutline(view) ?: return null
         return radius.takeIf { it >= 8f * density }?.div(density)
     }
 
+    /** Read every drawable state, not just the currently selected state of a selector. */
     private fun roundedRadius(drawable: Drawable?): Float? {
         if (drawable == null) return null
         val direct = when (drawable) {
-            is GradientDrawable -> drawable.cornerRadius.takeIf { it > 0f }
-            is RippleDrawable -> runCatching { roundedRadius(drawable.getDrawable(0)) }.getOrNull()
-            is StateListDrawable -> roundedRadius(drawable.current)
-            is TransitionDrawable -> runCatching { roundedRadius(drawable.getDrawable(0)) }.getOrNull()
+            is GradientDrawable -> {
+                val uniform = drawable.cornerRadius
+                if (uniform > 0f) uniform else drawable.cornerRadii?.maxOrNull()?.takeIf { it > 0f }
+            }
+            is RippleDrawable -> (0 until drawable.numberOfLayers)
+                .mapNotNull { roundedRadius(drawable.getDrawable(it)) }
+                .maxOrNull()
+            is StateListDrawable -> (0 until drawable.stateCount)
+                .mapNotNull { roundedRadius(drawable.getStateDrawable(it)) }
+                .maxOrNull()
             is InsetDrawable -> roundedRadius(drawable.drawable)
             is LayerDrawable -> (0 until drawable.numberOfLayers)
                 .mapNotNull { roundedRadius(drawable.getDrawable(it)) }
@@ -164,6 +171,13 @@ object LiquidGlass {
             outline.radius.takeIf { it > 0f }
         }.getOrNull()
     }
+
+    /** Some Material/custom cards expose their rounded shape through the View outline only. */
+    private fun roundedViewOutline(view: View): Float? = runCatching {
+        val outline = Outline()
+        view.outlineProvider.getOutline(view, outline)
+        outline.radius.takeIf { it > 0f }
+    }.getOrNull()
 
     private fun apply(view: View, radiusDp: Float, paper: Paper?) {
         val radiusPx = radiusDp * view.resources.displayMetrics.density
@@ -234,7 +248,7 @@ object LiquidGlass {
     /** Pyramid-style down/up-sampling provides a real frosted blur without an expensive per-card pass. */
     private fun downsampleForBlur(bitmap: Bitmap, intensity: Int): Bitmap {
         if (intensity <= 0) return bitmap
-        val factor = 1f + intensity / 100f * 9f
+        val factor = 1f + intensity / 100f * 15f
         val width = (bitmap.width / factor).toInt().coerceIn(1, bitmap.width)
         val height = (bitmap.height / factor).toInt().coerceIn(1, bitmap.height)
         return Bitmap.createScaledBitmap(bitmap, width, height, true)
