@@ -73,7 +73,8 @@ internal data class GlassParameters(
 internal class LiquidGlassComposeOverlay(
     context: Context,
     private val contentRoot: ViewGroup
-) : ComposeView(context) {
+) : FrameLayout(context) {
+    private val composeView = ComposeView(context)
     private val originalBackgrounds = WeakHashMap<View, Drawable?>()
     private val clearedBackgrounds = WeakHashMap<View, Drawable>()
     private var surfaces by mutableStateOf<List<GlassSurface>>(emptyList())
@@ -101,8 +102,15 @@ internal class LiquidGlassComposeOverlay(
         isClickable = false
         isFocusable = false
         setBackgroundColor(Color.TRANSPARENT)
-        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        setContent {
+        addView(
+            composeView,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        composeView.setContent {
             LiquidGlassCanvas(surfaces, backdrop, parameters, frameVersion)
         }
     }
