@@ -102,13 +102,20 @@ settings = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/LiquidGlas
 settings_xml = read(res / "layout/settings_fragment_liquid_glass.xml")
 all_settings = read(main / "com/endiq/turtlelauncher/setting/AllSettings.kt")
 require(all_settings, 'BooleanSettingUnit("liquidGlass", false)', "Liquid Glass disabled by default")
-require(all_settings, 'IntSettingUnit("liquidGlassBlur", 55)', "persisted frosted-glass blur setting")
+require(all_settings, 'IntSettingUnit("liquidGlassBlur", 15)', "persisted blur radius in tenths of dp")
+require(all_settings, 'IntSettingUnit("liquidGlassSaturation", 100)', "persisted saturation control")
+require(all_settings, 'IntSettingUnit("liquidGlassRefraction", 120)', "persisted refraction control")
+require(all_settings, 'IntSettingUnit("liquidGlassCornerRadius", 32)', "persisted corner-radius control")
+require(all_settings, 'IntSettingUnit("liquidGlassTint", 12)', "persisted opacity control")
+require(all_settings, 'IntSettingUnit("liquidGlassRim", 70)', "persisted rim-light control")
 require(settings, "SwitchSettingsWrapper", "the on/off switch")
-require(settings, "SeekBarSettingsWrapper", "the single blur-strength slider")
-require(settings, "AllSettings.liquidGlassBlur", "the slider bound to the persisted blur amount")
+require(settings, "private fun bindSlider(", "the shared six-control slider binder")
+for name, maximum in (("Blur", 150), ("Saturation", 200), ("Refraction", 120),
+                      ("CornerRadius", 120), ("Tint", 50), ("Rim", 100)):
+    require(settings_xml, f'android:id="@+id/liquidGlass{name if name != "Blur" else "Blur"}"',
+            f"the {name} slider")
+    require(settings_xml, f'android:max="{maximum}"', f"the {name} slider range")
 require(settings_xml, 'android:id="@+id/liquidGlass"', "the Liquid Glass toggle")
-require(settings_xml, 'android:id="@+id/liquidGlassBlur"', "the blur slider")
-require(settings_xml, 'android:max="100"', "the slider range")
 
 for obsolete in ("LiquidGlassShader.kt", "LiquidGlassCardDrawable.kt", "LiquidSheen.kt",
                  "GlassPaneDrawable.kt", "LiquidGlassDialog.kt"):

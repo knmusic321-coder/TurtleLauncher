@@ -260,9 +260,9 @@ internal class LiquidGlassComposeOverlay(
     }
 
     private fun readParameters() = GlassParameters(
-        blurRadius = AllSettings.liquidGlassBlur.getValue().coerceIn(0, 100) * 0.18f,
+        blurRadius = AllSettings.liquidGlassBlur.getValue().coerceIn(0, 150) / 10f,
         refraction = AllSettings.liquidGlassRefraction.getValue().coerceIn(0, 120).toFloat(),
-        saturation = AllSettings.liquidGlassSaturation.getValue().coerceIn(100, 300) / 100f,
+        saturation = AllSettings.liquidGlassSaturation.getValue().coerceIn(0, 200) / 100f,
         tintAlpha = AllSettings.liquidGlassTint.getValue().coerceIn(0, 50) / 100f,
         rim = AllSettings.liquidGlassRim.getValue().coerceIn(0, 100) / 100f,
         cornerRadiusDp = AllSettings.liquidGlassCornerRadius.getValue().coerceIn(0, 120).toFloat()

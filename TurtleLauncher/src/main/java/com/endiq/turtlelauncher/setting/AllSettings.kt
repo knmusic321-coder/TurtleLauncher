@@ -331,13 +331,13 @@ class AllSettings {
         // ── Liquid glass (Settings -> Liquid glass) ─────────────────────────────
         /** Replaces rounded app surfaces with the optional frosted-glass treatment. */
         @JvmStatic val liquidGlass              = BooleanSettingUnit("liquidGlass", false)
-        /** Blur strength in percent for the shared glass backdrop. */
-        @JvmStatic val liquidGlassBlur          = IntSettingUnit("liquidGlassBlur", 55)
-        /** Edge refraction strength used by the shared AGSL glass shader. */
-        @JvmStatic val liquidGlassRefraction    = IntSettingUnit("liquidGlassRefraction", 40)
+        /** Blur radius in tenths of a dp, matching the settings slider's 0.0..15.0 range. */
+        @JvmStatic val liquidGlassBlur          = IntSettingUnit("liquidGlassBlur", 15)
+        /** Edge refraction strength used by the shared AGSL glass shader (0..120). */
+        @JvmStatic val liquidGlassRefraction    = IntSettingUnit("liquidGlassRefraction", 120)
         /** Saturation multiplier in percent (100 is unchanged). */
-        @JvmStatic val liquidGlassSaturation    = IntSettingUnit("liquidGlassSaturation", 180)
-        /** White tint opacity in percent, clamped to 0..50. */
+        @JvmStatic val liquidGlassSaturation    = IntSettingUnit("liquidGlassSaturation", 100)
+        /** Glass fill opacity in hundredths (12 means 0.12). */
         @JvmStatic val liquidGlassTint          = IntSettingUnit("liquidGlassTint", 12)
         /** Edge reflection intensity in percent. */
         @JvmStatic val liquidGlassRim           = IntSettingUnit("liquidGlassRim", 70)
