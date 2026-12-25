@@ -71,8 +71,8 @@ object GameTweaks {
 
     /** Call once before the game reads options.txt - next to Dark Mode. */
     @JvmStatic
-    fun applyOnLaunch(context: Context) {
-        runCatching { applyOptions() }.onFailure { Logging.e(TAG, "Could not apply game options", it) }
+    fun applyOnLaunch(context: Context, mcVersionId: String = "") {
+        runCatching { applyOptions(mcVersionId) }.onFailure { Logging.e(TAG, "Could not apply game options", it) }
         for (pack in PACKS) {
             runCatching { applyPack(context, pack) }
                 .onFailure { Logging.e(TAG, "Could not apply ${pack.asset}", it) }
@@ -81,7 +81,7 @@ object GameTweaks {
 
     // ── options.txt ──────────────────────────────────────────────────────────
 
-    private fun applyOptions() {
+    private fun applyOptions(mcVersionId: String) {
         val gameDir = MCOptions.getGameDir()
         val options = File(gameDir, "options.txt")
         if (!options.isFile) return
@@ -98,14 +98,21 @@ object GameTweaks {
         val edits = linkedMapOf<String, String?>()
         for (tweak in OPTIONS) {
             val applied = state.getProperty(tweak.option + APPLIED)
+            val currentApplied = if (tweak.option == "particles") {
+                com.endiq.turtlelauncher.launch.MinecraftOptionsSanitizer.lowParticlesValue(mcVersionId)
+            } else tweak.on
             if (tweak.unit.getValue()) {
                 // Remember the user's own value once, before the first write.
                 if (!state.containsKey(tweak.option)) {
                     state.setProperty(tweak.option, values[tweak.option] ?: ABSENT)
                 }
-                state.setProperty(tweak.option + APPLIED, tweak.on)
-                edits[tweak.option] = tweak.on
-            } else if (applied != null && values[tweak.option] == applied) {
+                state.setProperty(tweak.option + APPLIED, currentApplied)
+                edits[tweak.option] = currentApplied
+            } else if (applied != null && (
+                    values[tweak.option] == applied ||
+                        (tweak.option == "particles" && values[tweak.option] in setOf("minimal", "2") &&
+                            applied in setOf("minimal", "2"))
+                    )) {
                 // Restore only a value we wrote: a change made in game is kept.
                 edits[tweak.option] = state.getProperty(tweak.option)?.takeUnless { it == ABSENT }
                 state.remove(tweak.option + APPLIED)

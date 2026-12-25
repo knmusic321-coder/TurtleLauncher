@@ -137,7 +137,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // Reconcile Dark Mode with the saved preference before the game reads options.txt.
         DarkModeManager.INSTANCE.applyOnLaunch(this);
         // Game tweaks (options.txt keys and their resource packs), also before the game reads it.
-        com.endiq.turtlelauncher.feature.GameTweaks.INSTANCE.applyOnLaunch(this);
+        com.endiq.turtlelauncher.feature.GameTweaks.INSTANCE.applyOnLaunch(this, minecraftVersion.getVersionName());
         if (AllSettings.getAutoSetGameLanguage().getValue()) {
             ProfileLanguageSelector.setGameLanguage(minecraftVersion, AllSettings.getGameLanguageOverridden().getValue());
         }
