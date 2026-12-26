@@ -33,8 +33,8 @@ checks = {
     "vibrancy and PLUS highlight are present": "ColorMatrixSaturation.VIBRANT" in drawable and "BlendMode.PLUS" in renderer,
     "GPU switch is API-gated with a user-facing reason": "Build.VERSION.SDK_INT < 33" in fragment and "setting_liquid_glass_gpu_requires_api33" in fragment,
     "Settings expose the GPU toggle": 'android:id="@+id/liquidGlassGpu"' in layout,
-    "Compose code/dependencies have been removed from this feature": all(token not in overlay + gradle for token in (
-        "androidx.compose", "ComposeView", "compose = true")),
+    "previous native overlay stays separate while the Compose core is enabled":
+        "ComposeView" not in overlay and "compose = true" in gradle and "androidx.compose.material3:material3" in gradle,
     "workflow runs the GPU regression guard with the full check suite": "for CHECK in tests/check_*.py" in workflow,
 }
 

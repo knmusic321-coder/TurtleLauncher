@@ -1453,13 +1453,13 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v69</string>
-    <string name="whats_new_feature_1">🫧 Kết xuất Liquid Glass bằng View gốc</string>
-    <string name="whats_new_feature_1_desc">Liquid Glass nay dùng Android View và Canvas; lớp vẽ Compose cũ đã được gỡ bỏ.</string>
-    <string name="whats_new_feature_2">✨ Khúc xạ GPU tùy chọn</string>
-    <string name="whats_new_feature_2_desc">Trên Android 13 trở lên, có thể bật shader thấu kính AGSL kiểu Backdrop trong Cài đặt Liquid Glass. Mặc định tính năng này tắt.</string>
-    <string name="whats_new_feature_3">🎮 Dự phòng CPU, kiểu kính cố định</string>
-    <string name="whats_new_feature_3_desc">Tắt khúc xạ GPU hoặc dùng Android 12 trở xuống để chạy kiểu kính CPU tích hợp. Các thanh trượt tùy chỉnh kính đã bị gỡ bỏ.</string>
+    <string name="whats_new_version">v70</string>
+    <string name="whats_new_feature_1">🫧 Lõi kết xuất Liquid Glass</string>
+    <string name="whats_new_feature_1_desc">Modifier Compose hỗ trợ backdrop dùng chung, pane theo hình dạng và các đường làm mờ theo mức chất lượng, chưa đổi màn hình XML hiện tại.</string>
+    <string name="whats_new_feature_2">✨ Chất lượng thích ứng và cảm biến nghiêng</string>
+    <string name="whats_new_feature_2_desc">Lõi đề xuất chất lượng theo phiên bản Android, RAM và tần số màn hình; kính chất lượng cao có thể dùng cảm biến nghiêng cho vùng phản sáng.</string>
+    <string name="whats_new_feature_3">🎮 Dự phòng theo tình trạng khung hình</string>
+    <string name="whats_new_feature_3_desc">Chế độ tự động có thể hạ hiệu ứng sau khi khung hình chậm liên tục. Việc ghép vào giao diện và các thành phần trực quan sẽ làm ở bước sau.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>

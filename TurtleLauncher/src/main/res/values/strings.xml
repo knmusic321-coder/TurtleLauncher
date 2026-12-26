@@ -1518,13 +1518,13 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v69</string>
-    <string name="whats_new_feature_1">🫧 Native Liquid Glass renderer</string>
-    <string name="whats_new_feature_1_desc">Liquid Glass now uses Android Views and Canvas, with the old Compose drawing layer removed.</string>
-    <string name="whats_new_feature_2">✨ Optional GPU refraction</string>
-    <string name="whats_new_feature_2_desc">On Android 13 and later, opt in to the Backdrop-derived AGSL lens shader in Liquid Glass settings. It is off by default.</string>
-    <string name="whats_new_feature_3">🎮 CPU fallback and fixed styling</string>
-    <string name="whats_new_feature_3_desc">Turn GPU refraction off, or use Android 12 and earlier, to keep the built-in CPU glass treatment. Glass appearance sliders were removed.</string>
+    <string name="whats_new_version">v70</string>
+    <string name="whats_new_feature_1">🫧 Liquid Glass rendering core</string>
+    <string name="whats_new_feature_1_desc">A Compose modifier now supports a shared backdrop, shaped panes and fixed blur-quality paths without changing the existing XML screens.</string>
+    <string name="whats_new_feature_2">✨ Adaptive quality and tilt</string>
+    <string name="whats_new_feature_2_desc">The core can recommend quality from Android version, RAM and display refresh; high-quality glass can use device tilt for its highlight.</string>
+    <string name="whats_new_feature_3">🎮 Frame-aware fallback</string>
+    <string name="whats_new_feature_3_desc">Automatic quality mode can lower effects after sustained slow frames. Compose host integration and visual components are being developed in later steps.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
