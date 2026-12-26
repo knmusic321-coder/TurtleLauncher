@@ -3,6 +3,7 @@ package com.endiq.turtlelauncher.ui.miuix
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.view.View
+import com.endiq.turtlelauncher.utils.anim.LiquidGlass
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
@@ -137,6 +138,10 @@ object MiuixSpring {
         durationMs: Long = 300L,
         onUpdate: (Float) -> Unit
     ): ValueAnimator {
+        if (LiquidGlass.effectsSuppressed()) {
+            onUpdate(to)
+            return ValueAnimator.ofFloat(to, to).apply { duration = 0L }
+        }
         return ValueAnimator.ofFloat(from, to).apply {
             duration = durationMs
             interpolator = springInterpolator(dampingRatio, stiffness, durationMs)
@@ -158,6 +163,12 @@ object MiuixSpring {
         damping: Float = DEFAULT_DAMPING,
         response: Float = DEFAULT_RESPONSE
     ) {
+        if (LiquidGlass.effectsSuppressed()) {
+            view.animate().cancel()
+            view.scaleX = 1f
+            view.scaleY = 1f
+            return
+        }
         val durationMs = (response * 1000f).toLong().coerceIn(180L, 420L)
         view.animate()
             .scaleX(targetScale)

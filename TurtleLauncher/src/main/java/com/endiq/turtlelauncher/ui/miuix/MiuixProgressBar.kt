@@ -10,6 +10,7 @@ import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
+import com.endiq.turtlelauncher.utils.anim.LiquidGlass
 import android.widget.ProgressBar
 import kotlin.math.PI
 import kotlin.math.cos
@@ -91,7 +92,8 @@ class MiuixProgressBar @JvmOverloads constructor(
     }
 
     private fun updateLoopAnimator() {
-        val shouldAnimate = isAttachedToWindow && visibility == VISIBLE && isIndeterminate
+        val shouldAnimate = isAttachedToWindow && visibility == VISIBLE && isIndeterminate &&
+            !LiquidGlass.effectsSuppressed()
         if (shouldAnimate) {
             if (loopAnimator?.isRunning == true) return
             loopAnimator?.cancel()

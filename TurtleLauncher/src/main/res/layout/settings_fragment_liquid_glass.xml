@@ -24,14 +24,14 @@
             android:src="@drawable/ic_chevron_down"
             android:rotation="90"
             android:tint="@color/turtle_text_secondary"
-            android:contentDescription="@string/generic_return"/>
+            android:contentDescription="@string/generic_return" />
 
         <com.endiq.turtlelauncher.ui.view.AnimatedIconView
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:layout_marginStart="@dimen/space_s"
             android:src="@drawable/ic_setting_launcher"
-            android:tint="@color/accent_primary"/>
+            android:tint="@color/accent_primary" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -40,14 +40,13 @@
             android:text="@string/setting_category_liquid_glass"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="@color/turtle_text_primary"/>
+            android:textColor="@color/turtle_text_primary" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        tools:ignore="UseSwitchCompatOrMaterialXml">
+        android:layout_weight="1">
 
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
@@ -72,8 +71,6 @@
                     android:text="@string/setting_category_liquid_glass"
                     android:textColor="@color/accent_primary" />
 
-                <!-- The switch is read before the launcher inflates, so flipping it closes the
-                     launcher instead of repainting the screens that are already built. -->
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/liquidGlass_layout"
                     android:layout_width="match_parent"
@@ -126,99 +123,45 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:checked="false"/>
+                        android:checked="false" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
-                <!-- Shader parameters: ten sliders over the library's own ranges. -->
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/liquidGlassAdvanced_layout"
+                    android:id="@+id/liquidGlassGpuLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:padding="@dimen/_12sdp">
 
                     <TextView
-                        android:id="@+id/liquidGlassAdvanced_title"
+                        android:id="@+id/liquidGlassGpuTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
-                        android:layout_marginEnd="26dp"
-                        android:text="@string/setting_liquid_glass_advanced_title"
-                        android:textColor="@color/turtle_primary_text" />
-
-                    <!-- Full width: a 0dp child of a RelativeLayout with only
-                         alignParentStart collapses to nothing, which hid both the
-                         description and the live values of the ten shader parameters. -->
-                    <TextView
-                        android:id="@+id/liquidGlassAdvanced_summary"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/liquidGlassAdvanced_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginEnd="26dp"
-                        android:text="@string/setting_liquid_glass_advanced_desc" />
-
-                    <TextView
-                        android:id="@+id/liquidGlassAdvanced_value"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/liquidGlassAdvanced_summary"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginTop="@dimen/_2sdp"
-                        android:layout_marginEnd="26dp"
-                        android:text="@string/generic_default" />
-
-                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:alpha="0.35"
-                        android:rotation="-90"
-                        android:src="@drawable/ic_chevron_down"
-                        android:tint="@color/turtle_text_secondary" />
-                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-
-                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/liquidGlassReset_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
-
-                    <TextView
-                        android:id="@+id/liquidGlassReset_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginEnd="26dp"
-                        android:text="@string/setting_liquid_glass_reset_title"
+                        android:layout_marginEnd="@dimen/_8sdp"
+                        android:layout_toStartOf="@+id/liquidGlassGpu"
+                        android:text="@string/setting_liquid_glass_gpu_title"
                         android:textColor="@color/turtle_primary_text" />
 
                     <TextView
-                        android:id="@+id/liquidGlassReset_summary"
+                        android:id="@+id/liquidGlassGpuSummary"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_below="@+id/liquidGlassReset_title"
+                        android:layout_below="@+id/liquidGlassGpuTitle"
                         android:layout_alignParentStart="true"
-                        android:layout_marginEnd="26dp"
-                        android:text="@string/setting_liquid_glass_reset_desc" />
+                        android:layout_marginEnd="@dimen/_8sdp"
+                        android:layout_toStartOf="@+id/liquidGlassGpu"
+                        android:text="@string/setting_liquid_glass_gpu_desc" />
 
-                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
+                    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
+                        android:id="@+id/liquidGlassGpu"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:alpha="0.35"
-                        android:rotation="-90"
-                        android:src="@drawable/ic_chevron_down"
-                        android:tint="@color/turtle_text_secondary" />
+                        android:checked="false" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-
             </androidx.appcompat.widget.LinearLayoutCompat>
-
         </androidx.appcompat.widget.LinearLayoutCompat>
-
     </ScrollView>
-
 </LinearLayout>

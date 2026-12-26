@@ -416,7 +416,7 @@ class LaunchGame {
 
                 // Pre-processing.
                 Tools.disableSplash(gameDirPath)
-                applyFpsOptions(gameDirPath)
+                applyFpsOptions(gameDirPath, minecraftVersion.getVersionName())
                 androidx.tracing.Trace.beginSection("LaunchGame.classpath")
                 val launchClassPath = Tools.generateLaunchClassPath(versionInfo, minecraftVersion)
                 androidx.tracing.Trace.endSection()
@@ -449,7 +449,7 @@ class LaunchGame {
          * Apply explicit uncapping or frame pacing reversibly; a hot/battery-saving phone must
          * not be uncapped, and pacing is skipped there too since uncapping wins.
          */
-        private fun applyFpsOptions(gameDir: File) {
+        private fun applyFpsOptions(gameDir: File, mcVersionId: String) {
             val context = com.endiq.turtlelauncher.context.ContextExecutor.getApplication()
             val uncapped = PerformancePolicy.allowUncapped(
                 AllSettings.unlimitedFps.getValue(),
@@ -459,7 +459,8 @@ class LaunchGame {
             val pacingCap = if (uncapped) 0 else FramePacing.desiredCapFps(context)
             try {
                 GameFpsOptions.apply(gameDir, uncapped, pacingCap)
-                LighterGraphicsPreset.apply(gameDir, AllSettings.lighterGraphicsPreset.getValue())
+                LighterGraphicsPreset.apply(gameDir, AllSettings.lighterGraphicsPreset.getValue(), mcVersionId)
+                MinecraftOptionsSanitizer.sanitize(gameDir, mcVersionId)
             } catch (e: IOException) {
                 Logging.w("LaunchGame", "Could not apply/restore FPS options; leaving the game configuration available", e)
             }

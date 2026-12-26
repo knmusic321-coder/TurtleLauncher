@@ -1518,13 +1518,13 @@
     <string name="setting_game_mode_desc">The launcher already tells Android it is a game. This switch also follows the Game Mode you pick in the system\'s game dashboard: battery mode keeps the CPU at a steady clock, performance mode leaves every boost available.</string>
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
-    <string name="whats_new_version">v63</string>
-    <string name="whats_new_feature_1">⚡ Five new performance tools</string>
-    <string name="whats_new_feature_1_desc">Dynamic Resolution Scaling, Frame Pacing Controller, Memory Pre-warming, GL Call Overhead Optimizer and Thermal Throttle Detector are in Settings, all off by default.</string>
-    <string name="whats_new_feature_2">🎮 GPU settings per phone</string>
-    <string name="whats_new_feature_2_desc">The new GPU settings card adapts to your GPU (Mali, Adreno, PowerVR) and renderer, with FPS Boost, Threaded GL, bigger shader cache, Zink lazy descriptors, lighter graphics preset, big-core pinning and sustained performance + max refresh rate.</string>
-    <string name="whats_new_feature_3">📊 Benchmark fixed and upgraded</string>
-    <string name="whats_new_feature_3_desc">The graphics benchmark Apply crash is fixed. All three benchmarks now run for about 35 seconds and measure the new features: thermal drop, GL call overhead, memory pre-warm, paced jitter and Dynamic Resolution response.</string>
+    <string name="whats_new_version">v69</string>
+    <string name="whats_new_feature_1">🫧 Native Liquid Glass renderer</string>
+    <string name="whats_new_feature_1_desc">Liquid Glass now uses Android Views and Canvas, with the old Compose drawing layer removed.</string>
+    <string name="whats_new_feature_2">✨ Optional GPU refraction</string>
+    <string name="whats_new_feature_2_desc">On Android 13 and later, opt in to the Backdrop-derived AGSL lens shader in Liquid Glass settings. It is off by default.</string>
+    <string name="whats_new_feature_3">🎮 CPU fallback and fixed styling</string>
+    <string name="whats_new_feature_3_desc">Turn GPU refraction off, or use Android 12 and earlier, to keep the built-in CPU glass treatment. Glass appearance sliders were removed.</string>
     <!-- In-game change notice -->
     <string name="game_notice_title">🐢 What changed in this update</string>
     <string name="game_notice_close">Got it</string>
@@ -1960,35 +1960,15 @@
     <string name="setting_appearance_advanced_desc">Shape, spacing, text size, surfaces, contrast and motion</string>
     <string name="new_badge_label">NEW</string>
 
-    <!-- Liquid glass: panes drawn on the device, see utils/anim/GlassPaneDrawable. -->
+    <!-- Liquid glass: native View/Canvas renderer with an optional API 33+ AGSL path. -->
     <string name="settings_row_liquid_glass_title">Liquid glass</string>
-    <string name="settings_row_liquid_glass_desc">Glass that bends the wallpaper, live tuning</string>
+    <string name="settings_row_liquid_glass_desc">Frosted glass across rounded launcher cards</string>
     <string name="setting_category_liquid_glass">Liquid glass</string>
     <string name="setting_liquid_glass_title">Glass panes</string>
-    <string name="setting_liquid_glass_desc">Draws the launcher cards as panes of glass: the wallpaper behind each pane is blurred and bent at the rim, then tinted so labels stay readable. The switch applies the next time the home screen is shown; nothing restarts.</string>
-    <string name="setting_liquid_glass_advanced_title">Advanced parameters</string>
-    <string name="setting_liquid_glass_advanced_desc">Fifteen values: lens bend and its falloff, edge dispersion, rim and base shade, gloss, rim light, background reflection, blur and tint. The pane sits in its own frame above the list, so scrolling the sliders never hides it.</string>
-    <string name="setting_liquid_glass_reset_title">Reset parameters</string>
-    <string name="setting_liquid_glass_reset_desc">Puts all fifteen values back to their defaults.</string>
-    <string name="setting_liquid_glass_reduce_transparency_title">Reduce transparency</string>
-    <string name="setting_liquid_glass_reduce_transparency_desc">Swaps the lens for an opaque sheet so text keeps 4.5:1 contrast over a busy wallpaper, and skips the per-pixel pass on weak devices.</string>
-    <string name="liquid_glass_summary">Edge %1$s · Blur %2$s · Tint %3$s</string>
-    <string name="liquid_glass_edge_intensity">Edge intensity</string>
-    <string name="liquid_glass_rim_intensity">Rim intensity</string>
-    <string name="liquid_glass_base_intensity">Base intensity</string>
-    <string name="liquid_glass_edge_distance">Edge distance</string>
-    <string name="liquid_glass_rim_distance">Rim distance</string>
-    <string name="liquid_glass_base_distance">Base distance</string>
-    <string name="liquid_glass_corner_boost">Corner boost</string>
-    <string name="liquid_glass_blur_radius">Blur radius</string>
-    <string name="liquid_glass_tint_opacity">Tint opacity</string>
-    <string name="liquid_glass_falloff">Edge falloff</string>
-    <string name="liquid_glass_dispersion">Edge dispersion</string>
-    <string name="liquid_glass_specular">Rim light</string>
-    <string name="liquid_glass_gloss">Gloss</string>
-    <string name="liquid_glass_reflection">Background reflection</string>
-    <string name="liquid_glass_preview">Live preview - the real pane, redrawn as you drag</string>
-    <string name="liquid_glass_source">Source image (what the glass is bending)</string>
+    <string name="setting_liquid_glass_desc">Show fixed-style frosted glass across rounded launcher cards and the in-game menu. Other UI effects pause while enabled; page transitions remain available.</string>
+    <string name="setting_liquid_glass_gpu_title">GPU refraction (Android 13+)</string>
+    <string name="setting_liquid_glass_gpu_desc">Use the Backdrop-derived AGSL lens, dispersion, vibrancy and highlight shader. Off or unavailable: use the built-in CPU glass style.</string>
+    <string name="setting_liquid_glass_gpu_requires_api33">Requires Android 13 (API 33) or later; GPU glass is unavailable on this device.</string>
     <string name="appearance_paused_by_glass">Paused while liquid glass is on</string>
 
     <!-- Layout tuning (group 16): the layout is arranged on the screen itself. -->

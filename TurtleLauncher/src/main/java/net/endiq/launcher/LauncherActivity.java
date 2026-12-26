@@ -713,7 +713,7 @@ public class LauncherActivity extends BaseActivity {
             backgroundVideo.resumePlayback();
         }
         // The glass switch may have been flipped while this screen was in the background.
-        applyGlassEffect();
+        refreshGlassSurfaces();
         VersionsManager.INSTANCE.refresh("LauncherActivity:onResume", false);
         com.endiq.turtlelauncher.feature.turtle.AssetPrefetcher.prefetch(this);
         com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.warmStart(this);
@@ -874,21 +874,14 @@ public class LauncherActivity extends BaseActivity {
     private void refreshBackground() {
         BackgroundManager.setBackgroundImage(this, BackgroundType.MAIN_MENU, binding.backgroundView, this::refreshTopBarColor);
         refreshBackgroundVideo();
-        applyGlassEffect();
+        refreshGlassSurfaces();
     }
 
-    /** Applies (or removes) the frosted-glass backdrop without recreating the activity. */
-    private void applyGlassEffect() {
-        if (binding == null) return;
-        com.endiq.turtlelauncher.utils.anim.GlassEffect.apply(
-                binding.backgroundView, binding.backgroundVideo, binding.glassVeil);
-        // Every card on the home screen is a pane of glass, unless Settings -> Liquid glass is off.
-        com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
-    }
-
-    @Subscribe()
-    public void event(com.endiq.turtlelauncher.event.value.GlassEffectChangeEvent event) {
-        applyGlassEffect();
+    /** Re-samples the wallpaper and reapplies frosted cards after its source changes. */
+    private void refreshGlassSurfaces() {
+        if (binding != null) {
+            com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
+        }
     }
 
     /**

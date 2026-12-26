@@ -137,7 +137,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // Reconcile Dark Mode with the saved preference before the game reads options.txt.
         DarkModeManager.INSTANCE.applyOnLaunch(this);
         // Game tweaks (options.txt keys and their resource packs), also before the game reads it.
-        com.endiq.turtlelauncher.feature.GameTweaks.INSTANCE.applyOnLaunch(this);
+        com.endiq.turtlelauncher.feature.GameTweaks.INSTANCE.applyOnLaunch(this, minecraftVersion.getVersionName());
         if (AllSettings.getAutoSetGameLanguage().getValue()) {
             ProfileLanguageSelector.setGameLanguage(minecraftVersion, AllSettings.getGameLanguageOverridden().getValue());
         }
@@ -348,9 +348,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
             // Menu
             mGameMenuBinding = ViewGameMenuBinding.inflate(getLayoutInflater());
-            // Liquid glass on the in-game menu: the panel and the island become translucent
-            // panes and the sheen rides the overlay, so icons, taps and the drag handle keep
-            // working while only the light moves.
+            // Apply the same frosted surface to the complete in-game menu and all of its cards.
             com.endiq.turtlelauncher.utils.anim.LiquidGlass.panel(mGameMenuBinding.getRoot());
             mGameMenuBinding.getRoot().post(() -> {
                 // Built before it is attached, so it had no size on the first pass: draw the

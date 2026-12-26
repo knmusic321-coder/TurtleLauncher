@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard Frame Pacing and the liquid-glass sheen.
+"""Guard Frame Pacing and the launcher-wide frosted-glass treatment.
 
 Regressions this keeps out:
 
@@ -59,78 +59,73 @@ require(phone, "FramePacing.targetFps(requireContext())", "the summary showing t
 require(phone, "binding.framePacing.isChecked = AllSettings.framePacing.getValue()",
         "the toggle refresh after a benchmark")
 
-# ── 3. the sheen moves, on both surfaces, gated by appearance ─────────────────
-sheen = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidSheen.kt")
-require(sheen, "ValueAnimator.INFINITE", "the looping sheen")
-require(sheen, "view.overlay.add(sheen)", "the sheen drawn above the surface's children")
-require(sheen, "AllSettings.animation.getValue()", "the animations gate")
-require(sheen, "addRoundRect", "the sheen staying inside the surface's corners")
-
+# ── 3. one frosted-glass implementation, applied through all screen lifecycles ─
 menu = read(main / "net/endiq/launcher/fragments/MainMenuFragment.java")
 require(menu, "LiquidGlass.refresh(binding.getRoot())", "the launcher glass surfaces")
-
 activity = read(main / "net/endiq/launcher/MainActivity.java")
 require(activity, "LiquidGlass.panel(mGameMenuBinding.getRoot())",
         "the in-game menu glass surfaces")
+base_activity = read(main / "com/endiq/turtlelauncher/ui/activity/BaseActivity.java")
+require(base_activity, "LiquidGlass.refresh(getWindow().getDecorView())",
+        "glass applied to every activity window")
 
-# The surfaces themselves have to change, not only the light on top of them.
 glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
-require(glass, "TransitionDrawable", "the cross-fade between the original and the glass surface")
-require(glass, "LiquidSheen.setEnabled(view, radiusDp, false)", "the sheen removed with the glass")
-require(glass, "LiquidSheen.setEnabled(view, radiusDp, true)", "the sheen added with the glass")
-require(glass, "GlassPaneDrawable.spec(side, radius, light = light(paper?.blurred, slice))",
-        "the pane taking the wallpaper and its light when there is one")
-require(glass, "private fun light(picture: Bitmap?",
-        "the backdrop's average light reaching the pane")
-require(glass, "private fun want(view: View): Float?", "every rounded card on a screen turning to glass")
-require(glass, "is StateListDrawable -> cornerOf(drawable.current)",
-        "selector backgrounds being measured for their corner radius")
-require(glass, "fun panel(root: View?)", "the in-game menu going through the same path")
-require(glass, "fadeOut(view)", "the switch taking the glass off the surface again")
-require(glass, "R.id.play_button", "the Play button turning into glass")
-require(glass, "startTransition(260)", "the in-place cross-fade")
-require(glass, "liquidGlassBlurRadius", "the blur slider reaching the sampled wallpaper")
+overlay = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlassOverlay.kt")
+renderer = read(main / "com/endiq/turtlelauncher/utils/anim/Api33LiquidGlassShaders.kt")
+drawable = read(main / "com/endiq/turtlelauncher/utils/anim/GlassPaneDrawable.kt")
+for token, description in (
+    ("fun effectsSuppressed(): Boolean", "the effect gate used by local UI motion"),
+    ("fun panel(root: View?)", "the in-game menu using the shared glass treatment"),
+    ("current?.dispose()", "the off switch restoring original surfaces"),
+):
+    require(glass, token, description)
+for token, description in (
+    ("private fun wantsGlass(view: View): Float?", "rounded-card detection across pages"),
+    ("private fun collectSurfaces(view: View, output: MutableList<Pair<GlassSurface, GlassPaneDrawable>>)", "new/recycled cards picked up on refresh"),
+    ("MAX_SNAPSHOT_DIMENSION", "bounded screenshot capture for the shared backdrop"),
+    ("restoreOriginals()", "the off switch restoring original surfaces"),
+    ("drawable.cornerRadii?.maxOrNull()", "cards with non-uniform rounded corners"),
+    ("drawable.stateCount", "selector cards detected in every state"),
+    ("roundedViewOutline(view)", "custom rounded cards detected from their outline"),
+    ("class GlassCanvasView(context: Context) : View(context)", "native Android View rendering without Compose"),
+):
+    require(overlay, token, description)
+require(renderer, "RuntimeShader(Api33LiquidGlassShaders.RoundedRectRefractionWithDispersionShaderString)",
+        "the Backdrop-derived API 33+ refraction shader")
+require(renderer, "DefaultHighlightShaderString", "the PLUS highlight shader")
+require(drawable, "AllSettings.liquidGlassGpu.getValue()", "the opt-in GPU gate")
+require(drawable, "canvas.isHardwareAccelerated", "hardware Canvas gating")
+require(drawable, "spec.opaque", "opaque panes staying on the CPU path")
+require(drawable, "TileMode.CLAMP", "clamped wallpaper sampling")
+require(drawable, "ColorMatrixSaturation.VIBRANT", "fixed 1.5x vibrancy")
+require(overlay, "FIXED_BLUR_DP", "fixed CPU backdrop softness without retired sliders")
+require(drawable, "Color.argb(58, 17, 23, 28)", "the neutral charcoal glass veil")
+require(drawable, "Color.argb(24, 238, 243, 247)", "the subtle neutral frost tint")
 
-# The pane has to look like glass on any phone: a light face when no wallpaper can be
-# sampled, and every advanced value driving one of its layers.
-pane = read(main / "com/endiq/turtlelauncher/utils/anim/GlassPaneDrawable.kt")
-require(pane, "private val wallpaper: Bitmap?", "a pane that still draws without a wallpaper")
-require(pane, "private fun sdf", "the rounded-rect SDF the lens is built on")
-require(pane, "private fun channel", "bilinear sampling of the wallpaper under the rim")
-require(pane, "pow(-falloff)", "the inverse-power refraction profile")
-require(pane, "dispersion * slope", "the chromatic fringe at the rim")
-require(pane, "private fun glow(opacity: Float)", "the reflections taking the backdrop's colour")
-for knob in ("liquidGlassEdgeIntensity", "liquidGlassEdgeDistance", "liquidGlassRimIntensity",
-             "liquidGlassRimDistance", "liquidGlassBaseIntensity", "liquidGlassBaseDistance",
-             "liquidGlassCornerBoost", "liquidGlassTintOpacity", "liquidGlassFalloff",
-             "liquidGlassDispersion", "liquidGlassGloss", "liquidGlassSpecular",
-             "liquidGlassReflection"):
-    require(pane, knob, f"the {knob} slider reaching the pane")
+settings = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/LiquidGlassSettingsFragment.kt")
+settings_xml = read(res / "layout/settings_fragment_liquid_glass.xml")
+all_settings = read(main / "com/endiq/turtlelauncher/setting/AllSettings.kt")
+require(all_settings, 'BooleanSettingUnit("liquidGlass", false)', "Liquid Glass disabled by default")
+require(all_settings, 'BooleanSettingUnit("liquidGlassGpu", false)', "GPU glass disabled by default")
+require(settings, "SwitchSettingsWrapper", "the on/off switches")
+require(settings, "Build.VERSION.SDK_INT < 33", "the GPU toggle disabled below API 33")
+require(settings, "setting_liquid_glass_gpu_requires_api33", "the API requirement explanation")
+require(settings_xml, 'android:id="@+id/liquidGlass"', "the Liquid Glass master toggle")
+require(settings_xml, 'android:id="@+id/liquidGlassGpu"', "the opt-in GPU toggle")
+for retired in ("liquidGlassBlur", "liquidGlassSaturation", "liquidGlassRefraction",
+                "liquidGlassCornerRadius", "liquidGlassTint", "liquidGlassRim"):
+    if retired in all_settings or retired in settings_xml:
+        errors.append(f"retired Liquid Glass slider setting remains: {retired}")
 
-# The sheet has to show the pane it is editing, from the drafts, while a slider moves.
-dialog = read(main / "com/endiq/turtlelauncher/ui/dialog/LiquidGlassDialog.kt")
-require(dialog, "preview.background = GlassPaneDrawable(",
-        "the live preview redrawn from the draft values")
-require(dialog, "spec(knobs, side.toFloat()", "the preview built from the drafts")
-require(dialog, "repaint()", "the preview following the slider")
-require(dialog, "MiuixSwitch", "the on/off switch inside the advanced sheet")
-
-# Two panes, both on screen at once: the preview on the left, the parameters on the right.
-# The pane used to sit above one long list, which meant the preview was visible but the sliders
-# ran off the bottom, and a scroll could start on a slider and change the wrong value.
-require(dialog, "val previewColumn", "the preview in a column of its own")
-require(dialog, "val body = LinearLayout(activity).apply {\n            orientation = LinearLayout.HORIZONTAL",
-        "the sheet split into two side-by-side panes")
-require(dialog, "body.addView(previewColumn, LinearLayout.LayoutParams(0, MATCH, 1f)",
-        "the preview beside the parameters rather than above them")
-require(dialog, "body.addView(scroll, LinearLayout.LayoutParams(0, MATCH, 1f))",
-        "only the parameters scrolling, in their own column")
-# Empty space at the top and bottom of the parameter column: a flick has to be able to start on
-# bare glass, not on a thumb, or the list is scrolled by accident while aiming at a slider.
-require(dialog, "LinearLayout.LayoutParams(MATCH, dp(activity, 18))",
-        "breathing room around the sliders so a drag can start off a thumb")
-require(dialog, "requestDisallowInterceptTouchEvent(true)",
-        "a slider keeping the gesture instead of handing it to the scrolling column")
+for obsolete in ("LiquidGlassShader.kt", "LiquidGlassCardDrawable.kt", "LiquidSheen.kt",
+                 "LiquidGlassComposeOverlay.kt", "Api33LiquidGlassRenderer.kt", "LiquidGlassDialog.kt"):
+    if any(p.name == obsolete for p in (main / "com/endiq/turtlelauncher/utils/anim").rglob("*")):
+        errors.append(f"superseded Liquid Glass implementation remains: {obsolete}")
+for layout in ("fragment_ai_chat.xml", "fragment_download_resource.xml", "fragment_versions_list.xml",
+               "fragment_install_game.xml", "fragment_mods.xml"):
+    body = read(res / "layout" / layout)
+    if all(token not in body for token in ("background_card", "background_grid_card", "background_item")):
+        errors.append(f"expected a rounded card surface in {layout}")
 
 # The in-game HUD is back to the v30 single window, hosted in the content view so the game
 # keeps every touch that misses the screenshot button.
@@ -143,6 +138,13 @@ if "LayoutTuning" in wrapper:
 # With the glass on, the launcher's own appearance knobs must stop reaching the screen.
 require(read(main / "com/endiq/turtlelauncher/feature/theme/Appearance.kt"), "paneOwnsTheLook",
         "the launcher appearance knobs pausing while the glass is on")
+transitions = read(main / "com/endiq/turtlelauncher/utils/anim/TurtleTransitions.kt")
+require(transitions, "pageMotionAllowed() && !AllSettings.liquidGlass.getValue()",
+        "non-page animations paused while glass is enabled")
+require(transitions, "fun isPageTransitionEnabled(): Boolean = pageMotionAllowed()",
+        "page transitions remaining available while glass is enabled")
+require(read(main / "com/endiq/turtlelauncher/ui/miuix/MiuixSpring.kt"),
+        "if (LiquidGlass.effectsSuppressed())", "control spring effects paused while glass is enabled")
 
 # ── 4. the description matches what the switch does ──────────────────────────
 english = read(res / "values/strings.xml")
@@ -158,4 +160,4 @@ if errors:
         print(f"  - {error}")
     raise SystemExit(1)
 
-print("Frame pacing and liquid glass are wired through launch, Phone Settings and both surfaces.")
+print("Frame pacing and launcher-wide frosted glass checks passed.")

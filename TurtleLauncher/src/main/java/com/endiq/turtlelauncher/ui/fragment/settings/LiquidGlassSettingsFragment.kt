@@ -1,26 +1,19 @@
 package com.endiq.turtlelauncher.ui.fragment.settings
 
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.FragmentActivity
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentLiquidGlassBinding
 import com.endiq.turtlelauncher.feature.update.NewFeatures
 import com.endiq.turtlelauncher.setting.AllSettings
-import com.endiq.turtlelauncher.ui.dialog.LiquidGlassDialog
-import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.BaseSettingsWrapper
 import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.SwitchSettingsWrapper
 import com.endiq.turtlelauncher.utils.ZHTools
+import com.endiq.turtlelauncher.utils.anim.LiquidGlass
 
-/**
- * Liquid glass: the panes the launcher draws natively, and their parameters.
- *
- * The switch is read when the home screen is refreshed, so it takes effect without closing the
- * launcher - no reboot tip, no kill. The parameters are read the same way, so the panes are
- * rebuilt with the new values the next time the screen is shown.
- */
+/** Controls the native shared glass treatment and its opt-in Android 13+ GPU path. */
 class LiquidGlassSettingsFragment : AbstractSettingsFragment(
     R.layout.settings_fragment_liquid_glass, SettingCategory.LIQUID_GLASS
 ) {
@@ -50,22 +43,31 @@ class LiquidGlassSettingsFragment : AbstractSettingsFragment(
             AllSettings.liquidGlass,
             binding.liquidGlassLayout,
             binding.liquidGlass
-        ).apply {
-            setOnCheckedChangeListener { _, _, save ->
-                save.onSave()
-                NewFeatures.markSeen("liquid_glass")
-            }
+        ).setOnCheckedChangeListener { _, _, save ->
+            save.onSave()
+            NewFeatures.markSeen("liquid_glass")
+            LiquidGlass.refresh(requireActivity().window.decorView)
         }
         NewFeatures.bind(binding.liquidGlassBadge, "liquid_glass")
 
-        BaseSettingsWrapper(context, binding.liquidGlassAdvancedLayout) {
-            (activity as? FragmentActivity)?.let { host -> LiquidGlassDialog.show(host) }
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.liquidGlassGpu,
+            binding.liquidGlassGpuLayout,
+            binding.liquidGlassGpu
+        ).setOnCheckedChangeListener { _, _, save ->
+            save.onSave()
+            LiquidGlass.refresh(requireActivity().window.decorView)
         }
-        binding.liquidGlassAdvancedValue.text = LiquidGlassDialog.summary(context)
 
-        BaseSettingsWrapper(context, binding.liquidGlassResetLayout) {
-            LiquidGlassDialog.reset()
-            binding.liquidGlassAdvancedValue.text = LiquidGlassDialog.summary(context)
+        if (Build.VERSION.SDK_INT < 33) {
+            binding.liquidGlassGpu.isEnabled = false
+            binding.liquidGlassGpuLayout.isEnabled = false
+            binding.liquidGlassGpuLayout.isClickable = false
+            binding.liquidGlassGpuLayout.alpha = 0.48f
+            binding.liquidGlassGpuSummary.setText(R.string.setting_liquid_glass_gpu_requires_api33)
+        } else {
+            binding.liquidGlassGpuSummary.setText(R.string.setting_liquid_glass_gpu_desc)
         }
     }
 }

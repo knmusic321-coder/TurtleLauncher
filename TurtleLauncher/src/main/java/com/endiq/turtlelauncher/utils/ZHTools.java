@@ -197,7 +197,7 @@ public final class ZHTools {
     ) {
         FragmentActivity activity = fragment.requireActivity();
         FragmentTransaction transaction = getFragmentTransaction(activity);
-        if (TurtleTransitions.isEnabled()) {
+        if (TurtleTransitions.isPageTransitionEnabled()) {
             transaction.setCustomAnimations(
                     R.anim.nav_zoom_in, R.anim.nav_zoom_out,
                     R.anim.nav_pop_in, R.anim.nav_pop_out);
@@ -243,7 +243,7 @@ public final class ZHTools {
         // Use the same gate as every other motion path (setting + system animator scale +
         // reduced-motion + active game session). The old check only read the setting, so
         // system "Remove animations" still left hard cuts overriding the user's choice.
-        if (TurtleTransitions.isEnabled()) {
+        if (TurtleTransitions.isPageTransitionEnabled()) {
             // iOS navigation, not a fade: the opened screen slides in from the trailing
             // edge, the one being covered steps back a third of its width, and Back plays
             // the whole thing in reverse. FragmentWithAnim no longer animates the same
