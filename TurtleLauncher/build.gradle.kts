@@ -11,7 +11,6 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.kapt")
-    id("org.jetbrains.kotlin.plugin.compose") version "2.2.10"
 }
 
 // A GitHub chat-sync token used to be read here and written into InfoDistributor, i.e. into the
@@ -342,7 +341,6 @@ android {
         buildConfig = true
         viewBinding = true
         resValues = true
-        compose = true
     }
 
     buildToolsVersion = "36.0.0"
@@ -396,11 +394,6 @@ tasks.named("preBuild") {
 }
 
 dependencies {
-    // Compose owns the shared glass canvas while legacy launcher controls remain Android Views.
-    implementation(platform("androidx.compose:compose-bom:2024.09.03"))
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.foundation:foundation")
-
     implementation("javax.annotation:javax.annotation-api:1.3.2")
     implementation("commons-codec:commons-codec:1.17.1")
     // implementation("com.wu-man:android-bsf-api:3.1.3")

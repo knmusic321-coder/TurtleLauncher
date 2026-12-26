@@ -126,211 +126,41 @@
                         android:checked="false" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
-                <LinearLayout
-                    android:id="@+id/liquidGlassBlurRow"
+                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/liquidGlassGpuLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/_12sdp"
-                    android:paddingVertical="@dimen/_4sdp">
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="@dimen/_12sdp">
 
                     <TextView
-                        android:id="@+id/liquidGlassBlurTitle"
-                        android:layout_width="88dp"
+                        android:id="@+id/liquidGlassGpuTitle"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/setting_liquid_glass_blur_title"
-                        android:textColor="@color/turtle_primary_text"
-                        android:textSize="14sp" />
+                        android:layout_alignParentStart="true"
+                        android:layout_marginEnd="@dimen/_8sdp"
+                        android:layout_toStartOf="@+id/liquidGlassGpu"
+                        android:text="@string/setting_liquid_glass_gpu_title"
+                        android:textColor="@color/turtle_primary_text" />
 
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
-                        android:id="@+id/liquidGlassBlur"
+                    <TextView
+                        android:id="@+id/liquidGlassGpuSummary"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:max="150"
-                        android:min="0" />
+                        android:layout_below="@+id/liquidGlassGpuTitle"
+                        android:layout_alignParentStart="true"
+                        android:layout_marginEnd="@dimen/_8sdp"
+                        android:layout_toStartOf="@+id/liquidGlassGpu"
+                        android:text="@string/setting_liquid_glass_gpu_desc" />
 
-                    <TextView
-                        android:id="@+id/liquidGlassBlurValue"
-                        android:layout_width="44dp"
+                    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
+                        android:id="@+id/liquidGlassGpu"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="end|center_vertical"
-                        android:textColor="@color/turtle_text_secondary"
-                        android:textSize="14sp"
-                        tools:text="1.5" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/liquidGlassSaturationRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/_12sdp"
-                    android:paddingVertical="@dimen/_4sdp">
-
-                    <TextView
-                        android:id="@+id/liquidGlassSaturationTitle"
-                        android:layout_width="88dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/setting_liquid_glass_saturation_title"
-                        android:textColor="@color/turtle_primary_text"
-                        android:textSize="14sp" />
-
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
-                        android:id="@+id/liquidGlassSaturation"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:max="200"
-                        android:min="0" />
-
-                    <TextView
-                        android:id="@+id/liquidGlassSaturationValue"
-                        android:layout_width="44dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="end|center_vertical"
-                        android:textColor="@color/turtle_text_secondary"
-                        android:textSize="14sp"
-                        tools:text="100" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/liquidGlassRefractionRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/_12sdp"
-                    android:paddingVertical="@dimen/_4sdp">
-
-                    <TextView
-                        android:id="@+id/liquidGlassRefractionTitle"
-                        android:layout_width="88dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/setting_liquid_glass_refraction_title"
-                        android:textColor="@color/turtle_primary_text"
-                        android:textSize="14sp" />
-
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
-                        android:id="@+id/liquidGlassRefraction"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:max="120"
-                        android:min="0" />
-
-                    <TextView
-                        android:id="@+id/liquidGlassRefractionValue"
-                        android:layout_width="44dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="end|center_vertical"
-                        android:textColor="@color/turtle_text_secondary"
-                        android:textSize="14sp"
-                        tools:text="120" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/liquidGlassCornerRadiusRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/_12sdp"
-                    android:paddingVertical="@dimen/_4sdp">
-
-                    <TextView
-                        android:id="@+id/liquidGlassCornerRadiusTitle"
-                        android:layout_width="88dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/setting_liquid_glass_corner_title"
-                        android:textColor="@color/turtle_primary_text"
-                        android:textSize="14sp" />
-
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
-                        android:id="@+id/liquidGlassCornerRadius"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:max="120"
-                        android:min="0" />
-
-                    <TextView
-                        android:id="@+id/liquidGlassCornerRadiusValue"
-                        android:layout_width="44dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="end|center_vertical"
-                        android:textColor="@color/turtle_text_secondary"
-                        android:textSize="14sp"
-                        tools:text="32" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/liquidGlassTintRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/_12sdp"
-                    android:paddingVertical="@dimen/_4sdp">
-
-                    <TextView
-                        android:id="@+id/liquidGlassTintTitle"
-                        android:layout_width="88dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/setting_liquid_glass_opacity_title"
-                        android:textColor="@color/turtle_primary_text"
-                        android:textSize="14sp" />
-
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
-                        android:id="@+id/liquidGlassTint"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:max="50"
-                        android:min="0" />
-
-                    <TextView
-                        android:id="@+id/liquidGlassTintValue"
-                        android:layout_width="44dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="end|center_vertical"
-                        android:textColor="@color/turtle_text_secondary"
-                        android:textSize="14sp"
-                        tools:text="0.12" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/liquidGlassRimRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/_12sdp"
-                    android:paddingVertical="@dimen/_4sdp">
-
-                    <TextView
-                        android:id="@+id/liquidGlassRimTitle"
-                        android:layout_width="88dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/setting_liquid_glass_rim_title"
-                        android:textColor="@color/turtle_primary_text"
-                        android:textSize="14sp" />
-
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
-                        android:id="@+id/liquidGlassRim"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:max="100"
-                        android:min="0" />
-
-                    <TextView
-                        android:id="@+id/liquidGlassRimValue"
-                        android:layout_width="44dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="end|center_vertical"
-                        android:textColor="@color/turtle_text_secondary"
-                        android:textSize="14sp"
-                        tools:text="0.7" />
-                </LinearLayout>
-
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:checked="false" />
+                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
             </androidx.appcompat.widget.LinearLayoutCompat>
         </androidx.appcompat.widget.LinearLayoutCompat>
     </ScrollView>

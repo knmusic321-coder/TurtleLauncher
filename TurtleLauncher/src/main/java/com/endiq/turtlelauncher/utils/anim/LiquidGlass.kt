@@ -6,7 +6,7 @@ import android.widget.FrameLayout
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.setting.AllSettings
 
-/** Coordinates the single Compose glass renderer shared by the complete Activity View tree. */
+/** Coordinates the native View/Canvas glass overlay shared by the complete Activity View tree. */
 object LiquidGlass {
     /** Global gate used by local control/feedback animations while preserving page transitions. */
     @JvmStatic
@@ -16,15 +16,15 @@ object LiquidGlass {
     fun refresh(root: View?) {
         val activity = root?.context?.findLiquidGlassActivity() ?: return
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
-        val current = content.getTag(R.id.liquid_glass_compose_host) as? LiquidGlassComposeOverlay
+        val current = content.getTag(R.id.liquid_glass_overlay_host) as? LiquidGlassOverlay
 
         if (!AllSettings.liquidGlass.getValue()) {
             current?.dispose()
-            content.setTag(R.id.liquid_glass_compose_host, null)
+            content.setTag(R.id.liquid_glass_overlay_host, null)
             return
         }
 
-        val host = current ?: LiquidGlassComposeOverlay(activity, content).also {
+        val host = current ?: LiquidGlassOverlay(activity, content).also {
             content.addView(
                 it,
                 0,
@@ -35,7 +35,7 @@ object LiquidGlass {
             )
             // Keep the effect canvas below the app content and outside the touch/accessibility tree.
             it.translationZ = -1f
-            content.setTag(R.id.liquid_glass_compose_host, it)
+            content.setTag(R.id.liquid_glass_overlay_host, it)
         }
         host.start()
     }
@@ -48,14 +48,14 @@ object LiquidGlass {
     fun pause(root: View?) {
         val activity = root?.context?.findLiquidGlassActivity() ?: return
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
-        (content.getTag(R.id.liquid_glass_compose_host) as? LiquidGlassComposeOverlay)?.pauseCapture()
+        (content.getTag(R.id.liquid_glass_overlay_host) as? LiquidGlassOverlay)?.pauseCapture()
     }
 
     @JvmStatic
     fun dispose(root: View?) {
         val activity = root?.context?.findLiquidGlassActivity() ?: return
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
-        (content.getTag(R.id.liquid_glass_compose_host) as? LiquidGlassComposeOverlay)?.dispose()
-        content.setTag(R.id.liquid_glass_compose_host, null)
+        (content.getTag(R.id.liquid_glass_overlay_host) as? LiquidGlassOverlay)?.dispose()
+        content.setTag(R.id.liquid_glass_overlay_host, null)
     }
 }

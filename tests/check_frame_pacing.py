@@ -70,8 +70,9 @@ require(base_activity, "LiquidGlass.refresh(getWindow().getDecorView())",
         "glass applied to every activity window")
 
 glass = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt")
-overlay = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlassComposeOverlay.kt")
-renderer = read(main / "com/endiq/turtlelauncher/utils/anim/Api33LiquidGlassRenderer.kt")
+overlay = read(main / "com/endiq/turtlelauncher/utils/anim/LiquidGlassOverlay.kt")
+renderer = read(main / "com/endiq/turtlelauncher/utils/anim/Api33LiquidGlassShaders.kt")
+drawable = read(main / "com/endiq/turtlelauncher/utils/anim/GlassPaneDrawable.kt")
 for token, description in (
     ("fun effectsSuppressed(): Boolean", "the effect gate used by local UI motion"),
     ("fun panel(root: View?)", "the in-game menu using the shared glass treatment"),
@@ -80,45 +81,44 @@ for token, description in (
     require(glass, token, description)
 for token, description in (
     ("private fun wantsGlass(view: View): Float?", "rounded-card detection across pages"),
-    ("private fun collectSurfaces(view: View, output: MutableList<GlassSurface>)", "new/recycled cards picked up on refresh"),
-    ("AllSettings.liquidGlassBlur.getValue()", "the user-selected blur strength"),
+    ("private fun collectSurfaces(view: View, output: MutableList<Pair<GlassSurface, GlassPaneDrawable>>)", "new/recycled cards picked up on refresh"),
     ("MAX_SNAPSHOT_DIMENSION", "bounded screenshot capture for the shared backdrop"),
-    ("restoreOriginals()", "the off switch restoring card backgrounds"),
+    ("restoreOriginals()", "the off switch restoring original surfaces"),
     ("drawable.cornerRadii?.maxOrNull()", "cards with non-uniform rounded corners"),
     ("drawable.stateCount", "selector cards detected in every state"),
     ("roundedViewOutline(view)", "custom rounded cards detected from their outline"),
+    ("class GlassCanvasView(context: Context) : View(context)", "native Android View rendering without Compose"),
 ):
     require(overlay, token, description)
-require(renderer, "RuntimeShader(AGSL)", "the API 33+ AGSL glass renderer")
-require(renderer, "uRefraction", "screen-space edge refraction")
-require(renderer, "uBackdrop.eval", "the real Activity backdrop sampled by the shader")
-require(overlay, "canvas.drawBitmap(backdropImage, source, rect, imagePaint)",
-        "the API 26-32 screenshot-backed fallback")
-require(overlay, "softenedBackdrop", "the minSdk-compatible softened screenshot fallback")
-require(overlay, "Color.argb(58, 17, 23, 28)", "the neutral charcoal glass veil")
-require(overlay, "Color.argb(24, 238, 243, 247)", "the subtle neutral frost tint")
+require(renderer, "RuntimeShader(Api33LiquidGlassShaders.RoundedRectRefractionWithDispersionShaderString)",
+        "the Backdrop-derived API 33+ refraction shader")
+require(renderer, "DefaultHighlightShaderString", "the PLUS highlight shader")
+require(drawable, "AllSettings.liquidGlassGpu.getValue()", "the opt-in GPU gate")
+require(drawable, "canvas.isHardwareAccelerated", "hardware Canvas gating")
+require(drawable, "spec.opaque", "opaque panes staying on the CPU path")
+require(drawable, "TileMode.CLAMP", "clamped wallpaper sampling")
+require(drawable, "ColorMatrixSaturation.VIBRANT", "fixed 1.5x vibrancy")
+require(overlay, "FIXED_BLUR_DP", "fixed CPU backdrop softness without retired sliders")
+require(drawable, "Color.argb(58, 17, 23, 28)", "the neutral charcoal glass veil")
+require(drawable, "Color.argb(24, 238, 243, 247)", "the subtle neutral frost tint")
 
 settings = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/LiquidGlassSettingsFragment.kt")
 settings_xml = read(res / "layout/settings_fragment_liquid_glass.xml")
 all_settings = read(main / "com/endiq/turtlelauncher/setting/AllSettings.kt")
 require(all_settings, 'BooleanSettingUnit("liquidGlass", false)', "Liquid Glass disabled by default")
-require(all_settings, 'IntSettingUnit("liquidGlassBlur", 15)', "persisted blur radius in tenths of dp")
-require(all_settings, 'IntSettingUnit("liquidGlassSaturation", 100)', "persisted saturation control")
-require(all_settings, 'IntSettingUnit("liquidGlassRefraction", 120)', "persisted refraction control")
-require(all_settings, 'IntSettingUnit("liquidGlassCornerRadius", 32)', "persisted corner-radius control")
-require(all_settings, 'IntSettingUnit("liquidGlassTint", 12)', "persisted opacity control")
-require(all_settings, 'IntSettingUnit("liquidGlassRim", 70)', "persisted rim-light control")
-require(settings, "SwitchSettingsWrapper", "the on/off switch")
-require(settings, "private fun bindSlider(", "the shared six-control slider binder")
-for name, maximum in (("Blur", 150), ("Saturation", 200), ("Refraction", 120),
-                      ("CornerRadius", 120), ("Tint", 50), ("Rim", 100)):
-    require(settings_xml, f'android:id="@+id/liquidGlass{name if name != "Blur" else "Blur"}"',
-            f"the {name} slider")
-    require(settings_xml, f'android:max="{maximum}"', f"the {name} slider range")
-require(settings_xml, 'android:id="@+id/liquidGlass"', "the Liquid Glass toggle")
+require(all_settings, 'BooleanSettingUnit("liquidGlassGpu", false)', "GPU glass disabled by default")
+require(settings, "SwitchSettingsWrapper", "the on/off switches")
+require(settings, "Build.VERSION.SDK_INT < 33", "the GPU toggle disabled below API 33")
+require(settings, "setting_liquid_glass_gpu_requires_api33", "the API requirement explanation")
+require(settings_xml, 'android:id="@+id/liquidGlass"', "the Liquid Glass master toggle")
+require(settings_xml, 'android:id="@+id/liquidGlassGpu"', "the opt-in GPU toggle")
+for retired in ("liquidGlassBlur", "liquidGlassSaturation", "liquidGlassRefraction",
+                "liquidGlassCornerRadius", "liquidGlassTint", "liquidGlassRim"):
+    if retired in all_settings or retired in settings_xml:
+        errors.append(f"retired Liquid Glass slider setting remains: {retired}")
 
 for obsolete in ("LiquidGlassShader.kt", "LiquidGlassCardDrawable.kt", "LiquidSheen.kt",
-                 "GlassPaneDrawable.kt", "LiquidGlassDialog.kt"):
+                 "LiquidGlassComposeOverlay.kt", "Api33LiquidGlassRenderer.kt", "LiquidGlassDialog.kt"):
     if any(p.name == obsolete for p in (main / "com/endiq/turtlelauncher/utils/anim").rglob("*")):
         errors.append(f"superseded Liquid Glass implementation remains: {obsolete}")
 for layout in ("fragment_ai_chat.xml", "fragment_download_resource.xml", "fragment_versions_list.xml",

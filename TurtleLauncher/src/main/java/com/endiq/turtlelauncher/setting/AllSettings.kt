@@ -329,20 +329,10 @@ class AllSettings {
         @JvmStatic val matchedTransition        = BooleanSettingUnit("matchedTransition", false)
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
         // ── Liquid glass (Settings -> Liquid glass) ─────────────────────────────
-        /** Replaces rounded app surfaces with the optional frosted-glass treatment. */
+        /** Master switch for the shared frosted-glass treatment. */
         @JvmStatic val liquidGlass              = BooleanSettingUnit("liquidGlass", false)
-        /** Blur radius in tenths of a dp, matching the settings slider's 0.0..15.0 range. */
-        @JvmStatic val liquidGlassBlur          = IntSettingUnit("liquidGlassBlur", 15)
-        /** Edge refraction strength used by the shared AGSL glass shader (0..120). */
-        @JvmStatic val liquidGlassRefraction    = IntSettingUnit("liquidGlassRefraction", 120)
-        /** Saturation multiplier in percent (100 is unchanged). */
-        @JvmStatic val liquidGlassSaturation    = IntSettingUnit("liquidGlassSaturation", 100)
-        /** Glass fill opacity in hundredths (12 means 0.12). */
-        @JvmStatic val liquidGlassTint          = IntSettingUnit("liquidGlassTint", 12)
-        /** Edge reflection intensity in percent. */
-        @JvmStatic val liquidGlassRim           = IntSettingUnit("liquidGlassRim", 70)
-        /** Surface corner radius in dp, with per-view caps for small cards. */
-        @JvmStatic val liquidGlassCornerRadius  = IntSettingUnit("liquidGlassCornerRadius", 32)
+        /** Opt-in to Backdrop-derived API 33+ GPU refraction; CPU glass stays the fallback. */
+        @JvmStatic val liquidGlassGpu           = BooleanSettingUnit("liquidGlassGpu", false)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)

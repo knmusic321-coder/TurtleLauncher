@@ -92,25 +92,11 @@ jobs:
       - name: Native bridge regression tests
         working-directory: ${{ steps.locate.outputs.dir }}
         run: |
-          python3 tests/check_resources.py
-          python3 tests/check_launcher_art.py
-          python3 tests/check_icons.py
-          python3 tests/check_download_tabs.py
-          python3 tests/check_translations.py
-          python3 tests/check_glfw_overlay.py
-          python3 tests/check_guest_bootstrap.py
-          python3 tests/check_ui_lifecycle_guards.py
-          python3 tests/check_performance_defaults.py
-          python3 tests/check_server_info.py
-          python3 tests/check_game_engine.py
-          python3 tests/check_jar_sealing.py
-          python3 tests/check_social.py
-          python3 tests/check_discord_presence.py
-          python3 tests/check_dual_channel.py
-          python3 tests/check_virtual_keyboard.py
-          python3 tests/check_jna_natives.py
-          python3 tests/check_launch_speed.py
-          python3 tests/check_v62_features.py
+          # Run every repository check. The APK-specific verifier runs after assembleRelease below.
+          for CHECK in tests/check_*.py; do
+            if [ "$CHECK" = "tests/check_apk.py" ]; then continue; fi
+            python3 "$CHECK"
+          done
           tests/native/run.sh
           tests/native/run-discord.sh
 
