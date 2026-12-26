@@ -12,14 +12,15 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.RenderEffect
+import android.graphics.RenderNode
 import android.graphics.Shader
 import android.os.Build
-import androidx.compose.runtime.composed
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.geometry.Offset
@@ -90,6 +91,12 @@ fun Modifier.liquidGlass(
                     blurRadius.toPx().coerceIn(0f, 48f),
                     Shader.TileMode.CLAMP
                 )
+            } else null
+            val mediumNode = if (mediumEffect != null && width > 0f && height > 0f) {
+                RenderNode("LiquidGlassMediumBackdrop").apply {
+                    setPosition(0, 0, width.toInt().coerceAtLeast(1), height.toInt().coerceAtLeast(1))
+                    setRenderEffect(mediumEffect)
+                }
             } else null
             val mediumBitmap = when (effectiveQuality) {
                 GlassQuality.LOW -> backdrop?.lowQualityBitmap ?: backdrop?.bitmap
@@ -184,10 +191,23 @@ fun Modifier.liquidGlass(
                             shader.setLocalMatrix(matrix)
                             basePaint.shader = shader
                             val useRenderEffect = Build.VERSION.SDK_INT >= 31 && canvas.isHardwareAccelerated &&
-                                effectiveQuality == GlassQuality.MEDIUM
-                            if (useRenderEffect) basePaint.setRenderEffect(mediumEffect)
-                            canvas.drawRoundRect(destination, radius, radius, basePaint)
-                            if (useRenderEffect) basePaint.setRenderEffect(null)
+                                effectiveQuality == GlassQuality.MEDIUM && mediumNode != null
+                            if (useRenderEffect) {
+                                val node = mediumNode!!
+                                val recordingCanvas = node.beginRecording(
+                                    width.toInt().coerceAtLeast(1), height.toInt().coerceAtLeast(1)
+                                )
+                                val nodeSave = recordingCanvas.save()
+                                recordingCanvas.clipPath(androidPath)
+                                recordingCanvas.drawRoundRect(destination, radius, radius, basePaint)
+                                recordingCanvas.drawRoundRect(destination, radius, radius, tintPaint)
+                                recordingCanvas.restoreToCount(nodeSave)
+                                node.endRecording()
+                                canvas.drawRenderNode(node)
+                            } else {
+                                canvas.drawRoundRect(destination, radius, radius, basePaint)
+                                canvas.drawRoundRect(destination, radius, radius, tintPaint)
+                            }
                         } else {
                             canvas.drawRoundRect(destination, radius, radius, noBackdropPaint)
                         }
