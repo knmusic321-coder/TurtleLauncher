@@ -328,11 +328,9 @@ class AllSettings {
          *  default, and only used by the settings hub and the settings icon in the top bar. */
         @JvmStatic val matchedTransition        = BooleanSettingUnit("matchedTransition", false)
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
-        // ── Liquid glass (Settings -> Liquid glass) ─────────────────────────────
-        /** Master switch for the shared frosted-glass treatment. */
-        @JvmStatic val liquidGlass              = BooleanSettingUnit("liquidGlass", false)
-        /** Opt-in to Backdrop-derived API 33+ GPU refraction; CPU glass stays the fallback. */
-        @JvmStatic val liquidGlassGpu           = BooleanSettingUnit("liquidGlassGpu", false)
+        // ── New Compose Liquid Glass, Settings -> Launcher ─────────────────────
+        /** Bật preview/kính Compose mới; mặc định tắt để không thay đổi giao diện ngoài ý muốn. */
+        @JvmStatic val liquidGlassEnabled       = BooleanSettingUnit("liquidGlassEnabled", false)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)

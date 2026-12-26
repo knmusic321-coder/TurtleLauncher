@@ -163,8 +163,8 @@ fun Modifier.liquidGlass(
                         api33Shader.draw(
                             canvas = canvas,
                             bitmap = frame.bitmap,
-                            rootX = rootPosition.x,
-                            rootY = rootPosition.y,
+                            rootX = rootPosition.x + frame.rootOffsetPx.x,
+                            rootY = rootPosition.y + frame.rootOffsetPx.y,
                             width = width,
                             height = height,
                             rootWidth = frame.rootSizePx.width.toFloat(),
@@ -183,9 +183,11 @@ fun Modifier.liquidGlass(
                         if (shader != null && bitmap != null) {
                             val scaleX = bitmap.width / frame.rootSizePx.width.coerceAtLeast(1).toFloat()
                             val scaleY = bitmap.height / frame.rootSizePx.height.coerceAtLeast(1).toFloat()
+                            val backdropX = rootPosition.x + frame.rootOffsetPx.x
+                            val backdropY = rootPosition.y + frame.rootOffsetPx.y
                             matrix.setValues(floatArrayOf(
-                                scaleX, 0f, rootPosition.x * scaleX,
-                                0f, scaleY, rootPosition.y * scaleY,
+                                scaleX, 0f, backdropX * scaleX,
+                                0f, scaleY, backdropY * scaleY,
                                 0f, 0f, 1f
                             ))
                             shader.setLocalMatrix(matrix)

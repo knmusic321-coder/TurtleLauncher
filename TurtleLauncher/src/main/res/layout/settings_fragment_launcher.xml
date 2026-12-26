@@ -501,6 +501,23 @@
                         android:layout_marginTop="@dimen/_2sdp"
                         android:text="@string/generic_default" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+                <TextView
+                    android:id="@+id/liquid_glass_section_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_12sdp"
+                    android:layout_marginTop="@dimen/space_m"
+                    android:text="@string/liquid_glass_section_title"
+                    android:textColor="@color/turtle_text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/liquid_glass_panel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s" />
     
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/custom_background_layout"

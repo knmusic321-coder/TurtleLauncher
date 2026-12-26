@@ -1885,16 +1885,27 @@
     <string name="setting_appearance_advanced_desc">Bo góc, khoảng cách, cỡ chữ, bề mặt, độ tương phản và chuyển động</string>
     <string name="new_badge_label">MỚI</string>
 
-    <!-- Liquid glass: renderer View/Canvas với nhánh AGSL tùy chọn từ API 33. -->
-    <string name="settings_row_liquid_glass_title">Liquid glass</string>
-    <string name="settings_row_liquid_glass_desc">Kính mờ trên các thẻ bo góc của launcher</string>
-    <string name="setting_category_liquid_glass">Liquid glass</string>
-    <string name="setting_liquid_glass_title">Tấm kính</string>
-    <string name="setting_liquid_glass_desc">Hiển thị kính mờ với kiểu cố định trên thẻ bo góc trong launcher và menu trong game. Hiệu ứng giao diện khác tạm dừng khi bật; chuyển trang vẫn hoạt động.</string>
-    <string name="setting_liquid_glass_gpu_title">Khúc xạ GPU (Android 13+)</string>
-    <string name="setting_liquid_glass_gpu_desc">Dùng shader AGSL kiểu Backdrop cho thấu kính, tán sắc, độ rực và vùng phản sáng. Khi tắt hoặc không hỗ trợ, dùng kiểu kính CPU tích hợp.</string>
-    <string name="setting_liquid_glass_gpu_requires_api33">Cần Android 13 (API 33) trở lên; thiết bị này không hỗ trợ kính GPU.</string>
-    <string name="appearance_paused_by_glass">Tạm dừng khi bật liquid glass</string>
+    <!-- Điều khiển lõi kính nằm trong Cài đặt -> Trình khởi chạy; trang GPU cũ đã gỡ. -->
+    <string name="liquid_glass_section_title">Liquid Glass</string>
+    <string name="liquid_glass_enabled_title">Xem trước kính Compose</string>
+    <string name="liquid_glass_enabled_desc">Chỉ bật phần xem trước kính Compose mới. Hiệu ứng View/Canvas cũ đã được gỡ; các bề mặt launcher khác sẽ được chuyển đổi ở bước sau.</string>
+    <string name="liquid_glass_quality_title">Chất lượng kết xuất</string>
+    <string name="liquid_glass_quality_desc">Chọn mức đề xuất cố định hoặc một chế độ cụ thể. Tự hạ theo FPS mặc định tắt, chỉ bật khi chọn Tự hạ.</string>
+    <string name="liquid_glass_quality_current">Chất lượng đang dùng: %1$s</string>
+    <string name="liquid_glass_downgrade_notice">Đã hạ chất lượng kính từ %1$s xuống %2$s do FPS thấp kéo dài.</string>
+    <string name="liquid_glass_mode_recommended">Đề xuất (cố định)</string>
+    <string name="liquid_glass_mode_recommended_desc">Chọn mức theo thiết bị một lần; không tự động hạ chất lượng.</string>
+    <string name="liquid_glass_mode_auto">Tự hạ chất lượng</string>
+    <string name="liquid_glass_mode_auto_desc">Chủ động bật để hạ mức nếu FPS dưới 45 liên tục trong 3 giây.</string>
+    <string name="liquid_glass_mode_high">Cao</string>
+    <string name="liquid_glass_mode_high_desc">Android 13+: khúc xạ AGSL và phản sáng theo độ nghiêng khi có backdrop dùng chung.</string>
+    <string name="liquid_glass_mode_medium">Trung bình</string>
+    <string name="liquid_glass_mode_medium_desc">Android 12+: nền làm mờ và viền sáng tĩnh.</string>
+    <string name="liquid_glass_mode_low">Thấp</string>
+    <string name="liquid_glass_mode_low_desc">Tint bán trong suốt và backdrop chi tiết thấp đã cache; không dùng RuntimeShader.</string>
+    <string name="liquid_glass_preview_label">Xem trước</string>
+    <string name="liquid_glass_preview_title">Bề mặt launcher Minecraft</string>
+    <string name="liquid_glass_preview_desc">Mẫu này dùng modifier Compose mới. Toàn màn hình và bề mặt View cũ chưa được chuyển đổi.</string>
 
     <!-- Tùy chỉnh bố cục (nhóm 16): chỉnh ngay trên màn hình. -->
 

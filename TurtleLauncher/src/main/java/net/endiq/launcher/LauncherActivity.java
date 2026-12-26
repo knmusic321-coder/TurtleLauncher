@@ -880,7 +880,6 @@ public class LauncherActivity extends BaseActivity {
     /** Re-samples the wallpaper and reapplies frosted cards after its source changes. */
     private void refreshGlassSurfaces() {
         if (binding != null) {
-            com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
         }
     }
 

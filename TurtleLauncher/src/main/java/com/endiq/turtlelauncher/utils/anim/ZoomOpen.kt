@@ -23,11 +23,6 @@ object ZoomOpen {
             ZHTools.swapFragmentWithMorph(fragment, target, tag, bundle)
             return
         }
-        // Liquid Glass suppresses the tapped-tile lift, but still permits the page transition.
-        if (com.endiq.turtlelauncher.setting.AllSettings.liquidGlass.getValue()) {
-            ZHTools.swapFragmentWithZoom(fragment, target, tag, bundle)
-            return
-        }
         source.animate().cancel()
         source.animate()
             .scaleX(1.12f)

@@ -57,8 +57,7 @@ enum class ExitTransition(val key: String, val animation: Animations) {
 
 object TurtleTransitions {
     /**
-     * Gate for ambient, list, and control animations. Liquid Glass owns those visual effects,
-     * so only the separate page-transition gate remains open while it is enabled.
+     * Gate for ambient, list, and control animations.
      *
      * A view/list animation can fire while the launcher Activity is stopped behind a live
      * Minecraft session (e.g. an EventBus-driven page update queued just before the game
@@ -67,10 +66,9 @@ object TurtleTransitions {
      * "disable animations" toggle.
      */
     @JvmStatic
-    fun isEnabled(): Boolean =
-        pageMotionAllowed() && !AllSettings.liquidGlass.getValue()
+    fun isEnabled(): Boolean = pageMotionAllowed()
 
-    /** Page navigation is the one motion intentionally left running with Liquid Glass enabled. */
+    /** Page navigation uses the same launcher and system motion preferences. */
     @JvmStatic
     fun isPageTransitionEnabled(): Boolean = pageMotionAllowed()
 

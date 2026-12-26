@@ -188,15 +188,6 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.topBarTasksButton.setOnClickListener(v -> showRunningTasksDialog());
         updateTasksBadge(ProgressKeeper.getTaskCount());
         setupDynamicIsland();
-        // Liquid glass: the island, the launch panel, the play button and the quick-action
-        // tiles turn into translucent panes that catch the light. Turning the switch in
-        // Settings -> Launcher off cross-fades every surface back to its original background.
-        com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
-        // The panels only get their size a frame after they are created, and a pane can only
-        // sample the wallpaper behind its real bounds: ask once more when the layout is done.
-        binding.getRoot().post(() ->
-            com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot()));
-
         populateFeaturePlugins();
         refreshCurrentVersion();
     }
@@ -248,8 +239,6 @@ public class MainMenuFragment extends FragmentWithAnim {
         // The panel clip was paused when the user left the home screen; pick it up again
         // instead of restarting it from the first frame.
         binding.panelMediaVideo.resumePlayback();
-        // The glass switch may have been flipped while this screen was in the background.
-        com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
     }
 
     /**

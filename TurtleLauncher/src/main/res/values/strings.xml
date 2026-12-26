@@ -1960,16 +1960,27 @@
     <string name="setting_appearance_advanced_desc">Shape, spacing, text size, surfaces, contrast and motion</string>
     <string name="new_badge_label">NEW</string>
 
-    <!-- Liquid glass: native View/Canvas renderer with an optional API 33+ AGSL path. -->
-    <string name="settings_row_liquid_glass_title">Liquid glass</string>
-    <string name="settings_row_liquid_glass_desc">Frosted glass across rounded launcher cards</string>
-    <string name="setting_category_liquid_glass">Liquid glass</string>
-    <string name="setting_liquid_glass_title">Glass panes</string>
-    <string name="setting_liquid_glass_desc">Show fixed-style frosted glass across rounded launcher cards and the in-game menu. Other UI effects pause while enabled; page transitions remain available.</string>
-    <string name="setting_liquid_glass_gpu_title">GPU refraction (Android 13+)</string>
-    <string name="setting_liquid_glass_gpu_desc">Use the Backdrop-derived AGSL lens, dispersion, vibrancy and highlight shader. Off or unavailable: use the built-in CPU glass style.</string>
-    <string name="setting_liquid_glass_gpu_requires_api33">Requires Android 13 (API 33) or later; GPU glass is unavailable on this device.</string>
-    <string name="appearance_paused_by_glass">Paused while liquid glass is on</string>
+    <!-- Glass core controls live inside Settings -> Launcher; the old standalone GPU page is removed. -->
+    <string name="liquid_glass_section_title">Liquid Glass</string>
+    <string name="liquid_glass_enabled_title">Compose glass preview</string>
+    <string name="liquid_glass_enabled_desc">Enables the new Compose glass preview only. Legacy View/Canvas glass has been removed; other launcher surfaces will be migrated in later steps.</string>
+    <string name="liquid_glass_quality_title">Rendering quality</string>
+    <string name="liquid_glass_quality_desc">Choose a fixed recommendation or an explicit mode. Automatic FPS downgrade is off unless you select Auto.</string>
+    <string name="liquid_glass_quality_current">Active quality: %1$s</string>
+    <string name="liquid_glass_downgrade_notice">Glass quality lowered from %1$s to %2$s after sustained low FPS.</string>
+    <string name="liquid_glass_mode_recommended">Recommended (fixed)</string>
+    <string name="liquid_glass_mode_recommended_desc">Selects a device-based quality once; never lowers it automatically.</string>
+    <string name="liquid_glass_mode_auto">Auto downgrade</string>
+    <string name="liquid_glass_mode_auto_desc">Opt in to lower quality after FPS stays below 45 for 3 seconds.</string>
+    <string name="liquid_glass_mode_high">High</string>
+    <string name="liquid_glass_mode_high_desc">Android 13+: AGSL refraction and tilt highlight when a shared backdrop is supplied.</string>
+    <string name="liquid_glass_mode_medium">Medium</string>
+    <string name="liquid_glass_mode_medium_desc">Android 12+: blurred backdrop and static edge treatment.</string>
+    <string name="liquid_glass_mode_low">Low</string>
+    <string name="liquid_glass_mode_low_desc">Translucent tint and cached low-detail backdrop; no RuntimeShader.</string>
+    <string name="liquid_glass_preview_label">Preview</string>
+    <string name="liquid_glass_preview_title">Minecraft launcher surface</string>
+    <string name="liquid_glass_preview_desc">This sample uses the new Compose modifier. Full-screen and legacy View surfaces are not migrated yet.</string>
 
     <!-- Layout tuning (group 16): the layout is arranged on the screen itself. -->
 

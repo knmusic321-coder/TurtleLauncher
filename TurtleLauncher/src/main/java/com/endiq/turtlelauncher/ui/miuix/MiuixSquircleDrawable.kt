@@ -14,7 +14,6 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.view.animation.LinearInterpolator
-import com.endiq.turtlelauncher.utils.anim.LiquidGlass
 import androidx.annotation.ColorInt
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -173,12 +172,6 @@ class MiuixSquircleDrawable(
 
     private fun animateIndicationTo(target: Float) {
         targetIndicationAlpha = target
-        if (LiquidGlass.effectsSuppressed()) {
-            indicationAnimator?.cancel()
-            currentIndicationAlpha = 0f
-            invalidateSelf()
-            return
-        }
         indicationAnimator?.cancel()
         val start = currentIndicationAlpha
         if (start == target) return

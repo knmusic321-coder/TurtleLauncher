@@ -73,7 +73,7 @@ class GlassPerformanceManager(
     val deviceProfile: GlassDeviceProfile = detectProfile(appContext, gpuRendererInfo())
     private val recommended = recommend(deviceProfile)
     private val autoFloor = MutableStateFlow(recommended)
-    private val qualityMode: StateFlow<GlassQualityMode> = appContext.liquidGlassPreferences.data
+    val qualityMode: StateFlow<GlassQualityMode> = appContext.liquidGlassPreferences.data
         .map { prefs -> prefs[QUALITY_MODE_KEY]?.let { it.valueOfOrNull() } ?: GlassQualityMode.RECOMMENDED }
         .stateIn(scope, SharingStarted.Eagerly, GlassQualityMode.RECOMMENDED)
     val quality: StateFlow<GlassQuality> = combine(qualityMode, autoFloor) { mode, floor ->
@@ -82,6 +82,7 @@ class GlassPerformanceManager(
 
     private var lifecycleOwner: LifecycleOwner? = null
     private var hostStarted = false
+    private var glassEnabled = false
     private var gameRunning = false
     private var sampling = false
     private var sensorRegistered = false
@@ -142,6 +143,12 @@ class GlassPerformanceManager(
         if (mode == GlassQualityMode.AUTO) autoFloor.value = recommended
     }
 
+    /** Turns frame/sensor work on only while the feature and its host are active. */
+    fun setGlassEnabled(enabled: Boolean) {
+        glassEnabled = enabled
+        updateActiveLoops()
+    }
+
     /** Explicit hook for the launcher/game bridge; while true no frame or sensor work is scheduled. */
     fun setGameRunning(running: Boolean) {
         gameRunning = running
@@ -156,7 +163,7 @@ class GlassPerformanceManager(
     }
 
     private fun updateActiveLoops() {
-        val shouldRun = hostStarted && !gameRunning
+        val shouldRun = hostStarted && glassEnabled && !gameRunning
         val shouldSampleFrames = shouldRun && qualityMode.value == GlassQualityMode.AUTO
         if (shouldSampleFrames) startFrameSampling() else stopFrameSampling()
         val shouldUseTilt = shouldRun && Build.VERSION.SDK_INT >= 33 && quality.value == GlassQuality.HIGH

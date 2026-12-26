@@ -348,13 +348,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
             // Menu
             mGameMenuBinding = ViewGameMenuBinding.inflate(getLayoutInflater());
-            // Apply the same frosted surface to the complete in-game menu and all of its cards.
-            com.endiq.turtlelauncher.utils.anim.LiquidGlass.panel(mGameMenuBinding.getRoot());
-            mGameMenuBinding.getRoot().post(() -> {
-                // Built before it is attached, so it had no size on the first pass: draw the
-                // panes again now that the drawer has given it real bounds.
-                com.endiq.turtlelauncher.utils.anim.LiquidGlass.panel(mGameMenuBinding.getRoot());
-            });
             mMenuSettingsInitListener = new MenuSettingsInitListener(mGameMenuBinding);
 
             binding.mainNavigationView.removeAllViews();

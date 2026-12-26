@@ -10,7 +10,7 @@ com.endiq.turtlelauncher.ui.liquidglass/
 └── GlassPerformanceManager.kt# Đề xuất quality, DataStore, FPS, tilt và vòng đời
 ```
 
-Các màn hình hiện tại là XML/View. Core này được cô lập; khi làm bước tích hợp, có thể thêm `ComposeView` tại đúng container của thẻ hoặc thay riêng một component, không đổi adapter, listener hay luồng đăng nhập/game hiện tại. Chưa thêm ComposeView vào màn hình nào ở bước này.
+Các màn hình hiện tại là XML/View. Bảng điều khiển Liquid Glass nằm bên trong `Settings → Trình khởi chạy` qua một `ComposeView`; hàng riêng ở Settings hub, trang `Tấm kính`/`Khúc xạ GPU` và renderer View/Canvas cũ đã bị gỡ. Preview mới dùng modifier Compose, chụp một lần riêng `ImageView` wallpaper nền (tối đa cạnh 1280 px) làm nguồn backdrop và chỉ làm mới offset khi cuộn; không chụp toàn bộ View tree. Nếu nền là video `SurfaceView`/texture hoặc chưa có ảnh nền, preview dùng fallback tint. Các card Màn hình chính và các màn View cũ chưa được di trú ở bước này, nên bật preview chưa biến toàn launcher thành kính.
 
 ## Phiên bản dependency
 

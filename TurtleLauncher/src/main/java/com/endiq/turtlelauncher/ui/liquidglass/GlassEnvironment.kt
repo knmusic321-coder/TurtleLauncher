@@ -12,6 +12,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,7 +29,9 @@ data class GlassBackdropSnapshot(
     val lowQualityBitmap: Bitmap? = null,
     val rootSizePx: IntSize,
     val frameId: Long,
-    val reducedTransparency: Boolean = false
+    val reducedTransparency: Boolean = false,
+    /** Origin of the Compose host within the captured source view, in source-view pixels. */
+    val rootOffsetPx: IntOffset = IntOffset.Zero
 ) {
     val scaleX: Float get() = bitmap.width / rootSizePx.width.coerceAtLeast(1).toFloat()
     val scaleY: Float get() = bitmap.height / rootSizePx.height.coerceAtLeast(1).toFloat()

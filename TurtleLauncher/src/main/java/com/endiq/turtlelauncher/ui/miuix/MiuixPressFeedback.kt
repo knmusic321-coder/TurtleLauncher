@@ -7,7 +7,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.view.MotionEvent
 import android.view.View
-import com.endiq.turtlelauncher.utils.anim.LiquidGlass
 import com.endiq.turtlelauncher.utils.anim.MotionSpec
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -101,16 +100,6 @@ class MiuixPressFeedback(
     }
 
     private fun updateScaleAndIndication() {
-        if (LiquidGlass.effectsSuppressed()) {
-            view.animate().cancel()
-            view.scaleX = 1f
-            view.scaleY = 1f
-            indicationAnimator?.cancel()
-            currentIndicationAlpha = 0f
-            targetIndicationAlpha = 0f
-            view.invalidate()
-            return
-        }
         if (enableSink && view.isEnabled && (view.isClickable || view.isLongClickable || view.isFocusable)) {
             val targetScale = when {
                 isPressedState -> sinkScale

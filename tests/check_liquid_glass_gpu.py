@@ -1,47 +1,50 @@
 #!/usr/bin/env python3
-"""Guard the optional Backdrop-derived Android 13+ Liquid Glass renderer."""
+"""Guard the replacement Compose Glass core and the removal of the old global overlay."""
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-java = root / "TurtleLauncher/src/main/java/com/endiq/turtlelauncher"
-res = root / "TurtleLauncher/src/main/res"
-settings = (java / "setting/AllSettings.kt").read_text()
-renderer = (java / "utils/anim/Api33LiquidGlassShaders.kt").read_text()
-drawable = (java / "utils/anim/GlassPaneDrawable.kt").read_text()
-overlay = (java / "utils/anim/LiquidGlassOverlay.kt").read_text()
-fragment = (java / "ui/fragment/settings/LiquidGlassSettingsFragment.kt").read_text()
-layout = (res / "layout/settings_fragment_liquid_glass.xml").read_text()
+module = root / "TurtleLauncher"
+main = module / "src/main/java/com/endiq/turtlelauncher"
+res = module / "src/main/res"
 workflow = (root / ".github/workflows/build.yml").read_text()
-gradle = (root / "TurtleLauncher/build.gradle.kts").read_text()
+gradle = (module / "build.gradle.kts").read_text()
+launcher_settings = (main / "ui/fragment/settings/LauncherSettingsFragment.kt").read_text()
+launcher_layout = (res / "layout/settings_fragment_launcher.xml").read_text()
+hub_layout = (res / "layout/fragment_settings.xml").read_text()
+all_settings = (main / "setting/AllSettings.kt").read_text()
+manager = (main / "ui/liquidglass/GlassPerformanceManager.kt").read_text()
+modifier = (main / "ui/liquidglass/ModifierLiquidGlass.kt").read_text()
+shader = (main / "ui/liquidglass/Api33GlassShader.kt").read_text()
+panel = (main / "ui/liquidglass/LiquidGlassSettingsPanel.kt").read_text()
 
+obsolete = (
+    "utils/anim/LiquidGlass.kt",
+    "utils/anim/LiquidGlassOverlay.kt",
+    "utils/anim/GlassPaneDrawable.kt",
+    "utils/anim/Api33LiquidGlassShaders.kt",
+    "ui/fragment/settings/LiquidGlassSettingsFragment.kt",
+)
 checks = {
-    "GPU setting defaults off": 'BooleanSettingUnit("liquidGlassGpu", false)' in settings,
-    "AGSL implementation retains Kyant Apache copyright": "Copyright 2025 Kyant" in renderer,
-    "modified-source notice identifies Backdrop 2.0.2": "AndroidLiquidGlass 2.0.2" in renderer and "Modified" in renderer,
-    "rounded-rectangle refraction and SDF source exist": "RoundedRectRefractionWithDispersionShaderString" in renderer and "gradSdRoundedRect" in renderer,
-    "default highlight source exists": "DefaultHighlightShaderString" in renderer,
-    "shader state is owned per drawable": "private var gpuPainter: Api33LiquidGlassPainter?" in drawable and "RuntimeShader(Api33LiquidGlassShaders.RoundedRectRefractionWithDispersionShaderString)" in renderer,
-    "GPU path gates toggle/API/hardware/backdrop/opacity": all(token in drawable for token in (
-        "AllSettings.liquidGlassGpu.getValue()", "Build.VERSION.SDK_INT >= 33",
-        "canvas.isHardwareAccelerated", "image != null", "!spec.opaque")),
-    "input image is CLAMP sampled and mapped to pane-local coordinates": "TileMode.CLAMP" in drawable and "inputMatrix.setValues" in renderer,
-    "uniform geometry, refraction sign and dispersion follow requested contract": all(token in renderer for token in (
-        'setFloatUniform("offset", 0f, 0f)', 'setFloatUniform("refractionHeight", spec.bevel)',
-        'setFloatUniform("refractionAmount", -spec.refraction)',
-        'setFloatUniform("chromaticAberration", spec.dispersion * 2f)')),
-    "GPU and CPU paths share gloss/tint/rim/hairline": "drawSharedFinish(canvas" in drawable and "drawSharedFinish(canvas, width, height, radius)" in drawable,
-    "vibrancy and PLUS highlight are present": "ColorMatrixSaturation.VIBRANT" in drawable and "BlendMode.PLUS" in renderer,
-    "GPU switch is API-gated with a user-facing reason": "Build.VERSION.SDK_INT < 33" in fragment and "setting_liquid_glass_gpu_requires_api33" in fragment,
-    "Settings expose the GPU toggle": 'android:id="@+id/liquidGlassGpu"' in layout,
-    "previous native overlay stays separate while the Compose core is enabled":
-        "ComposeView" not in overlay and "compose = true" in gradle and "androidx.compose.material3:material3" in gradle,
-    "workflow runs the GPU regression guard with the full check suite": "for CHECK in tests/check_*.py" in workflow,
+    "new setting uses a separate opt-in preference, old state cannot auto-enable it":
+        'BooleanSettingUnit("liquidGlassEnabled", false)' in all_settings and "AllSettings.liquidGlass," not in launcher_settings,
+    "standalone Liquid Glass row is gone from Settings hub": "liquid_glass_settings_row" not in hub_layout,
+    "new Compose panel is embedded in Launcher Settings": 'android:id="@+id/liquid_glass_panel"' in launcher_layout and "LiquidGlassSettingsPanel(" in launcher_settings,
+    "panel uses Compose modifier and shared backdrop environment": "Modifier.liquidGlass(" in panel and "LiquidGlassEnvironment(manager, backdrop)" in panel,
+    "quality choices are persisted through DataStore": 'preferencesDataStore(name = "liquid_glass_performance")' in manager and "setQualityMode(choice)" in panel,
+    "auto downgrade is opt-in and sampling requires enabled feature": "GlassQualityMode.RECOMMENDED" in manager and "qualityMode.value == GlassQualityMode.AUTO" in manager and "glassEnabled && !gameRunning" in manager,
+    "45 FPS for three seconds emits downgrade notice": "MIN_ACCEPTABLE_FPS = 45f" in manager and "LOW_FPS_HOLD_MS = 3_000L" in manager and "liquid_glass_downgrade_notice" in panel,
+    "device recommendation and supported API fallbacks remain in core": "fun recommend(profile: GlassDeviceProfile)" in manager and "Build.VERSION.SDK_INT >= 33" in modifier and "Build.VERSION.SDK_INT >= 31" in modifier,
+    "AGSL lens and highlight remain in new package": "RuntimeShader(LENS_SHADER)" in shader and "HIGHLIGHT_SHADER" in shader and "chromaticAberration" in shader,
+    "Compose and Material3 dependencies stay pinned": 'id("org.jetbrains.kotlin.plugin.compose") version "2.2.10"' in gradle and "androidx.compose.material3:material3" in gradle,
+    "native regression suite includes this guard": "for CHECK in tests/check_*.py" in workflow,
 }
+for path in obsolete:
+    checks[f"legacy implementation removed: {path}"] = not (main / path).exists()
 
-failed = [name for name, passed in checks.items() if not passed]
+failed = [name for name, ok in checks.items() if not ok]
 if failed:
-    print("Liquid Glass GPU checks failed:")
+    print("Liquid Glass replacement checks failed:")
     for item in failed:
         print(f"  - {item}")
     raise SystemExit(1)
-print(f"Liquid Glass GPU checks passed: {len(checks)} requirements")
+print(f"Liquid Glass replacement checks passed: {len(checks)} requirements")

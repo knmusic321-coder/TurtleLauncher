@@ -43,7 +43,6 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
             Triple(binding.accessibilitySettingsRow, binding.performanceSectionContainer, R.string.settings_row_accessibility_title),
             Triple(binding.recordingSettingsRow, binding.performanceSectionContainer, R.string.settings_row_recording_title),
             Triple(binding.experimentalSettingsRow, binding.otherSectionContainer, R.string.settings_row_advanced_title),
-            Triple(binding.liquidGlassSettingsRow, binding.otherSectionContainer, R.string.settings_row_liquid_glass_title),
         )
     }
 
@@ -109,15 +108,6 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
         binding.experimentalSettingsRow.setOnClickListener {
             ZoomOpen.open(this, it, ExperimentalSettingsFragment::class.java, ExperimentalSettingsFragment.TAG, null)
         }
-        binding.liquidGlassSettingsRow.setOnClickListener {
-            ZoomOpen.open(this, it, LiquidGlassSettingsFragment::class.java, LiquidGlassSettingsFragment.TAG, null)
-        }
-        // The glass covers the whole hub: every rounded card on this screen becomes a pane.
-        com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.root)
-        binding.root.post {
-            com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.root)
-        }
-
         binding.searchClearButton.setOnClickListener { binding.searchInput.text?.clear() }
         binding.searchInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
