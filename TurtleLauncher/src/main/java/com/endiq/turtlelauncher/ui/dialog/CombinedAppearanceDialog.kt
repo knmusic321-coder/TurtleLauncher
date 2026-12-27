@@ -115,7 +115,7 @@ class CombinedAppearanceDialog(private val activity: FragmentActivity) : Dialog(
             textSize = 13f; setTextColor(Color.WHITE); tag = initial
         }
         val slider = SeekBar(activity).apply {
-            max = max - min; progress = (initial - min).coerceIn(0, max - min)
+            this.max = max - min; progress = (initial - min).coerceIn(0, max - min)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     val value = progress + min; label.text = "${activity.getString(title)}: $value$suffix"; label.tag = value
