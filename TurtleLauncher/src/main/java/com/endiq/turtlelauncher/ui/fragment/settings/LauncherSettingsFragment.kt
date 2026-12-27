@@ -343,8 +343,8 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
     private fun captureGlassBackdrop() {
         if (!isAdded || !::binding.isInitialized) return
         val activity = requireActivity()
-        val source = activity.findViewById<ImageView>(R.id.backgroundView) ?: return
-        val video = activity.findViewById<View>(R.id.backgroundVideo)
+        val source = activity.findViewById<ImageView>(R.id.background_view) ?: return
+        val video = activity.findViewById<View>(R.id.background_video)
         // SurfaceView/texture video frames cannot be reliably read through View.draw().
         if (video?.visibility == View.VISIBLE && video.alpha > 0.05f) return
         if (source.drawable == null || source.width <= 0 || source.height <= 0) return
@@ -377,7 +377,7 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
 
     private fun refreshGlassBackdropOffset() {
         val current = glassBackdrop.value ?: return
-        val source = activity?.findViewById<ImageView>(R.id.backgroundView) ?: return
+        val source = activity?.findViewById<ImageView>(R.id.background_view) ?: return
         val nextOffset = backdropOffset(source)
         if (current.rootOffsetPx != nextOffset) {
             glassBackdrop.value = current.copy(rootOffsetPx = nextOffset)
