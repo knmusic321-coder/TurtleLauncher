@@ -1454,7 +1454,7 @@
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
     <string name="whats_new_version">v70</string>
-    <string name="whats_new_feature_1">🫧 Lõi kết xuất Liquid Glass</string>
+    <string name="whats_new_feature_1">🫧 Giao diện kính mờ và điều khiển nổi</string>
     <string name="whats_new_feature_1_desc">Modifier Compose hỗ trợ backdrop dùng chung, pane theo hình dạng và các đường làm mờ theo mức chất lượng, chưa đổi màn hình XML hiện tại.</string>
     <string name="whats_new_feature_2">✨ Chất lượng thích ứng và cảm biến nghiêng</string>
     <string name="whats_new_feature_2_desc">Lõi đề xuất chất lượng theo phiên bản Android, RAM và tần số màn hình; kính chất lượng cao có thể dùng cảm biến nghiêng cho vùng phản sáng.</string>
@@ -1886,26 +1886,25 @@
     <string name="new_badge_label">MỚI</string>
 
     <!-- Điều khiển lõi kính nằm trong Cài đặt -> Trình khởi chạy; trang GPU cũ đã gỡ. -->
-    <string name="liquid_glass_section_title">Liquid Glass</string>
-    <string name="liquid_glass_enabled_title">Xem trước kính Compose</string>
-    <string name="liquid_glass_enabled_desc">Chỉ bật phần xem trước kính Compose mới. Hiệu ứng View/Canvas cũ đã được gỡ; các bề mặt launcher khác sẽ được chuyển đổi ở bước sau.</string>
-    <string name="liquid_glass_quality_title">Chất lượng kết xuất</string>
-    <string name="liquid_glass_quality_desc">Chọn mức đề xuất cố định hoặc một chế độ cụ thể. Tự hạ theo FPS mặc định tắt, chỉ bật khi chọn Tự hạ.</string>
-    <string name="liquid_glass_quality_current">Chất lượng đang dùng: %1$s</string>
-    <string name="liquid_glass_downgrade_notice">Đã hạ chất lượng kính từ %1$s xuống %2$s do FPS thấp kéo dài.</string>
-    <string name="liquid_glass_mode_recommended">Đề xuất (cố định)</string>
-    <string name="liquid_glass_mode_recommended_desc">Chọn mức theo thiết bị một lần; không tự động hạ chất lượng.</string>
-    <string name="liquid_glass_mode_auto">Tự hạ chất lượng</string>
-    <string name="liquid_glass_mode_auto_desc">Chủ động bật để hạ mức nếu FPS dưới 45 liên tục trong 3 giây.</string>
-    <string name="liquid_glass_mode_high">Cao</string>
-    <string name="liquid_glass_mode_high_desc">Android 13+: khúc xạ AGSL và phản sáng theo độ nghiêng khi có backdrop dùng chung.</string>
-    <string name="liquid_glass_mode_medium">Trung bình</string>
-    <string name="liquid_glass_mode_medium_desc">Android 12+: nền làm mờ và viền sáng tĩnh.</string>
-    <string name="liquid_glass_mode_low">Thấp</string>
-    <string name="liquid_glass_mode_low_desc">Tint bán trong suốt và backdrop chi tiết thấp đã cache; không dùng RuntimeShader.</string>
-    <string name="liquid_glass_preview_label">Xem trước</string>
-    <string name="liquid_glass_preview_title">Bề mặt launcher Minecraft</string>
-    <string name="liquid_glass_preview_desc">Mẫu này dùng modifier Compose mới. Toàn màn hình và bề mặt View cũ chưa được chuyển đổi.</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     <!-- Tùy chỉnh bố cục (nhóm 16): chỉnh ngay trên màn hình. -->
 
@@ -2019,4 +2018,17 @@
     <string name="setting_memory_prewarm_desc">Chạm toàn bộ heap của game trong lúc tải, nên những phút đầu ít lỗi trang và ít tắc nghẽn GC hơn. Tải lâu hơn một chút. Tự bỏ qua khi RAM trống thấp.</string>
     <string name="setting_benchmark_thermal_ok">ổn</string>
     <string name="setting_benchmark_thermal_risk">cảnh báo</string>
+    <string name="combined_appearance_group">Giao diện toàn ứng dụng</string>
+    <string name="combined_appearance_title">Neumorphism + glassmorphism</string>
+    <string name="combined_appearance_desc">Thẻ phiên bản, modpack và máy chủ bằng kính mờ; điều khiển có cảm giác nổi. Tùy chọn nâng cao nằm trong thẻ riêng này.</string>
+    <string name="combined_appearance_enable">Bật trên toàn launcher</string>
+    <string name="combined_appearance_scope">Độ trong của thẻ để lộ nền ảnh hoặc video hiện tại; đổi nền sẽ tự cập nhật giao diện. Các tùy chọn hình dạng giao diện khác sẽ tạm ngưng khi bật.</string>
+    <string name="combined_appearance_opacity">Độ trong của kính</string>
+    <string name="combined_appearance_border">Độ sáng viền</string>
+    <string name="combined_appearance_depth">Độ nổi của điều khiển</string>
+    <string name="combined_appearance_corners">Góc thẻ và điều khiển</string>
+    <string name="combined_appearance_enabled">Đã bật · toàn launcher</string>
+    <string name="combined_appearance_disabled">Đã tắt</string>
+    <string name="combined_appearance_suspended">Tạm ngưng khi giao diện kết hợp được bật</string>
+
 </resources>

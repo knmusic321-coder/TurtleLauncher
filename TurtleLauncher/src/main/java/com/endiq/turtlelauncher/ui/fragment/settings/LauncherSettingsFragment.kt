@@ -1,19 +1,9 @@
 package com.endiq.turtlelauncher.ui.fragment.settings
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
-import android.widget.ImageView
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
-import androidx.core.view.doOnLayout
 import com.endiq.anim.AnimPlayer
 import com.endiq.anim.animations.Animations
 import com.endiq.turtlelauncher.R
@@ -30,22 +20,11 @@ import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.BaseSettingsWrapper
 import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.ListSettingsWrapper
 import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.SeekBarSettingsWrapper
 import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.SwitchSettingsWrapper
-import com.endiq.turtlelauncher.ui.liquidglass.GlassBackdropSnapshot
-import com.endiq.turtlelauncher.ui.liquidglass.GlassPerformanceManager
-import com.endiq.turtlelauncher.ui.liquidglass.LiquidGlassSettingsPanel
-import com.endiq.turtlelauncher.ui.liquidglass.createPreblurredGlassBitmap
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.endiq.turtlelauncher.utils.CleanUpCache.Companion.start
 import com.endiq.turtlelauncher.utils.ZHTools
 import net.endiq.launcher.LauncherActivity
 import org.greenrobot.eventbus.EventBus
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 
 
 class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fragment_launcher, SettingCategory.LAUNCHER) {
@@ -54,10 +33,6 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
     }
 
     private lateinit var binding: SettingsFragmentLauncherBinding
-    private var glassPerformanceManager: GlassPerformanceManager? = null
-    private val glassBackdrop = mutableStateOf<GlassBackdropSnapshot?>(null)
-    private var backdropScrollListener: ViewTreeObserver.OnScrollChangedListener? = null
-    private var backdropJob: Job? = null
     private var parentFragment: FragmentWithAnim? = null
 
     constructor(parentFragment: FragmentWithAnim?) : this() {
@@ -76,29 +51,6 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val context = requireContext()
         binding.subSettingsBackButton.setOnClickListener { com.endiq.turtlelauncher.utils.ZHTools.onBackPressed(requireActivity()) }
-
-        val glassManager = GlassPerformanceManager(context)
-        glassPerformanceManager = glassManager
-        glassManager.bindLifecycle(viewLifecycleOwner)
-        glassManager.setGlassEnabled(AllSettings.liquidGlassEnabled.getValue())
-        binding.liquidGlassPanel.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
-        )
-        binding.liquidGlassPanel.setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
-                LiquidGlassSettingsPanel(
-                    manager = glassManager,
-                    initiallyEnabled = AllSettings.liquidGlassEnabled.getValue(),
-                    backdrop = glassBackdrop.value
-                ) { enabled ->
-                    AllSettings.liquidGlassEnabled.put(enabled).save()
-                }
-            }
-        }
-        val scrollListener = ViewTreeObserver.OnScrollChangedListener { refreshGlassBackdropOffset() }
-        backdropScrollListener = scrollListener
-        binding.liquidGlassPanel.viewTreeObserver.addOnScrollChangedListener(scrollListener)
-        binding.liquidGlassPanel.doOnLayout { captureGlassBackdrop() }
 
         SwitchSettingsWrapper(
             context,
@@ -210,11 +162,15 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             context,
             binding.launcherThemeLayout
         ) {
-            (activity as? androidx.fragment.app.FragmentActivity)?.let { host ->
-                ThemeStudioDialog.show(host)
+            if (!AllSettings.neumorphicGlassEnabled.getValue()) {
+                (activity as? androidx.fragment.app.FragmentActivity)?.let { host ->
+                    ThemeStudioDialog.show(host)
+                }
             }
         }
-        binding.launcherThemeValue.text = ThemeStudioDialog.currentPackLabel(context)
+        binding.launcherThemeLayout.alpha = if (AllSettings.neumorphicGlassEnabled.getValue()) 0.45f else 1f
+        binding.launcherThemeValue.text = if (AllSettings.neumorphicGlassEnabled.getValue())
+            getString(R.string.combined_appearance_suspended) else ThemeStudioDialog.currentPackLabel(context)
 
         // Advanced appearance: corner radius, spacing, type, surfaces, contrast and motion. Its
         // value line names the current rhythm and multipliers so the row is not a mystery door.
@@ -222,11 +178,23 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             context,
             binding.appearanceAdvancedLayout
         ) {
-            (activity as? androidx.fragment.app.FragmentActivity)?.let { host ->
-                AppearanceDialog.show(host)
+            if (!AllSettings.neumorphicGlassEnabled.getValue()) {
+                (activity as? androidx.fragment.app.FragmentActivity)?.let { host ->
+                    AppearanceDialog.show(host)
+                }
             }
         }
-        binding.appearanceAdvancedValue.text = AppearanceDialog.summary(context)
+        binding.appearanceAdvancedLayout.alpha = if (AllSettings.neumorphicGlassEnabled.getValue()) 0.45f else 1f
+        binding.appearanceAdvancedValue.text = if (AllSettings.neumorphicGlassEnabled.getValue())
+            getString(R.string.combined_appearance_suspended) else AppearanceDialog.summary(context)
+
+        BaseSettingsWrapper(context, binding.combinedAppearanceLayout) {
+            (activity as? androidx.fragment.app.FragmentActivity)?.let { host ->
+                com.endiq.turtlelauncher.ui.dialog.CombinedAppearanceDialog.show(host)
+            }
+        }
+        binding.combinedAppearanceValue.text = if (AllSettings.neumorphicGlassEnabled.getValue())
+            getString(R.string.combined_appearance_enabled) else getString(R.string.combined_appearance_disabled)
 
         BaseSettingsWrapper(
             context,
@@ -340,71 +308,7 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
         setupNotificationRequestPreference(notificationPermissionRequest)
     }
 
-    private fun captureGlassBackdrop() {
-        if (!isAdded || !::binding.isInitialized) return
-        val activity = requireActivity()
-        val source = activity.findViewById<ImageView>(R.id.background_view) ?: return
-        val video = activity.findViewById<View>(R.id.background_video)
-        // SurfaceView/texture video frames cannot be reliably read through View.draw().
-        if (video?.visibility == View.VISIBLE && video.alpha > 0.05f) return
-        if (source.drawable == null || source.width <= 0 || source.height <= 0) return
-
-        val scale = (1280f / maxOf(source.width, source.height)).coerceAtMost(1f)
-        val bitmapWidth = (source.width * scale).toInt().coerceAtLeast(1)
-        val bitmapHeight = (source.height * scale).toInt().coerceAtLeast(1)
-        val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.scale(bitmapWidth / source.width.toFloat(), bitmapHeight / source.height.toFloat())
-        source.draw(canvas)
-
-        val snapshot = GlassBackdropSnapshot(
-            bitmap = bitmap,
-            rootSizePx = IntSize(source.width, source.height),
-            frameId = System.nanoTime(),
-            rootOffsetPx = backdropOffset(source)
-        )
-        glassBackdrop.value = snapshot
-        backdropJob?.cancel()
-        backdropJob = CoroutineScope(Dispatchers.Main.immediate).launch {
-            val softened = runCatching {
-                createPreblurredGlassBitmap(bitmap.asImageBitmap()).asAndroidBitmap()
-            }.getOrNull()
-            if (isAdded && glassBackdrop.value?.frameId == snapshot.frameId && softened != null) {
-                glassBackdrop.value = glassBackdrop.value?.copy(lowQualityBitmap = softened)
-            }
-        }
-    }
-
-    private fun refreshGlassBackdropOffset() {
-        val current = glassBackdrop.value ?: return
-        val source = activity?.findViewById<ImageView>(R.id.background_view) ?: return
-        val nextOffset = backdropOffset(source)
-        if (current.rootOffsetPx != nextOffset) {
-            glassBackdrop.value = current.copy(rootOffsetPx = nextOffset)
-        }
-    }
-
-    private fun backdropOffset(source: View): IntOffset {
-        val sourceLocation = IntArray(2)
-        val hostLocation = IntArray(2)
-        source.getLocationOnScreen(sourceLocation)
-        binding.liquidGlassPanel.getLocationOnScreen(hostLocation)
-        return IntOffset(hostLocation[0] - sourceLocation[0], hostLocation[1] - sourceLocation[1])
-    }
-
     override fun onDestroyView() {
-        backdropScrollListener?.let { listener ->
-            val observer = binding.liquidGlassPanel.viewTreeObserver
-            if (observer.isAlive) observer.removeOnScrollChangedListener(listener)
-        }
-        backdropScrollListener = null
-        backdropJob?.cancel()
-        backdropJob = null
-        glassPerformanceManager?.close()
-        glassPerformanceManager = null
-        glassBackdrop.value?.bitmap?.recycle()
-        glassBackdrop.value?.lowQualityBitmap?.recycle()
-        glassBackdrop.value = null
         super.onDestroyView()
     }
 

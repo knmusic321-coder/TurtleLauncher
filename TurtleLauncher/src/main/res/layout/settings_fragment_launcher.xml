@@ -503,21 +503,52 @@
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
                 <TextView
-                    android:id="@+id/liquid_glass_section_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/_12sdp"
                     android:layout_marginTop="@dimen/space_m"
-                    android:text="@string/liquid_glass_section_title"
+                    android:text="@string/combined_appearance_group"
                     android:textColor="@color/turtle_text_secondary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
-                <androidx.compose.ui.platform.ComposeView
-                    android:id="@+id/liquid_glass_panel"
+                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/combined_appearance_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s" />
+                    android:background="@drawable/background_settings_row"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="@dimen/_12sdp">
+
+                    <TextView
+                        android:id="@+id/combined_appearance_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/combined_appearance_title"
+                        android:textColor="@color/turtle_primary_text"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/combined_appearance_desc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/combined_appearance_title"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/combined_appearance_desc"
+                        android:textColor="@color/turtle_text_secondary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/combined_appearance_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/combined_appearance_desc"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/combined_appearance_disabled"
+                        android:textColor="@color/accent_primary"
+                        android:textSize="12sp" />
+                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
     
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/custom_background_layout"

@@ -40,7 +40,7 @@ object MotionSpec {
     val PRESS_IN: TimeInterpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
 
     /**
-     * A lightly damped spring for liquid-glass surfaces: overshoots ~8% past the target then
+     * A lightly damped spring for frosted-glass surfaces: overshoots ~8% past the target then
      * settles, so a released pane reads as a sheet that swells and relaxes instead of a flat
      * snap. Used where a 250-400ms transition wants a liquid feel without a real physics solver.
      */

@@ -328,9 +328,16 @@ class AllSettings {
          *  default, and only used by the settings hub and the settings icon in the top bar. */
         @JvmStatic val matchedTransition        = BooleanSettingUnit("matchedTransition", false)
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
-        // ── New Compose Liquid Glass, Settings -> Launcher ─────────────────────
-        /** Bật preview/kính Compose mới; mặc định tắt để không thay đổi giao diện ngoài ý muốn. */
-        @JvmStatic val liquidGlassEnabled       = BooleanSettingUnit("liquidGlassEnabled", false)
+        // ── Combined neumorphism + glassmorphism appearance ───────────────────
+        @JvmStatic val neumorphicGlassEnabled = BooleanSettingUnit("neumorphicGlassEnabled", false)
+        /** Translucent card tint, 12-40 percent. */
+        @JvmStatic val appearanceGlassOpacity = IntSettingUnit("appearanceGlassOpacity", 24)
+        /** Fine glass edge visibility, 0-100 percent. */
+        @JvmStatic val appearanceGlassBorder = IntSettingUnit("appearanceGlassBorder", 65)
+        /** Raised/inset control depth, 0-100 percent. */
+        @JvmStatic val appearanceNeumorphicDepth = IntSettingUnit("appearanceNeumorphicDepth", 55)
+        /** Corner radius multiplier used while the combined appearance is active, 70-150%. */
+        @JvmStatic val appearanceCombinedCorners = IntSettingUnit("appearanceCombinedCorners", 100)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)

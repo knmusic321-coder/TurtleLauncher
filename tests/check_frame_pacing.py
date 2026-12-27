@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Guard game frame pacing and the relocated Compose Liquid Glass preview.
-
-Checks cover the actual options.txt pacing writes, the Phone Settings switch, the new
-Launcher Settings Compose panel, default-off quality behavior, and removal of the former
-window-wide View/Canvas renderer and its standalone Settings page.
-"""
+"""Guard game frame pacing and recurring launcher card surfaces."""
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -54,46 +49,7 @@ require(phone, "FramePacing.targetFps(requireContext())", "the summary showing t
 require(phone, "binding.framePacing.isChecked = AllSettings.framePacing.getValue()",
         "the toggle refresh after a benchmark")
 
-# ── 3. the old global overlay is removed; the new Compose preview lives in Launcher Settings ──
-settings_hub = read(res / "layout/fragment_settings.xml")
-if "liquid_glass_settings_row" in settings_hub:
-    errors.append("Liquid Glass still has a separate row in the Settings hub")
-launcher_xml = read(res / "layout/settings_fragment_launcher.xml")
-require(launcher_xml, "androidx.compose.ui.platform.ComposeView", "the Compose panel inside Launcher Settings")
-require(launcher_xml, 'android:id="@+id/liquid_glass_panel"', "the embedded glass panel")
-launcher_settings = read(main / "com/endiq/turtlelauncher/ui/fragment/settings/LauncherSettingsFragment.kt")
-require(launcher_settings, "LiquidGlassSettingsPanel(", "the new Compose settings controls")
-require(launcher_settings, "AllSettings.liquidGlassEnabled.put(enabled).save()", "the persisted feature switch")
-require(launcher_settings, "glassManager.bindLifecycle(viewLifecycleOwner)", "the glass manager respecting screen lifecycle")
-all_settings = read(main / "com/endiq/turtlelauncher/setting/AllSettings.kt")
-require(all_settings, 'BooleanSettingUnit("liquidGlassEnabled", false)', "new glass preview off by default")
-manager = read(main / "com/endiq/turtlelauncher/ui/liquidglass/GlassPerformanceManager.kt")
-require(manager, "GlassQualityMode.RECOMMENDED", "automatic downgrade off by default")
-require(manager, "MIN_ACCEPTABLE_FPS = 45f", "the opt-in low-FPS threshold")
-require(manager, "LOW_FPS_HOLD_MS = 3_000L", "the sustained low-FPS window")
-require(manager, "setGlassEnabled(enabled: Boolean)", "glass sampling disabled with the master switch")
-panel = read(main / "com/endiq/turtlelauncher/ui/liquidglass/LiquidGlassSettingsPanel.kt")
-require(panel, "Modifier.liquidGlass(", "the new preview using the Compose glass modifier")
-require(panel, "manager.setQualityMode(choice)", "quality choices saved through DataStore")
-
-for obsolete in (
-    "com/endiq/turtlelauncher/utils/anim/LiquidGlass.kt",
-    "com/endiq/turtlelauncher/utils/anim/LiquidGlassOverlay.kt",
-    "com/endiq/turtlelauncher/utils/anim/GlassPaneDrawable.kt",
-    "com/endiq/turtlelauncher/utils/anim/Api33LiquidGlassShaders.kt",
-    "com/endiq/turtlelauncher/ui/fragment/settings/LiquidGlassSettingsFragment.kt",
-):
-    if (main / obsolete).exists():
-        errors.append(f"legacy standalone glass implementation remains: {obsolete}")
-for old_call in ("LiquidGlass.refresh(", "LiquidGlass.panel(", "LiquidGlass.pause(", "LiquidGlass.dispose("):
-    for filename in (
-        "net/endiq/launcher/fragments/MainMenuFragment.java",
-        "net/endiq/launcher/MainActivity.java",
-        "com/endiq/turtlelauncher/ui/activity/BaseActivity.java",
-    ):
-        if old_call in read(main / filename):
-            errors.append(f"legacy global glass hook remains in {filename}")
-
+# ── 3. recurring card surfaces stay available for themed screens ──
 for layout in ("fragment_ai_chat.xml", "fragment_download_resource.xml", "fragment_versions_list.xml",
                "fragment_install_game.xml", "fragment_mods.xml"):
     body = read(res / "layout" / layout)
@@ -117,9 +73,9 @@ if "Pre-touches eligible Java heaps" in english:
     errors.append("the frame pacing description still describes heap pre-touching")
 
 if errors:
-    print("Frame pacing / liquid glass check failed:")
+    print("Frame pacing check failed:")
     for error in errors:
         print(f"  - {error}")
     raise SystemExit(1)
 
-print("Frame pacing and relocated Compose glass checks passed.")
+print("Frame pacing checks passed.")

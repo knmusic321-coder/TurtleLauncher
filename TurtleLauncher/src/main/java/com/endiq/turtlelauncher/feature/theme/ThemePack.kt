@@ -8,7 +8,7 @@ import com.endiq.turtlelauncher.R
  * The launcher's built-in theme packs.
  *
  * A pack is a *seed*, not a full palette: it names the accent, the background family and a few
- * personality flags (glow, drifting stars, frosted glass) and [ThemeManager] expands that seed
+ * personality flags (glow and drifting stars) and [ThemeManager] expands that seed
  * into the ~50 Miuix colour tokens the UI draws with. That is what lets a custom accent colour
  * work without anybody hand-writing fifty tokens per theme.
  */
@@ -28,9 +28,7 @@ enum class ThemePack(
     /** Buttons keep a warm halo, like lava under a Nether button. */
     val glow: Boolean = false,
     /** Slow drifting star particles behind the content (End Void). */
-    val starfield: Boolean = false,
-    /** Frosted-glass panels instead of flat surfaces (Amethyst). */
-    val glass: Boolean = false
+    val starfield: Boolean = false
 ) {
     OVERWORLD(
         key = "overworld",
@@ -70,8 +68,7 @@ enum class ThemePack(
         accentAlt = 0xFFF0B6D8.toInt(),
         darkBackground = 0xFF221A2B.toInt(),
         lightBackground = 0xFFF6EEFB.toInt(),
-        cornerScale = 1.3f,
-        glass = true
+        cornerScale = 1.3f
     ),
     REDSTONE(
         key = "redstone",
@@ -105,13 +102,12 @@ enum class ThemePack(
     SAKURA(
         key = "sakura",
         labelRes = R.string.theme_pack_sakura,
-        // Warm blossom pink, very soft corners, frosted panels.
+        // Warm blossom pink with very soft corners.
         accent = 0xFFF2A0B5.toInt(),
         accentAlt = 0xFFD96B8A.toInt(),
         darkBackground = 0xFF231419.toInt(),
         lightBackground = 0xFFFDF1F4.toInt(),
-        cornerScale = 1.5f,
-        glass = true
+        cornerScale = 1.5f
     );
 
     companion object {

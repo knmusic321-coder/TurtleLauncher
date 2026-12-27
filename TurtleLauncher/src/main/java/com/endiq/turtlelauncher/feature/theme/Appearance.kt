@@ -105,7 +105,7 @@ object Appearance {
     )
 
     @JvmStatic
-    fun surfaces(): SurfaceStyle = SurfaceStyle.fromKey(
+    fun surfaces(): SurfaceStyle = if (CombinedAppearance.enabled()) SurfaceStyle.SOFT else SurfaceStyle.fromKey(
         runCatching { AllSettings.appearanceSurfaces.getValue() }.getOrDefault("")
     )
 
@@ -121,11 +121,13 @@ object Appearance {
 
     /** Corner multiplier, 0.4x - 1.8x. Clamped so no setting can square off or balloon a card. */
     @JvmStatic
-    fun cornerScale(): Float = percent(AllSettings.appearanceCornerScale, 100, 40, 180)
+    fun cornerScale(): Float = if (CombinedAppearance.enabled())
+        AllSettings.appearanceCombinedCorners.getValue().coerceIn(70, 150) / 100f
+    else percent(AllSettings.appearanceCornerScale, 100, 40, 180)
 
     /** Outline/dividider strength, 0 - 150% of the palette's own hairline. */
     @JvmStatic
-    fun outlineScale(): Float = percent(AllSettings.appearanceOutline, 100, 0, 150)
+    fun outlineScale(): Float = if (CombinedAppearance.enabled()) 100f else percent(AllSettings.appearanceOutline, 100, 0, 150)
 
     /** Type multiplier, 85 - 130% on top of the device's own font scale. */
     @JvmStatic
@@ -133,7 +135,7 @@ object Appearance {
 
     /** A soft accent halo behind primary buttons instead of a flat fill. */
     @JvmStatic
-    fun accentGlow(): Boolean = runCatching {
+    fun accentGlow(): Boolean = !CombinedAppearance.enabled() && runCatching {
         AllSettings.appearanceAccentGlow.getValue()
     }.getOrDefault(false)
 

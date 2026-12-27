@@ -32,6 +32,12 @@ abstract class BaseFragment : Fragment, TaskCountListener {
         // Theme packs: layouts still reference fixed resource colours, so a light pack swaps the
         // brand ink on the views that used the old near-white values. A no-op in dark mode.
         view?.let { root -> ThemeManager.reconcileLegacyColors(requireContext(), root) }
+        view?.let { root ->
+            com.endiq.turtlelauncher.feature.theme.CombinedAppearance.apply(root)
+            // Let adapters attach their first page of version/modpack/server cards before the
+            // same surface pass runs; recycled views retain their original drawable tag.
+            root.post { com.endiq.turtlelauncher.feature.theme.CombinedAppearance.apply(root) }
+        }
         // The page-opacity slider belongs to every screen, not only to the one that was open
         // when it moved: hand the stored value to this fragment's fresh view tree.
         view?.let { root -> PageTransparency.apply(root, AllSettings.pageOpacity.getValue()) }

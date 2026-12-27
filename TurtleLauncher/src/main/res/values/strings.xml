@@ -1519,7 +1519,7 @@
 
     <string name="whats_new_title">🐢 What\'s New in TurtleLauncher</string>
     <string name="whats_new_version">v70</string>
-    <string name="whats_new_feature_1">🫧 Liquid Glass rendering core</string>
+    <string name="whats_new_feature_1">🫧 Combined glass and tactile appearance</string>
     <string name="whats_new_feature_1_desc">A Compose modifier now supports a shared backdrop, shaped panes and fixed blur-quality paths without changing the existing XML screens.</string>
     <string name="whats_new_feature_2">✨ Adaptive quality and tilt</string>
     <string name="whats_new_feature_2_desc">The core can recommend quality from Android version, RAM and display refresh; high-quality glass can use device tilt for its highlight.</string>
@@ -1961,26 +1961,25 @@
     <string name="new_badge_label">NEW</string>
 
     <!-- Glass core controls live inside Settings -> Launcher; the old standalone GPU page is removed. -->
-    <string name="liquid_glass_section_title">Liquid Glass</string>
-    <string name="liquid_glass_enabled_title">Compose glass preview</string>
-    <string name="liquid_glass_enabled_desc">Enables the new Compose glass preview only. Legacy View/Canvas glass has been removed; other launcher surfaces will be migrated in later steps.</string>
-    <string name="liquid_glass_quality_title">Rendering quality</string>
-    <string name="liquid_glass_quality_desc">Choose a fixed recommendation or an explicit mode. Automatic FPS downgrade is off unless you select Auto.</string>
-    <string name="liquid_glass_quality_current">Active quality: %1$s</string>
-    <string name="liquid_glass_downgrade_notice">Glass quality lowered from %1$s to %2$s after sustained low FPS.</string>
-    <string name="liquid_glass_mode_recommended">Recommended (fixed)</string>
-    <string name="liquid_glass_mode_recommended_desc">Selects a device-based quality once; never lowers it automatically.</string>
-    <string name="liquid_glass_mode_auto">Auto downgrade</string>
-    <string name="liquid_glass_mode_auto_desc">Opt in to lower quality after FPS stays below 45 for 3 seconds.</string>
-    <string name="liquid_glass_mode_high">High</string>
-    <string name="liquid_glass_mode_high_desc">Android 13+: AGSL refraction and tilt highlight when a shared backdrop is supplied.</string>
-    <string name="liquid_glass_mode_medium">Medium</string>
-    <string name="liquid_glass_mode_medium_desc">Android 12+: blurred backdrop and static edge treatment.</string>
-    <string name="liquid_glass_mode_low">Low</string>
-    <string name="liquid_glass_mode_low_desc">Translucent tint and cached low-detail backdrop; no RuntimeShader.</string>
-    <string name="liquid_glass_preview_label">Preview</string>
-    <string name="liquid_glass_preview_title">Minecraft launcher surface</string>
-    <string name="liquid_glass_preview_desc">This sample uses the new Compose modifier. Full-screen and legacy View surfaces are not migrated yet.</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     <!-- Layout tuning (group 16): the layout is arranged on the screen itself. -->
 
@@ -2094,4 +2093,17 @@
     <string name="setting_memory_prewarm_desc">Touches the whole game heap while the game loads, so the first minutes have fewer page faults and GC stalls. Loading takes a little longer. Skipped automatically when free RAM is low.</string>
     <string name="setting_benchmark_thermal_ok">ok</string>
     <string name="setting_benchmark_thermal_risk">risk</string>
+    <string name="combined_appearance_group">Whole-interface appearance</string>
+    <string name="combined_appearance_title">Neumorphism + glassmorphism</string>
+    <string name="combined_appearance_desc">Frosted version, modpack and server cards with tactile controls. Advanced appearance options are in this separate card.</string>
+    <string name="combined_appearance_enable">Enable across the launcher</string>
+    <string name="combined_appearance_scope">Card transparency reveals the current image or video background; changing the background updates the look automatically. Other theme-shape controls are suspended while enabled.</string>
+    <string name="combined_appearance_opacity">Glass translucency</string>
+    <string name="combined_appearance_border">Bright edge strength</string>
+    <string name="combined_appearance_depth">Neumorphic control depth</string>
+    <string name="combined_appearance_corners">Card and control corners</string>
+    <string name="combined_appearance_enabled">Enabled · launcher-wide</string>
+    <string name="combined_appearance_disabled">Disabled</string>
+    <string name="combined_appearance_suspended">Suspended while combined appearance is enabled</string>
+
 </resources>

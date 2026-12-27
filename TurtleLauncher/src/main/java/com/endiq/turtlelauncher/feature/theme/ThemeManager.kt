@@ -175,7 +175,10 @@ object ThemeManager {
      */
     @JvmStatic
     fun cornerDp(context: Context, baseDp: Float): Float {
-        return (baseDp * pack().cornerScale * iconPack().cornerScale * Appearance.cornerScale())
+        val combined = CombinedAppearance.enabled()
+        val iconShape = if (combined) 1f else iconPack().cornerScale
+        val packShape = if (combined) 1f else pack().cornerScale
+        return (baseDp * packShape * iconShape * Appearance.cornerScale())
             .coerceIn(baseDp * 0.1f, baseDp * 2.4f)
     }
 
