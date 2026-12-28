@@ -16,6 +16,7 @@ import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.SeekBar
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.setting.AllSettings
@@ -65,14 +66,19 @@ object CombinedAppearance {
             if (saved != null) {
                 view.background = saved.drawable
                 view.elevation = saved.elevation
+                if (saved.textColor != null && view is TextView) view.setTextColor(saved.textColor)
                 view.setTag(R.id.tag_combined_appearance_original_background, null)
             }
         } else if (saved == null && !(skipDecorRoot && view.id == android.R.id.content)) {
             val background = view.background
             if (isSurfaceDrawable(background, view)) {
-                view.setTag(R.id.tag_combined_appearance_original_background, Original(background, view.elevation))
+                view.setTag(
+                    R.id.tag_combined_appearance_original_background,
+                    Original(background, view.elevation, (view as? TextView)?.currentTextColor)
+                )
                 if (isTactileControl(view)) {
                     view.background = tactileSurface(ctx, surfaceRadius(ctx, background, 14f))
+                    (view as? TextView)?.setTextColor(ThemeManager.scheme(ctx).onSurface)
                     val depth = AllSettings.appearanceNeumorphicDepth.getValue().coerceIn(0, 100) / 100f
                     view.elevation = dp(ctx, 1f + depth * 5f).toFloat()
                 } else {
@@ -110,7 +116,7 @@ object CombinedAppearance {
     }
 
     private fun glassSurface(context: Context, radiusPx: Float, stateful: Boolean): Drawable {
-        val opacity = AllSettings.appearanceGlassOpacity.getValue().coerceIn(12, 40)
+        val opacity = AllSettings.appearanceGlassOpacity.getValue().coerceIn(12, 32)
         val edgePct = AllSettings.appearanceGlassBorder.getValue().coerceIn(0, 100)
         val surface = if (ThemeManager.isDark(context)) {
             Color.argb(255 * opacity / 100, 239, 247, 255)
@@ -118,15 +124,15 @@ object CombinedAppearance {
             val base = ThemeManager.scheme(context).surface
             Color.argb(255 * opacity / 100, Color.red(base), Color.green(base), Color.blue(base))
         }
-        val edge = Color.argb((72 + edgePct * 1.45f).toInt().coerceIn(72, 220), 255, 255, 255)
+        val edge = Color.argb((42 + edgePct * 0.92f).toInt().coerceIn(42, 150), 255, 255, 255)
         if (!stateful) return glassShape(context, radiusPx, surface, edge)
 
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), glassShape(
-                context, radiusPx, Color.argb((255 * (opacity + 5).coerceAtMost(48)) / 100, 255, 255, 255), edge
+                context, radiusPx, Color.argb((255 * (opacity + 4).coerceAtMost(36)) / 100, 255, 255, 255), edge
             ))
             addState(intArrayOf(android.R.attr.state_selected), glassShape(
-                context, radiusPx, Color.argb((255 * (opacity + 3).coerceAtMost(45)) / 100, 255, 255, 255), edge
+                context, radiusPx, Color.argb((255 * (opacity + 2).coerceAtMost(34)) / 100, 255, 255, 255), edge
             ))
             addState(intArrayOf(), glassShape(context, radiusPx, surface, edge))
         }
@@ -142,11 +148,17 @@ object CombinedAppearance {
 
     private fun tactileSurface(context: Context, radiusPx: Float): GradientDrawable {
         val dark = ThemeManager.isDark(context)
-        val base = ThemeManager.scheme(context).surface
-        val fill = if (dark) shade(base, 1.12f) else shade(base, 0.96f)
-        val alpha = (24 + AllSettings.appearanceNeumorphicDepth.getValue().coerceIn(0, 100) / 2)
-            .coerceIn(24, 74)
-        val edge = if (dark) Color.argb(alpha, 255, 255, 255) else Color.argb(alpha, 16, 24, 28)
+        val depth = AllSettings.appearanceNeumorphicDepth.getValue().coerceIn(0, 100)
+        // Neumorphic controls should catch light and show a soft lift without reverting to the
+        // old opaque charcoal pills. Their low-alpha fill lets wallpaper/video remain visible.
+        val fillAlpha = (AllSettings.appearanceGlassOpacity.getValue().coerceIn(12, 32) * 0.62f)
+            .toInt().coerceIn(8, 20)
+        val fill = if (dark) Color.argb(fillAlpha, 242, 248, 255)
+            else Color.argb(fillAlpha, 24, 42, 48)
+        val edgeAlpha = (36 + depth * 0.42f + AllSettings.appearanceGlassBorder.getValue().coerceIn(0, 100) * 0.18f)
+            .toInt().coerceIn(36, 96)
+        val edge = if (dark) Color.argb(edgeAlpha, 255, 255, 255)
+            else Color.argb(edgeAlpha, 22, 34, 40)
         return GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = radiusPx * AllSettings.appearanceCombinedCorners.getValue().coerceIn(70, 150) / 100f
@@ -155,12 +167,6 @@ object CombinedAppearance {
         }
     }
 
-    private fun shade(color: Int, factor: Float): Int = Color.rgb(
-        (Color.red(color) * factor).toInt().coerceIn(0, 255),
-        (Color.green(color) * factor).toInt().coerceIn(0, 255),
-        (Color.blue(color) * factor).toInt().coerceIn(0, 255)
-    )
-
     private fun dp(context: Context, value: Float) = (value * context.resources.displayMetrics.density).toInt()
-    private data class Original(val drawable: Drawable?, val elevation: Float)
+    private data class Original(val drawable: Drawable?, val elevation: Float, val textColor: Int?)
 }

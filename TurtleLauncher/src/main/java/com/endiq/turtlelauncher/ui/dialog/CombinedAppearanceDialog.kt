@@ -58,7 +58,7 @@ class CombinedAppearanceDialog(private val activity: FragmentActivity) : Dialog(
             setPadding(0, dp(4), 0, dp(12))
         })
 
-        addSlider(content, R.string.combined_appearance_opacity, 12, 40,
+        addSlider(content, R.string.combined_appearance_opacity, 12, 32,
             AllSettings.appearanceGlassOpacity.getValue(), "%")
         addSlider(content, R.string.combined_appearance_border, 0, 100,
             AllSettings.appearanceGlassBorder.getValue(), "%")
@@ -106,6 +106,7 @@ class CombinedAppearanceDialog(private val activity: FragmentActivity) : Dialog(
     }
 
     private fun addSlider(parent: LinearLayout, title: Int, min: Int, max: Int, initial: Int, suffix: String) {
+        val valueAtOpen = initial.coerceIn(min, max)
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(8), dp(12), dp(8))
@@ -116,11 +117,11 @@ class CombinedAppearanceDialog(private val activity: FragmentActivity) : Dialog(
             elevation = dp(2).toFloat()
         }
         val label = TextView(activity).apply {
-            text = "${activity.getString(title)}: $initial$suffix"
-            textSize = 13f; setTextColor(Color.WHITE); tag = initial
+            text = "${activity.getString(title)}: $valueAtOpen$suffix"
+            textSize = 13f; setTextColor(Color.WHITE); tag = valueAtOpen
         }
         val slider = SeekBar(activity).apply {
-            this.max = max - min; progress = (initial - min).coerceIn(0, max - min)
+            this.max = max - min; progress = valueAtOpen - min
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     val value = progress + min; label.text = "${activity.getString(title)}: $value$suffix"; label.tag = value

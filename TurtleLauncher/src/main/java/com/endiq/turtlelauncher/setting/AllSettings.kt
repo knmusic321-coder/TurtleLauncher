@@ -330,7 +330,7 @@ class AllSettings {
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
         // ── Combined neumorphism + glassmorphism appearance ───────────────────
         @JvmStatic val neumorphicGlassEnabled = BooleanSettingUnit("neumorphicGlassEnabled", false)
-        /** Translucent card tint, 12-40 percent. */
+        /** Translucent card tint, 12-32 percent to preserve readability over busy wallpapers. */
         @JvmStatic val appearanceGlassOpacity = IntSettingUnit("appearanceGlassOpacity", 24)
         /** Fine glass edge visibility, 0-100 percent. */
         @JvmStatic val appearanceGlassBorder = IntSettingUnit("appearanceGlassBorder", 65)
