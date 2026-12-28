@@ -1,6 +1,7 @@
 package com.endiq.turtlelauncher.ui.dialog
 
 import android.app.Dialog
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.ViewGroup
@@ -10,7 +11,9 @@ import android.widget.Switch
 import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import com.endiq.turtlelauncher.R
+import androidx.core.content.ContextCompat
 import com.endiq.turtlelauncher.feature.theme.CombinedAppearance
+import com.endiq.turtlelauncher.feature.theme.ThemeManager
 import com.endiq.turtlelauncher.setting.AllSettings
 
 /** Dedicated card's editor: glass tint/edge and tactile control depth are independent knobs. */
@@ -19,7 +22,7 @@ class CombinedAppearanceDialog(private val activity: FragmentActivity) : Dialog(
         @JvmStatic fun show(activity: FragmentActivity) {
             val dialog = CombinedAppearanceDialog(activity)
             dialog.show()
-            CombinedAppearance.applyToDialog(dialog)
+            CombinedAppearance.applyToDialog(dialog, styleContents = false)
         }
     }
 
@@ -48,6 +51,11 @@ class CombinedAppearanceDialog(private val activity: FragmentActivity) : Dialog(
             text = activity.getString(R.string.combined_appearance_enable)
             isChecked = enabled
             setTextColor(Color.WHITE)
+            thumbTintList = ColorStateList.valueOf(Color.WHITE)
+            trackTintList = ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(ThemeManager.accent(), 0xFF69736F.toInt())
+            )
             setOnCheckedChangeListener { _, checked -> enabled = checked }
         }
         content.addView(toggle, rowParams())
@@ -71,7 +79,7 @@ class CombinedAppearanceDialog(private val activity: FragmentActivity) : Dialog(
         // Keep actions pinned below the scrollable controls for compact screens.
         setContentView(androidx.appcompat.widget.LinearLayoutCompat(activity).apply {
             orientation = LinearLayout.VERTICAL
-            val scrollHeight = (activity.resources.displayMetrics.heightPixels * 0.68f).toInt().coerceAtLeast(dp(280))
+            val scrollHeight = (activity.resources.displayMetrics.heightPixels * 0.74f).toInt().coerceAtLeast(dp(280))
             addView(scroll, ViewGroup.LayoutParams.MATCH_PARENT, scrollHeight)
             addView(LinearLayout(activity).apply {
                 gravity = android.view.Gravity.END
@@ -121,6 +129,8 @@ class CombinedAppearanceDialog(private val activity: FragmentActivity) : Dialog(
             textSize = 13f; setTextColor(Color.WHITE); tag = valueAtOpen
         }
         val slider = SeekBar(activity).apply {
+            setProgressDrawable(ContextCompat.getDrawable(activity, R.drawable.combined_appearance_seekbar_track))
+            thumbTintList = ColorStateList.valueOf(Color.WHITE)
             this.max = max - min; progress = valueAtOpen - min
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {

@@ -19,7 +19,8 @@ require(settings, 'IntSettingUnit("appearanceNeumorphicDepth", 55)', "neumorphic
 style = (main / "java/com/endiq/turtlelauncher/feature/theme/CombinedAppearance.kt").read_text()
 for token in ("GradientDrawable", "StateListDrawable", "LayerDrawable", "MiuixSquircleDrawable",
               "appearanceGlassOpacity", "appearanceGlassBorder", "appearanceNeumorphicDepth",
-              "isTactileControl", "addOnChildAttachStateChangeListener", "applyToDialog"):
+              "isTactileControl", "addOnChildAttachStateChangeListener", "applyToDialog",
+              "if (view is SeekBar || view is CompoundButton) return false"):
     require(style, token, "shared appearance application behavior")
 
 fragment = (main / "java/com/endiq/turtlelauncher/ui/fragment/settings/LauncherSettingsFragment.kt").read_text()
@@ -27,6 +28,11 @@ layout = (main / "res/layout/settings_fragment_launcher.xml").read_text()
 require(fragment, "CombinedAppearanceDialog.show(host)", "dedicated advanced appearance editor")
 require(fragment, "combinedAppearanceLayout", "appearance card binding")
 require(fragment, "R.string.combined_appearance_enabled", "status summary")
+mode_dialog = (main / "java/com/endiq/turtlelauncher/ui/dialog/CombinedAppearanceDialog.kt").read_text()
+require(mode_dialog, "styleContents = false", "native settings sliders and switch retaining their widget drawables")
+require(mode_dialog, "combined_appearance_seekbar_track", "thin custom glass-mode slider track")
+require(mode_dialog, "thumbTintList", "readable slider and switch thumbs")
+require(mode_dialog, "trackTintList", "checked and unchecked switch colors")
 require(layout, 'android:id="@+id/combined_appearance_layout"', "separate appearance card")
 require(layout, "combined_appearance_group", "appearance group heading")
 base_fragment = (main / "java/com/endiq/turtlelauncher/ui/fragment/BaseFragment.kt").read_text()

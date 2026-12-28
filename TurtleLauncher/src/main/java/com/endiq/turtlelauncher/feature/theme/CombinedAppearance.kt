@@ -41,13 +41,14 @@ object CombinedAppearance {
 
     /** Applies the same treatment to dialog windows, which are separate from an Activity tree. */
     @JvmStatic
-    fun applyToDialog(dialog: Dialog) {
+    fun applyToDialog(dialog: Dialog, styleContents: Boolean = true) {
         if (!enabled()) return
         val window = dialog.window ?: return
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         val content = window.decorView.findViewById<ViewGroup>(android.R.id.content) ?: return
-        if (content.background == null) content.background = glassSurface(content.context, dp(content.context, 24f).toFloat(), false)
-        walk(content, active = true, skipDecorRoot = false)
+        val radius = dp(content.context, 24f).toFloat()
+        content.background = glassSurface(content.context, radius, false)
+        if (styleContents) walk(content, active = true, skipDecorRoot = true)
     }
 
     private fun walk(view: View, active: Boolean, skipDecorRoot: Boolean) {
@@ -92,6 +93,9 @@ object CombinedAppearance {
     }
 
     private fun isSurfaceDrawable(drawable: Drawable?, view: View): Boolean {
+        // SeekBars and switches draw their track/thumb independently of View.background.
+        // Replacing that wrapper can distort the native widget's touch target and track bounds.
+        if (view is SeekBar || view is CompoundButton) return false
         if (drawable == null) return false
         if (drawable is GradientDrawable || drawable is StateListDrawable ||
             drawable is LayerDrawable || drawable is InsetDrawable ||
