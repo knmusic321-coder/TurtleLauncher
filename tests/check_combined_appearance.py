@@ -17,9 +17,9 @@ require(settings, 'IntSettingUnit("appearanceGlassBorder", 65)', "glass edge con
 require(settings, 'IntSettingUnit("appearanceNeumorphicDepth", 55)', "neumorphic depth control")
 
 style = (main / "java/com/endiq/turtlelauncher/feature/theme/CombinedAppearance.kt").read_text()
-for token in ("background_card", "background_grid_card", "background_item", "background_settings_row",
+for token in ("GradientDrawable", "StateListDrawable", "LayerDrawable", "MiuixSquircleDrawable",
               "appearanceGlassOpacity", "appearanceGlassBorder", "appearanceNeumorphicDepth",
-              "isTactileControl", "setTag", "ThemeManager.isDark"):
+              "isTactileControl", "addOnChildAttachStateChangeListener", "applyToDialog"):
     require(style, token, "shared appearance application behavior")
 
 fragment = (main / "java/com/endiq/turtlelauncher/ui/fragment/settings/LauncherSettingsFragment.kt").read_text()
@@ -31,6 +31,12 @@ require(layout, 'android:id="@+id/combined_appearance_layout"', "separate appear
 require(layout, "combined_appearance_group", "appearance group heading")
 base_fragment = (main / "java/com/endiq/turtlelauncher/ui/fragment/BaseFragment.kt").read_text()
 require(base_fragment, "CombinedAppearance.apply(root)", "appearance on all fragment screens")
+for relative, token, label in (
+    ("java/com/endiq/turtlelauncher/ui/fragment/settings/wrapper/ListSettingsWrapper.kt", "applyToDialog(dialog)", "settings selection dialogs"),
+    ("java/com/endiq/turtlelauncher/ui/dialog/ChoicePickerDialog.kt", "CombinedAppearance.apply(content)", "custom choice dialogs"),
+    ("java/com/endiq/turtlelauncher/ui/dialog/FullScreenDialog.kt", "CombinedAppearance.apply(rootView)", "full-screen dialogs"),
+):
+    require((main / relative).read_text(), token, label)
 
 # Stale production code, settings, resource strings and tests are not allowed to reappear.
 for folder in (main / "java", main / "res"):

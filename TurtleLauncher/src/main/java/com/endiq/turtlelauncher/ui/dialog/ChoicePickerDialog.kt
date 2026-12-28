@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.feature.theme.CombinedAppearance
 import com.endiq.turtlelauncher.ui.miuix.MiuixTheme
 import kotlin.math.roundToInt
 
@@ -36,8 +37,10 @@ class ChoicePickerDialog(
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
+        val content = buildContent()
+        CombinedAppearance.apply(content)
         setContentView(
-            buildContent(),
+            content,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
         setCancelable(true)

@@ -1,96 +1,157 @@
 package com.endiq.turtlelauncher.feature.theme
 
+import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.StateListDrawable
 import android.view.View
 import android.view.ViewGroup
-import android.widget.SeekBar
+import android.widget.Button
 import android.widget.CompoundButton
+import android.widget.EditText
+import android.widget.SeekBar
+import androidx.recyclerview.widget.RecyclerView
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.setting.AllSettings
+import com.endiq.turtlelauncher.ui.miuix.MiuixSquircleDrawable
 
-/** Applies the selected combined look to shared XML surface resources across every launcher page. */
+/**
+ * Applies glass surfaces and tactile controls to the actual View tree, not just a short list of
+ * resource IDs. That matters because the launcher has both XML selectors and programmatically
+ * created Miuix/dynamic backgrounds (dialogs, buttons, file rows, and custom pickers).
+ */
 object CombinedAppearance {
-    private val surfaceIds = intArrayOf(
-        R.drawable.background_card, R.drawable.background_grid_card,
-        R.drawable.background_item, R.drawable.background_item_2,
-        R.drawable.background_item_selected, R.drawable.background_item_unselected,
-        R.drawable.background_settings_row, R.drawable.background_settings_hub_card,
-        R.drawable.background_card_white
-    )
+    @JvmStatic
+    fun enabled(): Boolean = runCatching {
+        AllSettings.neumorphicGlassEnabled.getValue()
+    }.getOrDefault(false)
 
-    @JvmStatic fun enabled(): Boolean = runCatching { AllSettings.neumorphicGlassEnabled.getValue() }.getOrDefault(false)
-
-    @JvmStatic fun apply(root: View?) {
+    @JvmStatic
+    fun apply(root: View?) {
         root ?: return
-        val active = enabled()
-        walk(root, active)
+        walk(root, enabled(), skipDecorRoot = root.id == android.R.id.content)
     }
 
-    private fun walk(view: View, active: Boolean) {
+    /** Applies the same treatment to dialog windows, which are separate from an Activity tree. */
+    @JvmStatic
+    fun applyToDialog(dialog: Dialog) {
+        if (!enabled()) return
+        val window = dialog.window ?: return
+        window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        val content = window.decorView.findViewById<ViewGroup>(android.R.id.content) ?: return
+        if (content.background == null) content.background = glassSurface(content.context, dp(content.context, 24f), false)
+        walk(content, active = true, skipDecorRoot = false)
+    }
+
+    private fun walk(view: View, active: Boolean, skipDecorRoot: Boolean) {
+        if (view is RecyclerView && view.getTag(R.id.tag_combined_appearance_recycler_listener) != true) {
+            view.setTag(R.id.tag_combined_appearance_recycler_listener, true)
+            view.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+                override fun onChildViewAttachedToWindow(child: View) {
+                    walk(child, enabled(), skipDecorRoot = false)
+                }
+                override fun onChildViewDetachedFromWindow(child: View) = Unit
+            })
+        }
         val ctx = view.context
-        val original = view.getTag(R.id.tag_combined_appearance_original_background) as? Original
+        val saved = view.getTag(R.id.tag_combined_appearance_original_background) as? Original
         if (!active) {
-            if (original != null) {
-                view.background = original.drawable
+            if (saved != null) {
+                view.background = saved.drawable
+                view.elevation = saved.elevation
                 view.setTag(R.id.tag_combined_appearance_original_background, null)
-                view.elevation = original.elevation
             }
-        } else if (original == null) {
-            val bg = view.background
-            val matched = surfaceIds.firstOrNull { id ->
-                runCatching {
-                    val target = ctx.getDrawable(id)?.constantState
-                    target != null && target === bg?.constantState
-                }.getOrDefault(false)
-            }
-            if (matched != null) {
-                view.setTag(R.id.tag_combined_appearance_original_background, Original(bg?.constantState?.newDrawable(ctx.resources)?.mutate(), view.elevation))
-                view.background = glassSurface(ctx)
-            } else if (isTactileControl(view)) {
-                view.setTag(R.id.tag_combined_appearance_original_background, Original(bg?.constantState?.newDrawable(ctx.resources)?.mutate(), view.elevation))
-                view.background = tactileSurface(ctx)
-                val strength = AllSettings.appearanceNeumorphicDepth.getValue().coerceIn(0, 100) / 100f
-                view.elevation = dp(ctx, 1f + strength * 5f).toFloat()
+        } else if (saved == null && !(skipDecorRoot && view.id == android.R.id.content)) {
+            val background = view.background
+            if (isSurfaceDrawable(background, view)) {
+                view.setTag(R.id.tag_combined_appearance_original_background, Original(background, view.elevation))
+                if (isTactileControl(view)) {
+                    view.background = tactileSurface(ctx, surfaceRadius(ctx, background, 14f))
+                    val depth = AllSettings.appearanceNeumorphicDepth.getValue().coerceIn(0, 100) / 100f
+                    view.elevation = dp(ctx, 1f + depth * 5f).toFloat()
+                } else {
+                    view.background = glassSurface(ctx, surfaceRadius(ctx, background, 18f), view.isClickable)
+                }
             }
         }
-        if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i), active)
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) walk(view.getChildAt(index), active, skipDecorRoot = false)
+        }
+    }
+
+    private fun isSurfaceDrawable(drawable: Drawable?, view: View): Boolean {
+        if (drawable == null) return false
+        if (drawable is GradientDrawable || drawable is StateListDrawable ||
+            drawable is LayerDrawable || drawable is InsetDrawable ||
+            drawable is RippleDrawable || drawable is MiuixSquircleDrawable) return true
+        // Some legacy surfaces use a flat color resource instead of a shape asset. The
+        // activity decor root is skipped separately, so nested color-backed cards are safe.
+        return drawable is ColorDrawable
     }
 
     private fun isTactileControl(view: View): Boolean = when (view) {
-        is SeekBar, is CompoundButton -> true
-        else -> view.isClickable && view !is android.widget.TextView && view is ViewGroup
+        is SeekBar, is CompoundButton, is EditText, is Button -> true
+        else -> view.isClickable && view !is ViewGroup
     }
 
-    private fun glassSurface(context: Context): GradientDrawable {
-        val dark = ThemeManager.isDark(context)
+    private fun surfaceRadius(context: Context, drawable: Drawable?, fallbackDp: Float): Float {
+        val radius = when (drawable) {
+            is GradientDrawable -> runCatching { drawable.cornerRadius }.getOrDefault(-1f)
+            is MiuixSquircleDrawable -> drawable.cornerRadius
+            else -> -1f
+        }
+        return if (radius > dp(context, 3f)) radius else dp(context, fallbackDp).toFloat()
+    }
+
+    private fun glassSurface(context: Context, radiusPx: Float, stateful: Boolean): Drawable {
         val opacity = AllSettings.appearanceGlassOpacity.getValue().coerceIn(12, 40)
-        val fillAlpha = 255 * opacity / 100
-        val fill = if (dark) Color.argb(fillAlpha, 240, 247, 255) else Color.argb(fillAlpha, 70, 90, 105)
-        val borderPct = AllSettings.appearanceGlassBorder.getValue().coerceIn(0, 100)
-        val edgeAlpha = (70 + borderPct * 1.45f).toInt().coerceIn(70, 215)
-        val edge = if (dark) Color.argb(edgeAlpha, 255, 255, 255) else Color.argb(edgeAlpha, 255, 255, 255)
-        val radius = dp(context, 18f) * AllSettings.appearanceCombinedCorners.getValue().coerceIn(70, 150) / 100f
-        return GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = radius
-            setColor(fill)
-            setStroke(dp(context, 1f).coerceAtLeast(1), edge)
+        val edgePct = AllSettings.appearanceGlassBorder.getValue().coerceIn(0, 100)
+        val surface = if (ThemeManager.isDark(context)) {
+            Color.argb(255 * opacity / 100, 239, 247, 255)
+        } else {
+            val base = ThemeManager.scheme(context).surface
+            Color.argb(255 * opacity / 100, Color.red(base), Color.green(base), Color.blue(base))
+        }
+        val edge = Color.argb((72 + edgePct * 1.45f).toInt().coerceIn(72, 220), 255, 255, 255)
+        if (!stateful) return glassShape(context, radiusPx, surface, edge)
+
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), glassShape(
+                context, radiusPx, Color.argb((255 * (opacity + 5).coerceAtMost(48)) / 100, 255, 255, 255), edge
+            ))
+            addState(intArrayOf(android.R.attr.state_selected), glassShape(
+                context, radiusPx, Color.argb((255 * (opacity + 3).coerceAtMost(45)) / 100, 255, 255, 255), edge
+            ))
+            addState(intArrayOf(), glassShape(context, radiusPx, surface, edge))
         }
     }
 
-    private fun tactileSurface(context: Context): GradientDrawable {
+    private fun glassShape(context: Context, radiusPx: Float, fill: Int, edge: Int) =
+        GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusPx * AllSettings.appearanceCombinedCorners.getValue().coerceIn(70, 150) / 100f
+            setColor(fill)
+            setStroke(dp(context, 1f).coerceAtLeast(1), edge)
+        }
+
+    private fun tactileSurface(context: Context, radiusPx: Float): GradientDrawable {
         val dark = ThemeManager.isDark(context)
-        val surface = ThemeManager.scheme(context).surface
-        val factor = if (dark) 1.10f else 0.97f
-        val fill = shade(surface, factor)
-        val radius = dp(context, 14f) * AllSettings.appearanceCombinedCorners.getValue().coerceIn(70, 150) / 100f
+        val base = ThemeManager.scheme(context).surface
+        val fill = if (dark) shade(base, 1.12f) else shade(base, 0.96f)
+        val alpha = (24 + AllSettings.appearanceNeumorphicDepth.getValue().coerceIn(0, 100) / 2)
+            .coerceIn(24, 74)
+        val edge = if (dark) Color.argb(alpha, 255, 255, 255) else Color.argb(alpha, 16, 24, 28)
         return GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            cornerRadius = radius
+            cornerRadius = radiusPx * AllSettings.appearanceCombinedCorners.getValue().coerceIn(70, 150) / 100f
             setColor(fill)
-            setStroke(dp(context, 1f), if (dark) 0x24FFFFFF else 0x30000000)
+            setStroke(dp(context, 1f).coerceAtLeast(1), edge)
         }
     }
 
@@ -101,5 +162,5 @@ object CombinedAppearance {
     )
 
     private fun dp(context: Context, value: Float) = (value * context.resources.displayMetrics.density).toInt()
-    private data class Original(val drawable: android.graphics.drawable.Drawable?, val elevation: Float)
+    private data class Original(val drawable: Drawable?, val elevation: Float)
 }

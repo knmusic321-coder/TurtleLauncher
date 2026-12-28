@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.feature.theme.CombinedAppearance
 import com.endiq.turtlelauncher.setting.Settings
 import com.endiq.turtlelauncher.setting.unit.StringSettingUnit
 import com.endiq.turtlelauncher.ui.miuix.MiuixIconsDrawables
@@ -139,6 +140,7 @@ class ListSettingsWrapper(
                         .start()
                 }
             }
+            CombinedAppearance.applyToDialog(dialog)
         }
         dialog.show()
     }

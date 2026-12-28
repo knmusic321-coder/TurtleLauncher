@@ -10,12 +10,17 @@ import android.widget.Switch
 import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.feature.theme.CombinedAppearance
 import com.endiq.turtlelauncher.setting.AllSettings
 
 /** Dedicated card's editor: glass tint/edge and tactile control depth are independent knobs. */
 class CombinedAppearanceDialog(private val activity: FragmentActivity) : Dialog(activity, R.style.CustomAlertDialogTheme) {
     companion object {
-        @JvmStatic fun show(activity: FragmentActivity) { CombinedAppearanceDialog(activity).show() }
+        @JvmStatic fun show(activity: FragmentActivity) {
+            val dialog = CombinedAppearanceDialog(activity)
+            dialog.show()
+            CombinedAppearance.applyToDialog(dialog)
+        }
     }
 
     private val rows = mutableListOf<Pair<Int, TextView>>()
