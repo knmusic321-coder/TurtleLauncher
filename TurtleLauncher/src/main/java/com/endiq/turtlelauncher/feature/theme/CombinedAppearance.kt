@@ -45,7 +45,7 @@ object CombinedAppearance {
         val window = dialog.window ?: return
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         val content = window.decorView.findViewById<ViewGroup>(android.R.id.content) ?: return
-        if (content.background == null) content.background = glassSurface(content.context, dp(content.context, 24f), false)
+        if (content.background == null) content.background = glassSurface(content.context, dp(content.context, 24f).toFloat(), false)
         walk(content, active = true, skipDecorRoot = false)
     }
 
