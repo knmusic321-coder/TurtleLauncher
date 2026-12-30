@@ -2106,4 +2106,23 @@
     <string name="combined_appearance_disabled">Disabled</string>
     <string name="combined_appearance_suspended">Suspended while combined appearance is enabled</string>
 
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">Launch speed</string>
+    <string name="settings_row_launch_performance_desc">Startup caching, verification and warm-up options</string>
+    <string name="setting_launch_performance_title">Launch performance</string>
+    <string name="setting_launch_performance_intro">Only optimizations the launcher can safely manage. Some options trade file-integrity checks for speed.</string>
+    <string name="setting_launch_fast_boot_title">Fast Boot</string>
+    <string name="setting_launch_fast_boot_desc">Reuse cached runtime and extracted natives, skip startup hashes and checks, and reuse a recent Microsoft session.</string>
+    <string name="setting_launch_verify_manifest_title">Verify version metadata</string>
+    <string name="setting_launch_verify_manifest_desc">Check the version manifest SHA-1 when Fast Boot is off.</string>
+    <string name="setting_launch_check_libraries_title">Verify libraries and assets</string>
+    <string name="setting_launch_check_libraries_desc">Check existing library and asset hashes when Fast Boot is off.</string>
+    <string name="setting_launch_preload_libraries_title">Preload Java and native libraries</string>
+    <string name="setting_launch_preload_libraries_desc">Stream installed runtime and native files into the OS file cache in the background; uses storage bandwidth.</string>
+    <string name="setting_launch_jit_warmup_title">Warm the launch path</string>
+    <string name="setting_launch_jit_warmup_desc">Warm launcher-owned launch code in the background, reducing some first-launch work.</string>
+    <string name="setting_launch_mod_scan_cache_title">Cache mod scans</string>
+    <string name="setting_launch_mod_scan_cache_desc">Reuse mod-folder scan results until the folder contents change.</string>
+    <string name="setting_launch_performance_note">File verification is skipped by Fast Boot regardless of the two verification switches above. Turn Fast Boot off when you need those checks. These settings do not alter Minecraft or mod-loader internals.</string>
 </resources>

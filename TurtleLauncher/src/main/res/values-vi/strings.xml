@@ -2031,4 +2031,23 @@
     <string name="combined_appearance_disabled">Đã tắt</string>
     <string name="combined_appearance_suspended">Tạm ngưng khi giao diện kết hợp được bật</string>
 
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">Khởi động nhanh</string>
+    <string name="settings_row_launch_performance_desc">Tùy chọn bộ nhớ đệm, kiểm tra và nạp trước khi mở game</string>
+    <string name="setting_launch_performance_title">Hiệu năng khởi động</string>
+    <string name="setting_launch_performance_intro">Chỉ gồm các tối ưu mà launcher có thể quản lý an toàn. Một số tùy chọn đánh đổi việc kiểm tra tính toàn vẹn tệp để lấy tốc độ.</string>
+    <string name="setting_launch_fast_boot_title">Khởi động nhanh</string>
+    <string name="setting_launch_fast_boot_desc">Dùng lại runtime và thư viện native đã giải nén, bỏ qua hash và một số kiểm tra lúc mở game, đồng thời dùng lại phiên Microsoft còn mới.</string>
+    <string name="setting_launch_verify_manifest_title">Xác minh metadata phiên bản</string>
+    <string name="setting_launch_verify_manifest_desc">Kiểm tra SHA-1 của manifest phiên bản khi tắt Khởi động nhanh.</string>
+    <string name="setting_launch_check_libraries_title">Xác minh thư viện và tài nguyên</string>
+    <string name="setting_launch_check_libraries_desc">Kiểm tra hash thư viện và tài nguyên đã có khi tắt Khởi động nhanh.</string>
+    <string name="setting_launch_preload_libraries_title">Nạp trước thư viện Java và native</string>
+    <string name="setting_launch_preload_libraries_desc">Đọc tuần tự runtime và thư viện native vào bộ nhớ đệm tệp của hệ điều hành ở nền; sử dụng băng thông lưu trữ.</string>
+    <string name="setting_launch_jit_warmup_title">Làm nóng đường dẫn khởi chạy</string>
+    <string name="setting_launch_jit_warmup_desc">Làm nóng mã khởi chạy của launcher ở nền để giảm một phần công việc trong lần mở đầu.</string>
+    <string name="setting_launch_mod_scan_cache_title">Lưu bộ nhớ đệm quét mod</string>
+    <string name="setting_launch_mod_scan_cache_desc">Dùng lại kết quả quét thư mục mod cho đến khi nội dung thư mục thay đổi.</string>
+    <string name="setting_launch_performance_note">Khởi động nhanh sẽ bỏ qua xác minh tệp dù hai công tắc xác minh phía trên đang bật. Hãy tắt Khởi động nhanh nếu cần các bước kiểm tra đó. Các tùy chọn này không sửa đổi lõi Minecraft hoặc mod loader.</string>
 </resources>

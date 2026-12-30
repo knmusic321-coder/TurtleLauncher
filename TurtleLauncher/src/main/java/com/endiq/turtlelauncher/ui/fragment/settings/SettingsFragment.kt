@@ -39,6 +39,7 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
             Triple(binding.controlsSettingsRow, binding.performanceSectionContainer, R.string.settings_row_controls_title),
             Triple(binding.mouseKeyboardSettingsRow, binding.performanceSectionContainer, R.string.settings_row_mouse_keyboard_title),
             Triple(binding.optimizationSettingsRow, binding.performanceSectionContainer, R.string.settings_row_optimization_title),
+            Triple(binding.launchPerformanceSettingsRow, binding.performanceSectionContainer, R.string.settings_row_launch_performance_title),
             Triple(binding.phoneSettingsRow, binding.performanceSectionContainer, R.string.settings_row_phone_title),
             Triple(binding.accessibilitySettingsRow, binding.performanceSectionContainer, R.string.settings_row_accessibility_title),
             Triple(binding.recordingSettingsRow, binding.performanceSectionContainer, R.string.settings_row_recording_title),
@@ -95,6 +96,9 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
         }
         binding.optimizationSettingsRow.setOnClickListener {
             ZoomOpen.open(this, it, OptimizationSettingsFragment::class.java, OptimizationSettingsFragment.TAG, null)
+        }
+        binding.launchPerformanceSettingsRow.setOnClickListener {
+            ZoomOpen.open(this, it, LaunchPerformanceSettingsFragment::class.java, LaunchPerformanceSettingsFragment.TAG, null)
         }
         binding.phoneSettingsRow.setOnClickListener {
             ZoomOpen.open(this, it, PhoneSettingsFragment::class.java, PhoneSettingsFragment.TAG, null)

@@ -140,4 +140,23 @@
     <string name="settings_section_performance">ПРОИЗВОДИТЕЛЬНОСТЬ</string>
     <string name="version_no_versions">Версии не установлены</string>
     <string name="version_select_hint">Выберите версию (долгое нажатие — сброс)</string>
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">Быстрый запуск</string>
+    <string name="settings_row_launch_performance_desc">Кэширование, проверка и предварительная загрузка</string>
+    <string name="setting_launch_performance_title">Производительность запуска</string>
+    <string name="setting_launch_performance_intro">Здесь только оптимизации, которыми лаунчер может безопасно управлять. Некоторые параметры меняют проверку файлов на скорость.</string>
+    <string name="setting_launch_fast_boot_title">Быстрый запуск</string>
+    <string name="setting_launch_fast_boot_desc">Повторно использует runtime и распакованные native-библиотеки, пропускает начальные хеш-проверки и использует недавнюю сессию Microsoft.</string>
+    <string name="setting_launch_verify_manifest_title">Проверять метаданные версии</string>
+    <string name="setting_launch_verify_manifest_desc">Проверять SHA-1 манифеста версии, если быстрый запуск выключен.</string>
+    <string name="setting_launch_check_libraries_title">Проверять библиотеки и ресурсы</string>
+    <string name="setting_launch_check_libraries_desc">Проверять хеши имеющихся файлов, если быстрый запуск выключен.</string>
+    <string name="setting_launch_preload_libraries_title">Предзагружать Java и native-библиотеки</string>
+    <string name="setting_launch_preload_libraries_desc">В фоне читает runtime и native-файлы в системный файловый кэш; использует пропускную способность накопителя.</string>
+    <string name="setting_launch_jit_warmup_title">Прогревать путь запуска</string>
+    <string name="setting_launch_jit_warmup_desc">В фоне прогревает код запуска лаунчера, уменьшая часть работы при первом запуске.</string>
+    <string name="setting_launch_mod_scan_cache_title">Кэшировать сканирование модов</string>
+    <string name="setting_launch_mod_scan_cache_desc">Повторно использует результат, пока содержимое папки модов не изменится.</string>
+    <string name="setting_launch_performance_note">Быстрый запуск пропускает проверку файлов независимо от двух переключателей выше. Отключите его, чтобы выполнять проверки. Эти настройки не меняют Minecraft или загрузчик модов.</string>
 </resources>

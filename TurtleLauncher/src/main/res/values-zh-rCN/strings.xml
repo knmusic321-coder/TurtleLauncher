@@ -141,4 +141,23 @@
     <string name="settings_section_performance">性能</string>
     <string name="version_no_versions">尚未安装版本</string>
     <string name="version_select_hint">选择版本（长按可重置）</string>
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">快速启动</string>
+    <string name="settings_row_launch_performance_desc">启动缓存、验证和预加载选项</string>
+    <string name="setting_launch_performance_title">启动性能</string>
+    <string name="setting_launch_performance_intro">这里只包含启动器可以安全管理的优化。部分选项会以文件完整性检查换取速度。</string>
+    <string name="setting_launch_fast_boot_title">快速启动</string>
+    <string name="setting_launch_fast_boot_desc">复用运行时和已解压的本机库，跳过启动哈希检查，并复用近期的 Microsoft 会话。</string>
+    <string name="setting_launch_verify_manifest_title">验证版本元数据</string>
+    <string name="setting_launch_verify_manifest_desc">关闭快速启动时检查版本清单的 SHA-1。</string>
+    <string name="setting_launch_check_libraries_title">验证库和资源</string>
+    <string name="setting_launch_check_libraries_desc">关闭快速启动时检查现有库和资源的哈希。</string>
+    <string name="setting_launch_preload_libraries_title">预加载 Java 和本机库</string>
+    <string name="setting_launch_preload_libraries_desc">在后台将运行时和本机文件读入系统文件缓存；会占用存储带宽。</string>
+    <string name="setting_launch_jit_warmup_title">预热启动路径</string>
+    <string name="setting_launch_jit_warmup_desc">在后台预热启动器自身的启动代码，减少首次启动的一部分工作。</string>
+    <string name="setting_launch_mod_scan_cache_title">缓存模组扫描</string>
+    <string name="setting_launch_mod_scan_cache_desc">模组文件夹内容变化前复用扫描结果。</string>
+    <string name="setting_launch_performance_note">快速启动会跳过文件验证，不受上方两个验证开关影响。需要验证时请关闭快速启动。这些设置不会修改 Minecraft 或模组加载器内部。</string>
 </resources>

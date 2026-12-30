@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/preloadJavaLibraries_layout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:minHeight="64dp"
+    android:paddingHorizontal="@dimen/_12sdp"
+    android:paddingVertical="@dimen/_10sdp">
+
+    <TextView
+        android:id="@+id/preloadJavaLibraries_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_marginEnd="@dimen/_8sdp"
+        android:layout_toStartOf="@+id/preloadJavaLibraries"
+        android:text="@string/setting_launch_preload_libraries_title"
+        android:textColor="@color/turtle_primary_text"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/preloadJavaLibraries_summary"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/preloadJavaLibraries_title"
+        android:layout_alignParentStart="true"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="@dimen/_8sdp"
+        android:layout_toStartOf="@+id/preloadJavaLibraries"
+        android:text="@string/setting_launch_preload_libraries_desc"
+        android:textColor="@color/turtle_text_secondary"
+        android:textSize="12sp" />
+
+    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
+        android:id="@+id/preloadJavaLibraries"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
+        android:contentDescription="@string/setting_launch_preload_libraries_title" />
+</com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>

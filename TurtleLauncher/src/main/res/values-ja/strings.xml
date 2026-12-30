@@ -140,4 +140,23 @@
     <string name="settings_section_performance">パフォーマンス</string>
     <string name="version_no_versions">インストール済みのバージョンはありません</string>
     <string name="version_select_hint">バージョンを選択（長押しでリセット）</string>
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">高速起動</string>
+    <string name="settings_row_launch_performance_desc">キャッシュ、検証、事前読み込み</string>
+    <string name="setting_launch_performance_title">起動パフォーマンス</string>
+    <string name="setting_launch_performance_intro">ランチャーが安全に管理できる最適化のみを表示します。一部の設定はファイル検証より速度を優先します。</string>
+    <string name="setting_launch_fast_boot_title">高速起動</string>
+    <string name="setting_launch_fast_boot_desc">ランタイムと展開済みネイティブライブラリを再利用し、起動時のハッシュ確認を省略して最近のMicrosoftセッションを再利用します。</string>
+    <string name="setting_launch_verify_manifest_title">バージョンメタデータを検証</string>
+    <string name="setting_launch_verify_manifest_desc">高速起動がオフの場合、バージョンマニフェストのSHA-1を確認します。</string>
+    <string name="setting_launch_check_libraries_title">ライブラリとアセットを検証</string>
+    <string name="setting_launch_check_libraries_desc">高速起動がオフの場合、既存ファイルのハッシュを確認します。</string>
+    <string name="setting_launch_preload_libraries_title">Java・ネイティブライブラリを先読み</string>
+    <string name="setting_launch_preload_libraries_desc">ランタイムとネイティブファイルをバックグラウンドでOSキャッシュへ読み込みます。ストレージ帯域を使用します。</string>
+    <string name="setting_launch_jit_warmup_title">起動処理をウォームアップ</string>
+    <string name="setting_launch_jit_warmup_desc">ランチャーの起動コードをバックグラウンドで準備し、初回起動の処理を一部軽減します。</string>
+    <string name="setting_launch_mod_scan_cache_title">Modスキャンをキャッシュ</string>
+    <string name="setting_launch_mod_scan_cache_desc">Modフォルダーの内容が変わるまでスキャン結果を再利用します。</string>
+    <string name="setting_launch_performance_note">高速起動を有効にすると、上の検証スイッチに関係なくファイル検証が省略されます。検証するには高速起動をオフにしてください。Minecraft本体やModローダーは変更しません。</string>
 </resources>

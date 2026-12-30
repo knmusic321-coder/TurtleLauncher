@@ -140,4 +140,23 @@
     <string name="settings_section_performance">效能</string>
     <string name="version_no_versions">尚未安裝任何版本</string>
     <string name="version_select_hint">選擇版本（長按可重設）</string>
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">快速啟動</string>
+    <string name="settings_row_launch_performance_desc">啟動快取、驗證與預先載入選項</string>
+    <string name="setting_launch_performance_title">啟動效能</string>
+    <string name="setting_launch_performance_intro">僅列出啟動器能安全管理的最佳化。部分選項會以檔案完整性檢查換取速度。</string>
+    <string name="setting_launch_fast_boot_title">快速啟動</string>
+    <string name="setting_launch_fast_boot_desc">重複使用執行環境與已解壓的原生程式庫、略過啟動雜湊檢查，並重複使用近期的 Microsoft 工作階段。</string>
+    <string name="setting_launch_verify_manifest_title">驗證版本中繼資料</string>
+    <string name="setting_launch_verify_manifest_desc">關閉快速啟動時檢查版本清單的 SHA-1。</string>
+    <string name="setting_launch_check_libraries_title">驗證程式庫與資源</string>
+    <string name="setting_launch_check_libraries_desc">關閉快速啟動時檢查現有程式庫與資源的雜湊。</string>
+    <string name="setting_launch_preload_libraries_title">預先載入 Java 與原生程式庫</string>
+    <string name="setting_launch_preload_libraries_desc">在背景將執行環境與原生檔案讀入系統檔案快取；會使用儲存空間頻寬。</string>
+    <string name="setting_launch_jit_warmup_title">預熱啟動路徑</string>
+    <string name="setting_launch_jit_warmup_desc">在背景預熱啟動器本身的啟動程式碼，減少首次啟動的部分工作。</string>
+    <string name="setting_launch_mod_scan_cache_title">快取模組掃描</string>
+    <string name="setting_launch_mod_scan_cache_desc">模組資料夾內容變更前重複使用掃描結果。</string>
+    <string name="setting_launch_performance_note">快速啟動會略過檔案驗證，不受上方兩個驗證開關影響。需要驗證時請關閉快速啟動。這些設定不會修改 Minecraft 或模組載入器內部。</string>
 </resources>

@@ -140,4 +140,23 @@
     <string name="settings_section_performance">DESEMPENHO</string>
     <string name="version_no_versions">Nenhuma versão instalada</string>
     <string name="version_select_hint">Selecione a versão (segure para redefinir)</string>
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">Inicialização rápida</string>
+    <string name="settings_row_launch_performance_desc">Cache, verificação e pré-carregamento</string>
+    <string name="setting_launch_performance_title">Desempenho de inicialização</string>
+    <string name="setting_launch_performance_intro">Somente otimizações que o launcher pode gerenciar com segurança. Algumas trocam verificações de integridade por velocidade.</string>
+    <string name="setting_launch_fast_boot_title">Inicialização rápida</string>
+    <string name="setting_launch_fast_boot_desc">Reutiliza runtime e bibliotecas nativas extraídas, ignora hashes e verificações iniciais e reutiliza uma sessão Microsoft recente.</string>
+    <string name="setting_launch_verify_manifest_title">Verificar metadados da versão</string>
+    <string name="setting_launch_verify_manifest_desc">Verifica o SHA-1 do manifesto quando a Inicialização rápida está desativada.</string>
+    <string name="setting_launch_check_libraries_title">Verificar bibliotecas e recursos</string>
+    <string name="setting_launch_check_libraries_desc">Verifica hashes existentes quando a Inicialização rápida está desativada.</string>
+    <string name="setting_launch_preload_libraries_title">Pré-carregar bibliotecas Java e nativas</string>
+    <string name="setting_launch_preload_libraries_desc">Lê arquivos do runtime e nativos para o cache do sistema em segundo plano; usa a largura de banda do armazenamento.</string>
+    <string name="setting_launch_jit_warmup_title">Aquecer o caminho de inicialização</string>
+    <string name="setting_launch_jit_warmup_desc">Aquece o código de inicialização do launcher em segundo plano, reduzindo parte do trabalho na primeira execução.</string>
+    <string name="setting_launch_mod_scan_cache_title">Armazenar varreduras de mods</string>
+    <string name="setting_launch_mod_scan_cache_desc">Reutiliza os resultados até que o conteúdo da pasta de mods mude.</string>
+    <string name="setting_launch_performance_note">A Inicialização rápida ignora a verificação de arquivos, mesmo que as duas opções acima estejam ativadas. Desative-a para executar essas verificações. Estas opções não alteram o Minecraft nem o carregador de mods.</string>
 </resources>
