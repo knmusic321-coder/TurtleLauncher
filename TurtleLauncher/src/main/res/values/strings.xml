@@ -2127,4 +2127,6 @@
     <string name="setting_launch_performance_note">File verification is skipped by Fast Boot regardless of the two verification switches above. Turn Fast Boot off when you need those checks. These settings do not alter Minecraft or mod-loader internals.</string>
     <string name="setting_launch_smart_warm_start_title">Warm Minecraft startup files</string>
     <string name="setting_launch_smart_warm_start_desc">While the launcher is open, warm the selected renderer, JVM and mod JARs into the OS cache. May reduce cold reads after JVM startup; it does not speed mod initialization.</string>
+    <string name="setting_launch_parallel_mod_warmup_title">Parallel mod-file prefetch</string>
+    <string name="setting_launch_parallel_mod_warmup_desc">With Smart Warm Start on, reads mod JARs in pairs using two background readers. This warms files only, not mod initialization; it can compete with slow storage. Off by default.</string>
 </resources>

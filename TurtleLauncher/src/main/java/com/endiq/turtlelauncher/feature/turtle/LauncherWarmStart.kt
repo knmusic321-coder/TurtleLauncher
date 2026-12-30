@@ -41,6 +41,13 @@ object LauncherWarmStart {
         }, "WarmStart-${threadNumber.incrementAndGet()}")
     }
     private val executor = Executors.newFixedThreadPool(2, backgroundThreadFactory)
+    /** Optional, bounded read-ahead only. It never runs mod code or changes loader ordering. */
+    private val modJarWarmExecutor = Executors.newFixedThreadPool(2) { runnable ->
+        Thread({
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+            runnable.run()
+        }, "ModJarWarm").apply { isDaemon = true }
+    }
     private val alreadyRunning = AtomicBoolean(false)
 
     /** Guards the Fast Boot game-file preload so only one runs at a time. */
@@ -145,11 +152,34 @@ object LauncherWarmStart {
             val modsDir = File(version.getGameDir(), "mods")
             if (!modsDir.isDirectory) return
             val modJars = modsDir.listFiles { f -> f.isFile && f.extension.equals("jar", ignoreCase = true) } ?: return
-            for (jar in modJars) {
-                if (TaskExecutors.isGameSessionActive) return
-                warmReadFile(jar)
+            val startedAt = android.os.SystemClock.elapsedRealtime()
+            val parallel = AllSettings.parallelModWarmup.getValue()
+            if (parallel) {
+                // A pair of read-only file streams can get the storage page cache ready sooner
+                // on some devices. Keep the fan-out at two: higher concurrency competes with
+                // the game JVM and often makes flash I/O slower. This is not parallel mod init.
+                for (batch in modJars.chunked(2)) {
+                    if (TaskExecutors.isGameSessionActive) return
+                    batch.map { jar ->
+                        modJarWarmExecutor.submit {
+                            if (!TaskExecutors.isGameSessionActive) warmReadFile(jar)
+                        }
+                    }.forEach { future ->
+                        runCatching { future.get() }
+                            .onFailure { error -> Logging.i(TAG, "Mod JAR page-cache read skipped: ${error.message}") }
+                    }
+                }
+            } else {
+                for (jar in modJars) {
+                    if (TaskExecutors.isGameSessionActive) return
+                    warmReadFile(jar)
+                }
             }
-            Logging.i(TAG, "Warmed ${modJars.size} mod jar(s) for ${version.getVersionName()}")
+            Logging.i(
+                TAG,
+                "Warmed ${modJars.size} mod jar(s) for ${version.getVersionName()} " +
+                    "(parallel=$parallel, ${android.os.SystemClock.elapsedRealtime() - startedAt}ms)"
+            )
         }.onFailure { e -> Logging.i(TAG, "Mods warm skipped: ${e.message}") }
     }
 

@@ -14,6 +14,9 @@ layout = (MAIN / "res/layout/settings_fragment_launch_performance.xml").read_tex
 settings = (MAIN / "java/com/endiq/turtlelauncher/setting/AllSettings.kt").read_text()
 prewarm = (MAIN / "java/com/endiq/turtlelauncher/launch/LaunchPrewarm.kt").read_text()
 downloader = (MAIN / "java/net/endiq/launcher/tasks/MinecraftDownloader.java").read_text()
+main_activity = (MAIN / "java/net/endiq/launcher/MainActivity.java").read_text()
+jre_utils = (MAIN / "java/net/endiq/launcher/utils/JREUtils.java").read_text()
+timing = (MAIN / "java/com/endiq/turtlelauncher/launch/GameStartupTiming.kt").read_text()
 errors = []
 
 
@@ -29,13 +32,14 @@ for unit, view in (
     ("verifyManifest", "verifyManifest"),
     ("checkLibraries", "checkLibraries"),
     ("smartWarmStart", "smartWarmStart"),
+    ("parallelModWarmup", "parallelModWarmup"),
     ("preloadJavaLibraries", "preloadJavaLibraries"),
     ("jitWarmupEnabled", "jitWarmup"),
     ("modScanCacheEnabled", "modScanCache"),
 ):
     require(page, f"AllSettings.{unit}", f"{unit} setting binding")
     require(page, f"binding.{view}Layout", f"{unit} accessible row binding")
-    require(layout, f"setting_launch_{'mod_scan_cache' if unit == 'modScanCacheEnabled' else 'preload_libraries' if unit == 'preloadJavaLibraries' else 'jit_warmup' if unit == 'jitWarmupEnabled' else 'verify_manifest' if unit == 'verifyManifest' else 'check_libraries' if unit == 'checkLibraries' else 'smart_warm_start' if unit == 'smartWarmStart' else 'fast_boot'}_", f"{unit} localized title/description")
+    require(layout, f"setting_launch_{'mod_scan_cache' if unit == 'modScanCacheEnabled' else 'preload_libraries' if unit == 'preloadJavaLibraries' else 'jit_warmup' if unit == 'jitWarmupEnabled' else 'verify_manifest' if unit == 'verifyManifest' else 'check_libraries' if unit == 'checkLibraries' else 'smart_warm_start' if unit == 'smartWarmStart' else 'parallel_mod_warmup' if unit == 'parallelModWarmup' else 'fast_boot'}_", f"{unit} localized title/description")
 
 require(settings, 'BooleanSettingUnit("fastBoot"', "existing Fast Boot setting")
 require(prewarm, "if (preloadLibraries) warmJavaLibraries()", "Java/native preload toggle")
@@ -43,9 +47,16 @@ warmer = (MAIN / "java/com/endiq/turtlelauncher/feature/turtle/LauncherWarmStart
 require(warmer, "if (!AllSettings.smartWarmStart.getValue()) return", "in-game startup page-cache warm toggle")
 require(warmer, "warmMods(it)", "mod JAR page-cache warm before game startup")
 require(warmer, "warmRendererLibraries()", "renderer page-cache warm before game startup")
+require(warmer, "AllSettings.parallelModWarmup.getValue()", "optional parallel mod-JAR prefetch toggle")
+require(warmer, "modJars.chunked(2)", "two-reader limit for optional mod-JAR prefetch")
+require(warmer, "warmReadFile(jar)", "read-only file prefetch rather than parallel mod initialization")
 require(prewarm, "if (jitWarmup) warmLaunchPath()", "launch-path warm-up toggle")
 require(prewarm, "if (!enabled) return", "mod scan cache toggle")
 require(downloader, "AllSettings.getFastBoot().getValue() && sha1 == null && targetFile.isFile()", "existing-file extraction/download fast path")
+require(main_activity, "GameStartupTiming.begin(minecraftVersion.getVersionName())", "game-activity timing start")
+require(main_activity, "GameStartupTiming.markFirstFrame()", "first rendered-frame timing mark")
+require(jre_utils, "GameStartupTiming.markJvmLaunchCall()", "JVM-entry timing mark")
+require(timing, "First game frame for $versionId", "phase timing in the diagnostic log")
 
 # The proposal must not advertise fragile or unavailable internals as implemented controls.
 for forbidden in ("cdsClassSharing", "parallelExtraction", "lazyModLoading", "preloadWorldChunks"):
@@ -58,4 +69,4 @@ if errors:
         print("  - " + error)
     raise SystemExit(1)
 
-print("Launch performance settings OK: one hub card binds seven existing safe controls")
+print("Launch performance settings OK: one hub card binds eight safe controls and first-frame timing")

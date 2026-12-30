@@ -132,6 +132,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         com.endiq.turtlelauncher.bridge.NativeFileDialogs.install(this);
         minecraftVersion = getIntent().getParcelableExtra(INTENT_VERSION);
         if (minecraftVersion == null) throw new RuntimeException("The game version is not selected!");
+        com.endiq.turtlelauncher.launch.GameStartupTiming.begin(minecraftVersion.getVersionName());
 
         MCOptions.INSTANCE.setup(this, () -> minecraftVersion);
         // Reconcile Dark Mode with the saved preference before the game reads options.txt.
@@ -370,6 +371,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             });
 
             binding.mainGameRenderView.setOnRenderingStartedListener(() -> {
+                com.endiq.turtlelauncher.launch.GameStartupTiming.markFirstFrame();
                 // Clear the background image completely so no device shows translucent rendering.
                 BackgroundManager.clearBackgroundImage(binding.backgroundView);
                 Logging.i("Rendering Game", "The game rendering has started, " +

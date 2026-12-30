@@ -161,4 +161,6 @@
     <string name="setting_launch_performance_note">高速起動を有効にすると、上の検証スイッチに関係なくファイル検証が省略されます。検証するには高速起動をオフにしてください。Minecraft本体やModローダーは変更しません。</string>
     <string name="setting_launch_smart_warm_start_title">Minecraft起動ファイルを先読み</string>
     <string name="setting_launch_smart_warm_start_desc">ランチャーを開いている間に、選択中のレンダラー、JVM、ModのJARをOSキャッシュに読み込みます。JVM起動後のディスク読み込みを減らせる場合がありますが、Modの初期化自体は速くなりません。</string>
+    <string name="setting_launch_parallel_mod_warmup_title">Modファイルを並列先読み</string>
+    <string name="setting_launch_parallel_mod_warmup_desc">スマートウォームスタートが有効な場合、2つのバックグラウンドスレッドでModのJARを2つずつ読み込みます。ファイルの先読みのみで、Modを並列初期化しません。低速ストレージでは競合する場合があります。既定ではオフです。</string>
 </resources>

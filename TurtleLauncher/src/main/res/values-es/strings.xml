@@ -161,4 +161,6 @@
     <string name="setting_launch_performance_note">Inicio rápido omite la verificación de archivos aunque los dos interruptores estén activados. Desactívalo para realizar esas comprobaciones. Estas opciones no modifican Minecraft ni el cargador de mods.</string>
     <string name="setting_launch_smart_warm_start_title">Precargar archivos de inicio de Minecraft</string>
     <string name="setting_launch_smart_warm_start_desc">Mientras el launcher está abierto, prepara el renderer, la JVM y los JAR de mods en la caché del sistema. Puede reducir lecturas de disco al iniciar la JVM, pero no acelera la inicialización de mods.</string>
+    <string name="setting_launch_parallel_mod_warmup_title">Precarga paralela de archivos de mods</string>
+    <string name="setting_launch_parallel_mod_warmup_desc">Con el inicio inteligente activado, lee pares de JAR de mods con dos hilos en segundo plano. Solo precarga archivos, no inicializa mods en paralelo; puede competir por el almacenamiento lento. Desactivado por defecto.</string>
 </resources>

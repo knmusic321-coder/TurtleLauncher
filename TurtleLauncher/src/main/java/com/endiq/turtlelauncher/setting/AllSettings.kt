@@ -520,6 +520,8 @@ class AllSettings {
         // HUD / performance
         @JvmStatic val backgroundAssetPrefetch  = BooleanSettingUnit("backgroundAssetPrefetch", true)
         @JvmStatic val smartWarmStart           = BooleanSettingUnit("smartWarmStart", true)
+        /** Warm mod JARs in pairs (read-only page-cache work); off by default because flash storage varies. */
+        @JvmStatic val parallelModWarmup        = BooleanSettingUnit("parallelModWarmup", false)
         @JvmStatic val autoCheckForUpdates      = BooleanSettingUnit("autoCheckForUpdates", true)
         @JvmStatic val hudModuleScale           = IntSettingUnit("hudModuleScale", 100)
         @JvmStatic val showRamGraphHud          = BooleanSettingUnit("showRamGraphHud", false)

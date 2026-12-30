@@ -161,4 +161,6 @@
     <string name="setting_launch_performance_note">Быстрый запуск пропускает проверку файлов независимо от двух переключателей выше. Отключите его, чтобы выполнять проверки. Эти настройки не меняют Minecraft или загрузчик модов.</string>
     <string name="setting_launch_smart_warm_start_title">Предзагружать файлы запуска Minecraft</string>
     <string name="setting_launch_smart_warm_start_desc">Пока лаунчер открыт, загружает выбранный рендерер, JVM и JAR-моды в системный кэш. Может уменьшить чтение с диска после запуска JVM, но не ускоряет инициализацию модов.</string>
+    <string name="setting_launch_parallel_mod_warmup_title">Параллельная предзагрузка файлов модов</string>
+    <string name="setting_launch_parallel_mod_warmup_desc">При включённом умном прогреве читает JAR-файлы модов парами в двух фоновых потоках. Предзагружаются только файлы, моды не инициализируются параллельно; на медленном накопителе возможна конкуренция за ввод-вывод. По умолчанию выключено.</string>
 </resources>
