@@ -28,16 +28,21 @@ for unit, view in (
     ("fastBoot", "fastBoot"),
     ("verifyManifest", "verifyManifest"),
     ("checkLibraries", "checkLibraries"),
+    ("smartWarmStart", "smartWarmStart"),
     ("preloadJavaLibraries", "preloadJavaLibraries"),
     ("jitWarmupEnabled", "jitWarmup"),
     ("modScanCacheEnabled", "modScanCache"),
 ):
     require(page, f"AllSettings.{unit}", f"{unit} setting binding")
     require(page, f"binding.{view}Layout", f"{unit} accessible row binding")
-    require(layout, f"setting_launch_{'mod_scan_cache' if unit == 'modScanCacheEnabled' else 'preload_libraries' if unit == 'preloadJavaLibraries' else 'jit_warmup' if unit == 'jitWarmupEnabled' else 'verify_manifest' if unit == 'verifyManifest' else 'check_libraries' if unit == 'checkLibraries' else 'fast_boot'}_", f"{unit} localized title/description")
+    require(layout, f"setting_launch_{'mod_scan_cache' if unit == 'modScanCacheEnabled' else 'preload_libraries' if unit == 'preloadJavaLibraries' else 'jit_warmup' if unit == 'jitWarmupEnabled' else 'verify_manifest' if unit == 'verifyManifest' else 'check_libraries' if unit == 'checkLibraries' else 'smart_warm_start' if unit == 'smartWarmStart' else 'fast_boot'}_", f"{unit} localized title/description")
 
 require(settings, 'BooleanSettingUnit("fastBoot"', "existing Fast Boot setting")
 require(prewarm, "if (preloadLibraries) warmJavaLibraries()", "Java/native preload toggle")
+warmer = (MAIN / "java/com/endiq/turtlelauncher/feature/turtle/LauncherWarmStart.kt").read_text()
+require(warmer, "if (!AllSettings.smartWarmStart.getValue()) return", "in-game startup page-cache warm toggle")
+require(warmer, "warmMods(it)", "mod JAR page-cache warm before game startup")
+require(warmer, "warmRendererLibraries()", "renderer page-cache warm before game startup")
 require(prewarm, "if (jitWarmup) warmLaunchPath()", "launch-path warm-up toggle")
 require(prewarm, "if (!enabled) return", "mod scan cache toggle")
 require(downloader, "AllSettings.getFastBoot().getValue() && sha1 == null && targetFile.isFile()", "existing-file extraction/download fast path")
@@ -53,4 +58,4 @@ if errors:
         print("  - " + error)
     raise SystemExit(1)
 
-print("Launch performance settings OK: one hub card binds six existing safe controls")
+print("Launch performance settings OK: one hub card binds seven existing safe controls")

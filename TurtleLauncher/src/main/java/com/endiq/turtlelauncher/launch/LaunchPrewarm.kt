@@ -24,10 +24,11 @@ import java.util.concurrent.atomic.AtomicBoolean
  *     native library is `System.load`ed here, because loading game natives in the launcher
  *     process is exactly what breaks a launch.
  *
- *  2. **JIT warmup.** The launcher's own launch path (JVM argument merging/parsing, path
- *     resolution, log lookup, theme resolution) runs once with representative inputs so ART has
- *     compiled those methods before the user actually launches. The game JVM's own code sharing
- *     is `CdsArchiveManager`'s job (CDS archives); this class does not duplicate it.
+     *  2. **Launcher-side warmup.** The launcher's own launch path (JVM argument merging/parsing,
+     *     path resolution, log lookup, theme resolution) runs once with representative inputs so
+     *     ART has compiled those methods before the user actually launches. This state belongs to
+     *     the launcher process: it does not pre-JIT Minecraft classes or share JIT state with the
+     *     game's JVM. At most, it saves a little launcher-side preparation before the JVM starts.
  *
  *  3. **Mod scan cache.** The current instance's mods folder is fingerprinted, so opening Mod
  *     management (or the post-crash analysis) reads the cache instead of re-hashing every jar.

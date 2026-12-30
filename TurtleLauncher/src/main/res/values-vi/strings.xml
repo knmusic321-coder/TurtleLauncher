@@ -2050,4 +2050,6 @@
     <string name="setting_launch_mod_scan_cache_title">Lưu bộ nhớ đệm quét mod</string>
     <string name="setting_launch_mod_scan_cache_desc">Dùng lại kết quả quét thư mục mod cho đến khi nội dung thư mục thay đổi.</string>
     <string name="setting_launch_performance_note">Khởi động nhanh sẽ bỏ qua xác minh tệp dù hai công tắc xác minh phía trên đang bật. Hãy tắt Khởi động nhanh nếu cần các bước kiểm tra đó. Các tùy chọn này không sửa đổi lõi Minecraft hoặc mod loader.</string>
+    <string name="setting_launch_smart_warm_start_title">Nạp trước tệp khởi động Minecraft</string>
+    <string name="setting_launch_smart_warm_start_desc">Khi launcher đang mở, đưa renderer, JVM và các tệp JAR của mod vào bộ nhớ đệm hệ điều hành. Có thể giảm thời gian đọc đĩa sau khi JVM bắt đầu, nhưng không làm mod khởi tạo nhanh hơn.</string>
 </resources>

@@ -159,4 +159,6 @@
     <string name="setting_launch_mod_scan_cache_title">快取模組掃描</string>
     <string name="setting_launch_mod_scan_cache_desc">模組資料夾內容變更前重複使用掃描結果。</string>
     <string name="setting_launch_performance_note">快速啟動會略過檔案驗證，不受上方兩個驗證開關影響。需要驗證時請關閉快速啟動。這些設定不會修改 Minecraft 或模組載入器內部。</string>
+    <string name="setting_launch_smart_warm_start_title">預先載入 Minecraft 啟動檔案</string>
+    <string name="setting_launch_smart_warm_start_desc">啟動器開啟時，將選取的渲染器、JVM 與模組 JAR 讀入系統快取。可能減少 JVM 啟動後的磁碟讀取，但不會加快模組初始化。</string>
 </resources>

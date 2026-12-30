@@ -159,4 +159,6 @@
     <string name="setting_launch_mod_scan_cache_title">Guardar análisis de mods</string>
     <string name="setting_launch_mod_scan_cache_desc">Reutiliza los resultados hasta que cambie el contenido de la carpeta de mods.</string>
     <string name="setting_launch_performance_note">Inicio rápido omite la verificación de archivos aunque los dos interruptores estén activados. Desactívalo para realizar esas comprobaciones. Estas opciones no modifican Minecraft ni el cargador de mods.</string>
+    <string name="setting_launch_smart_warm_start_title">Precargar archivos de inicio de Minecraft</string>
+    <string name="setting_launch_smart_warm_start_desc">Mientras el launcher está abierto, prepara el renderer, la JVM y los JAR de mods en la caché del sistema. Puede reducir lecturas de disco al iniciar la JVM, pero no acelera la inicialización de mods.</string>
 </resources>
