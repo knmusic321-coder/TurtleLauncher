@@ -48,7 +48,7 @@ require(warmer, "if (!AllSettings.smartWarmStart.getValue()) return", "in-game s
 require(warmer, "warmMods(it)", "mod JAR page-cache warm before game startup")
 require(warmer, "warmRendererLibraries()", "renderer page-cache warm before game startup")
 require(warmer, "AllSettings.parallelModWarmup.getValue()", "optional parallel mod-JAR prefetch toggle")
-require(warmer, "modJars.chunked(2)", "two-reader limit for optional mod-JAR prefetch")
+require(warmer, "modJars.asList().chunked(2)", "two-reader limit for optional mod-JAR prefetch")
 require(warmer, "warmReadFile(jar)", "read-only file prefetch rather than parallel mod initialization")
 require(prewarm, "if (jitWarmup) warmLaunchPath()", "launch-path warm-up toggle")
 require(prewarm, "if (!enabled) return", "mod scan cache toggle")

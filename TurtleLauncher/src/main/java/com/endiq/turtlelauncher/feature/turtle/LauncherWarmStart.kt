@@ -158,7 +158,7 @@ object LauncherWarmStart {
                 // A pair of read-only file streams can get the storage page cache ready sooner
                 // on some devices. Keep the fan-out at two: higher concurrency competes with
                 // the game JVM and often makes flash I/O slower. This is not parallel mod init.
-                for (batch in modJars.chunked(2)) {
+                for (batch in modJars.asList().chunked(2)) {
                     if (TaskExecutors.isGameSessionActive) return
                     batch.map { jar ->
                         modJarWarmExecutor.submit {
