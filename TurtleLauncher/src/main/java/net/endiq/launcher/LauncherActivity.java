@@ -706,7 +706,11 @@ public class LauncherActivity extends BaseActivity {
         com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.resumeLauncherOverlay(this);
         com.endiq.turtlelauncher.plugins.PluginLoader.rescanIfPluginsChanged(this);
         com.endiq.turtlelauncher.utils.anim.TurtleTransitions.onResume();
+        boolean returnedFromGame = com.endiq.turtlelauncher.task.TaskExecutors.isGameSessionActive;
         com.endiq.turtlelauncher.task.TaskExecutors.setGameSessionActive(false);
+        if (returnedFromGame) {
+            com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.onLaunchEnded();
+        }
         com.endiq.turtlelauncher.feature.turtle.BackgroundServiceManager.onGameSessionEnd();
         setPageOpacity(AllSettings.getPageOpacity().getValue());
         com.endiq.turtlelauncher.ui.view.BackgroundVideoView backgroundVideo = binding.backgroundVideo;
@@ -800,6 +804,10 @@ public class LauncherActivity extends BaseActivity {
             Toast.makeText(this, engineLaunch.getMessage(), Toast.LENGTH_LONG).show();
         }
 
+        // A launch takes priority over speculative file reads. In particular, do not let
+        // background cache warming compete with the game-file verification/launch pipeline.
+        com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.onGameLaunchRequested();
+        com.endiq.turtlelauncher.launch.LaunchPrewarm.cancelForGameLaunch();
         com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.begin(this);
         startOnDeviceEngine(version);
     }

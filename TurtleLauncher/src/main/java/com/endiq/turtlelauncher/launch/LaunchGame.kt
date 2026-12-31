@@ -305,6 +305,8 @@ class LaunchGame {
                     launch(activity, account, minecraftVersion, javaRuntime, customArgs)
                 } catch (t: Throwable) {
                     Logging.e("LaunchGame", "The launch failed", t)
+                    GameLaunchElapsedOverlay.cancel()
+                    com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.onLaunchEnded()
                     Tools.showErrorRemote(t)
                 } finally {
                     GameService.setActive(false)

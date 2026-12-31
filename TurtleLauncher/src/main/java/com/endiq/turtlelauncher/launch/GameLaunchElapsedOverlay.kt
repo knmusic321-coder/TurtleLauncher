@@ -33,6 +33,8 @@ object GameLaunchElapsedOverlay {
     private var gameLabel: TextView? = null
     private var gameTicker: Runnable? = null
     private var gameResultHidden = false
+    /** Covers a first-frame callback arriving before the in-game badge is attached. */
+    private var pendingFirstFrameAtMs = 0L
 
     /** Start at the Play action, preserving the monotonic timestamp for the separate game process. */
     @JvmStatic
@@ -92,6 +94,7 @@ object GameLaunchElapsedOverlay {
             gameOverlay = null
             gameLabel = null
             gameResultHidden = false
+            pendingFirstFrameAtMs = 0L
         }
     }
 
@@ -99,42 +102,64 @@ object GameLaunchElapsedOverlay {
     @JvmStatic
     fun showInGame(activity: Activity, startedAt: Long) {
         if (startedAt <= 0L || !AllSettings.showLaunchElapsedOverlay.getValue()) return
+        // Publish the timestamp before posting view work so a very early render callback can
+        // still stop the timer rather than being lost while the badge is being attached.
+        launchStartedAtMs = startedAt
         mainHandler.post {
             gameOverlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
-            launchStartedAtMs = startedAt
             gameResultHidden = false
             val root = activity.findViewById<ViewGroup>(R.id.content_frame) ?: return@post
             val (container, label) = createBadge(activity, activity.getString(R.string.launch_elapsed_running))
             root.addView(container, frameParams(activity, topMarginDp = 14))
             gameOverlay = container
             gameLabel = label
-            gameResultHidden = false
-            updateGameTimer(startedAt)
+            val frameAt = pendingFirstFrameAtMs.takeIf { it >= startedAt } ?: 0L
+            if (frameAt > 0L) freezeGameTimer(startedAt, frameAt)
+            else {
+                pendingFirstFrameAtMs = 0L
+                updateGameTimer(startedAt)
+            }
         }
     }
 
     /** Freeze on the first visible game frame and remove the result after ten seconds. */
     @JvmStatic
     fun stopAtFirstFrame() {
+        val stoppedAt = SystemClock.elapsedRealtime()
         mainHandler.post {
             val startedAt = launchStartedAtMs
-            val label = gameLabel ?: return@post
             if (startedAt <= 0L || gameResultHidden) return@post
-            gameResultHidden = true
-            gameTicker?.let(mainHandler::removeCallbacks)
-            gameTicker = null
-            label.text = formatResult(label.context, SystemClock.elapsedRealtime() - startedAt)
-            label.contentDescription = label.text
-            val overlay = gameOverlay
-            mainHandler.postDelayed({
-                overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
-                if (gameOverlay === overlay) {
-                    gameOverlay = null
-                    gameLabel = null
-                }
-                launchStartedAtMs = 0L
-            }, DISPLAY_AFTER_STOP_MS)
+            if (gameLabel == null) {
+                pendingFirstFrameAtMs = stoppedAt
+                return@post
+            }
+            freezeGameTimer(startedAt, stoppedAt)
         }
+    }
+
+    private fun freezeGameTimer(startedAt: Long, stoppedAt: Long) {
+        val label = gameLabel ?: run {
+            pendingFirstFrameAtMs = stoppedAt
+            return
+        }
+        if (startedAt <= 0L || gameResultHidden) return
+        gameResultHidden = true
+        pendingFirstFrameAtMs = 0L
+        gameTicker?.let(mainHandler::removeCallbacks)
+        gameTicker = null
+        label.text = formatResult(label.context, stoppedAt - startedAt)
+        label.contentDescription = label.text
+        val overlay = gameOverlay
+        val remainingDisplayMs = (DISPLAY_AFTER_STOP_MS - (SystemClock.elapsedRealtime() - stoppedAt))
+            .coerceAtLeast(0L)
+        mainHandler.postDelayed({
+            overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            if (gameOverlay === overlay) {
+                gameOverlay = null
+                gameLabel = null
+            }
+            if (launchStartedAtMs == startedAt) launchStartedAtMs = 0L
+        }, remainingDisplayMs)
     }
 
     private fun showLauncherRunning(activity: Activity) {
@@ -166,7 +191,11 @@ object GameLaunchElapsedOverlay {
     private fun updateGameTimer(startedAt: Long) {
         val label = gameLabel ?: return
         val elapsed = (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L)
-        if (elapsed >= MAX_RUNNING_DISPLAY_MS || gameResultHidden) return
+        if (gameResultHidden) return
+        if (elapsed >= MAX_RUNNING_DISPLAY_MS) {
+            freezeGameTimer(startedAt, startedAt + MAX_RUNNING_DISPLAY_MS)
+            return
+        }
         label.text = formatRunning(label.context, elapsed)
         label.contentDescription = label.text
         val next = Runnable { updateGameTimer(startedAt) }

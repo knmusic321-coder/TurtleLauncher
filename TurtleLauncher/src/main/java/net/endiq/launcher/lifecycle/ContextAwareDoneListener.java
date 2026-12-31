@@ -89,6 +89,7 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
     @Override
     public void onDownloadFailed(Throwable throwable) {
         com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.cancel();
+        com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.onLaunchEnded();
         Tools.showErrorRemote(mErrorString, throwable);
     }
 

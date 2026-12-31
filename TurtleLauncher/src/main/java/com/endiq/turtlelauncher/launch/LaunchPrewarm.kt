@@ -8,13 +8,16 @@ import com.endiq.turtlelauncher.feature.theme.ThemeManager
 import com.endiq.turtlelauncher.feature.version.VersionsManager
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.path.PathManager
+import net.endiq.launcher.Tools
+import net.endiq.launcher.multirt.MultiRTUtils
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Warms everything the next launch will need while the launcher is still idle on the home
- * screen, so pressing "Play" does not pay for it.
+ * Optionally warms launch-related file caches while the launcher is idle. The work is best-effort,
+ * device/storage dependent, and is canceled as soon as the player taps Play so it cannot compete
+ * with the actual game launch.
  *
  * Three separate things happen here, all on one background thread and all best-effort:
  *
@@ -46,14 +49,21 @@ object LaunchPrewarm {
     private const val MAX_WARM_BYTES = 512L * 1024 * 1024
 
     private val started = AtomicBoolean(false)
+    @Volatile private var launchRequested = false
 
     private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "launch-prewarm").apply { isDaemon = true }
     }
 
+    /** Stop best-effort startup I/O as soon as the player taps Play. */
+    @JvmStatic
+    fun cancelForGameLaunch() {
+        launchRequested = true
+    }
+
     @JvmStatic
     fun prewarmAsync(context: Context) {
-        if (!started.compareAndSet(false, true)) return
+        if (launchRequested || !started.compareAndSet(false, true)) return
         executor.execute {
             runCatching { prewarm(context.applicationContext) }
                 .onFailure { Logging.e(TAG, "Prewarm failed (ignored)", it) }
@@ -63,13 +73,16 @@ object LaunchPrewarm {
     /** Synchronous body; also usable from a settings "Warm up now" action. */
     @JvmStatic
     fun prewarm(context: Context) {
+        if (launchRequested) return
         val preloadLibraries = runCatching {
             AllSettings.preloadJavaLibraries.getValue()
-        }.getOrDefault(true)
+        }.getOrDefault(false)
         if (preloadLibraries) warmJavaLibraries()
+        if (launchRequested) return
 
-        val jitWarmup = runCatching { AllSettings.jitWarmupEnabled.getValue() }.getOrDefault(true)
-        if (jitWarmup) warmLaunchPath()
+        val jitWarmup = runCatching { AllSettings.jitWarmupEnabled.getValue() }.getOrDefault(false)
+        if (jitWarmup && !launchRequested) warmLaunchPath()
+        if (launchRequested) return
 
         runCatching { warmModScanCache() }
             .onFailure { Logging.e(TAG, "Mod scan cache warm-up failed (ignored)", it) }
@@ -80,15 +93,21 @@ object LaunchPrewarm {
      * retained, so this cannot leak memory or storage.
      */
     private fun warmJavaLibraries() {
+        if (launchRequested) return
         val version = runCatching { VersionsManager.getCurrentVersion() }.getOrNull()
         val roots = buildList {
             runCatching {
-                val runtimeDir = File(PathManager.DIR_MULTIRT_HOME)
-                if (runtimeDir.isDirectory) addAll(runtimeDir.listFiles().orEmpty().filter { it.isDirectory })
+                val javaDir = version?.getJavaDir().orEmpty()
+                if (javaDir.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX)) {
+                    val runtimeName = javaDir.removePrefix(Tools.LAUNCHERPROFILES_RTPREFIX)
+                    val runtimeHome = MultiRTUtils.getRuntimeHome(runtimeName)
+                    if (runtimeHome.isDirectory) add(runtimeHome)
+                }
             }
             runCatching {
-                val nativesDir = File(PathManager.DIR_CACHE, "natives")
-                if (nativesDir.isDirectory) add(nativesDir)
+                val versionName = version?.getVersionName().orEmpty()
+                val nativesDir = File(File(PathManager.DIR_CACHE, "natives"), versionName)
+                if (versionName.isNotBlank() && nativesDir.isDirectory) add(nativesDir)
             }
         }
         if (roots.isEmpty()) {
@@ -109,22 +128,22 @@ object LaunchPrewarm {
     }
 
     private fun warmDirectory(root: File, budget: Long): Long {
-        if (budget <= 0) return 0
+        if (budget <= 0 || launchRequested) return 0
         var used = 0L
         val buffer = ByteArray(READ_BUFFER)
-        root.walkTopDown()
-            .filter { file -> file.isFile && file.length() > 0 && isWarmCandidate(file) }
-            .forEach { file ->
-                if (used >= budget) return@forEach
-                runCatching {
-                    file.inputStream().use { input ->
-                        while (used < budget) {
-                            if (input.read(buffer) <= 0) break
-                            used += buffer.size
-                        }
+        for (file in root.walkTopDown()) {
+            if (launchRequested || used >= budget) break
+            if (!file.isFile || file.length() <= 0 || !isWarmCandidate(file)) continue
+            runCatching {
+                file.inputStream().use { input ->
+                    while (!launchRequested && used < budget) {
+                        val read = input.read(buffer, 0, minOf(buffer.size.toLong(), budget - used).toInt())
+                        if (read <= 0) break
+                        used += read
                     }
                 }
             }
+        }
         return used
     }
 
@@ -151,12 +170,12 @@ object LaunchPrewarm {
     }
 
     private fun warmModScanCache() {
-        val enabled = runCatching { AllSettings.modScanCacheEnabled.getValue() }.getOrDefault(true)
-        if (!enabled) return
+        val enabled = runCatching { AllSettings.modScanCacheEnabled.getValue() }.getOrDefault(false)
+        if (!enabled || launchRequested) return
         val version = runCatching { VersionsManager.getCurrentVersion() }.getOrNull() ?: return
         val mods = File(version.getGameDir(), "mods")
-        if (!mods.isDirectory) return
-        ModScanCache.scan(mods)
+        if (!mods.isDirectory || launchRequested) return
+        ModScanCache.scan(mods) { launchRequested }
         Logging.i(TAG, "Mod scan cache warmed for ${version.getVersionName()}")
     }
 }

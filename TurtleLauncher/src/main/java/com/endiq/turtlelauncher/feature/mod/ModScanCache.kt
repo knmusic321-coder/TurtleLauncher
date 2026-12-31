@@ -55,8 +55,8 @@ object ModScanCache {
 
     /** Scans [folder] (normally `<game dir>/mods`), reusing cached entries when nothing changed. */
     @JvmStatic
-    fun scan(folder: File): Scan {
-        val disabled = !runCatching { AllSettings.modScanCacheEnabled.getValue() }.getOrDefault(true)
+    fun scan(folder: File, shouldCancel: () -> Boolean = { false }): Scan {
+        val disabled = !runCatching { AllSettings.modScanCacheEnabled.getValue() }.getOrDefault(false)
         val jars = folder.listFiles { file -> file.isFile && isModJar(file.name) }
             .orEmpty()
             .sortedBy { it.name.lowercase() }
@@ -67,6 +67,7 @@ object ModScanCache {
         var allCached = true
 
         for (jar in jars) {
+            if (shouldCancel()) return Scan(folder.absolutePath, result, fromCache = allCached)
             val cached = index[jar.absolutePath]
             val entry = if (cached != null && cached.size == jar.length() &&
                 cached.modified == jar.lastModified() && cached.hash.isNotEmpty()
@@ -79,6 +80,7 @@ object ModScanCache {
             result[jar.name] = entry
         }
 
+        if (shouldCancel()) return Scan(folder.absolutePath, result, fromCache = allCached)
         if (!disabled) saveIndex(result.values.associateBy { it.path })
         return Scan(folder.absolutePath, result, fromCache = allCached)
     }
@@ -86,7 +88,7 @@ object ModScanCache {
     /** Tokens for a single jar, cached - what [ModCrashAnalyzer] uses when matching log lines. */
     @JvmStatic
     fun tokens(file: File): List<String> {
-        val disabled = !runCatching { AllSettings.modScanCacheEnabled.getValue() }.getOrDefault(true)
+        val disabled = !runCatching { AllSettings.modScanCacheEnabled.getValue() }.getOrDefault(false)
         if (disabled) return tokenize(file.name)
 
         val index = loadIndex()

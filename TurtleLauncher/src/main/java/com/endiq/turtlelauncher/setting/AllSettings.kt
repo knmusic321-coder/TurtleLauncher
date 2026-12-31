@@ -309,11 +309,11 @@ class AllSettings {
         /** Translate a crash log into a plain-language explanation with fix suggestions. */
         @JvmStatic val crashExplainerEnabled    = BooleanSettingUnit("crashExplainerEnabled", true)
         /** Hash-keyed cache of mod-folder scans so a rescan only happens when jars change. */
-        @JvmStatic val modScanCacheEnabled      = BooleanSettingUnit("modScanCacheEnabled", true)
+        @JvmStatic val modScanCacheEnabled      = BooleanSettingUnit("modScanCacheEnabled", false)
         /** Warm the Java runtime libraries and the launch code paths while the launcher opens. */
-        @JvmStatic val preloadJavaLibraries     = BooleanSettingUnit("preloadJavaLibraries", true)
+        @JvmStatic val preloadJavaLibraries     = BooleanSettingUnit("preloadJavaLibraries", false)
         /** Warm the launcher's own launch path (JIT) so the first launch does not pay for it. */
-        @JvmStatic val jitWarmupEnabled         = BooleanSettingUnit("jitWarmupEnabled", true)
+        @JvmStatic val jitWarmupEnabled         = BooleanSettingUnit("jitWarmupEnabled", false)
         /** How many mod files are downloaded at the same time (1-4 lanes, 4 is the default). */
         @JvmStatic val parallelModDownloads     = IntSettingUnit("parallelModDownloads", 4)
         /** Launcher language: "system" or a Minecraft-style locale code ("pt_br", "ja_jp", ...)
@@ -519,7 +519,7 @@ class AllSettings {
         // ── TurtleLauncher v10 ────────────────────────────────────────────────
         // HUD / performance
         @JvmStatic val backgroundAssetPrefetch  = BooleanSettingUnit("backgroundAssetPrefetch", true)
-        @JvmStatic val smartWarmStart           = BooleanSettingUnit("smartWarmStart", true)
+        @JvmStatic val smartWarmStart           = BooleanSettingUnit("smartWarmStart", false)
         /** Warm mod JARs in pairs (read-only page-cache work); off by default because flash storage varies. */
         @JvmStatic val parallelModWarmup        = BooleanSettingUnit("parallelModWarmup", false)
         /** Show the launch elapsed-time badge until Minecraft draws its first frame. */
