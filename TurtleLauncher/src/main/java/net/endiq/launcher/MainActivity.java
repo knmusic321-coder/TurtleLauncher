@@ -148,6 +148,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // Start the service a bit early
         ContextCompat.startForegroundService(this, gameServiceIntent);
         initLayout();
+        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.showInGame(
+                this,
+                getIntent().getLongExtra(
+                        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.EXTRA_START_ELAPSED_MS,
+                        0L
+                )
+        );
         CallbackBridge.addGrabListener(binding.mainTouchpad);
         CallbackBridge.addGrabListener(binding.mainGameRenderView);
         mGyroControl = new GyroControl(this);
@@ -372,6 +379,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
             binding.mainGameRenderView.setOnRenderingStartedListener(() -> {
                 com.endiq.turtlelauncher.launch.GameStartupTiming.markFirstFrame();
+                com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.stopAtFirstFrame();
                 // Clear the background image completely so no device shows translucent rendering.
                 BackgroundManager.clearBackgroundImage(binding.backgroundView);
                 Logging.i("Rendering Game", "The game rendering has started, " +

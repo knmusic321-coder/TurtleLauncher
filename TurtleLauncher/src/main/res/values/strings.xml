@@ -2129,4 +2129,10 @@
     <string name="setting_launch_smart_warm_start_desc">While the launcher is open, warm the selected renderer, JVM and mod JARs into the OS cache. May reduce cold reads after JVM startup; it does not speed mod initialization.</string>
     <string name="setting_launch_parallel_mod_warmup_title">Parallel mod-file prefetch</string>
     <string name="setting_launch_parallel_mod_warmup_desc">With Smart Warm Start on, reads mod JARs in pairs using two background readers. This warms files only, not mod initialization; it can compete with slow storage. Off by default.</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">Show game launch timer</string>
+    <string name="setting_launch_elapsed_overlay_desc">Display time from tapping Play until Minecraft renders its first frame; the final time stays on screen for 10 seconds.</string>
+    <string name="launch_elapsed_running">Entering game:</string>
+    <string name="launch_elapsed_result">Game screen opened in %1$s</string>
 </resources>

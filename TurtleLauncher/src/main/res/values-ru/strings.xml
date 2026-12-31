@@ -163,4 +163,10 @@
     <string name="setting_launch_smart_warm_start_desc">Пока лаунчер открыт, загружает выбранный рендерер, JVM и JAR-моды в системный кэш. Может уменьшить чтение с диска после запуска JVM, но не ускоряет инициализацию модов.</string>
     <string name="setting_launch_parallel_mod_warmup_title">Параллельная предзагрузка файлов модов</string>
     <string name="setting_launch_parallel_mod_warmup_desc">При включённом умном прогреве читает JAR-файлы модов парами в двух фоновых потоках. Предзагружаются только файлы, моды не инициализируются параллельно; на медленном накопителе возможна конкуренция за ввод-вывод. По умолчанию выключено.</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">Показывать время запуска игры</string>
+    <string name="setting_launch_elapsed_overlay_desc">Показывает время от нажатия «Играть» до первого кадра Minecraft; итог скрывается через 10 секунд.</string>
+    <string name="launch_elapsed_running">Запуск игры:</string>
+    <string name="launch_elapsed_result">Игровой экран открыт за %1$s</string>
 </resources>

@@ -163,4 +163,10 @@
     <string name="setting_launch_smart_warm_start_desc">ランチャーを開いている間に、選択中のレンダラー、JVM、ModのJARをOSキャッシュに読み込みます。JVM起動後のディスク読み込みを減らせる場合がありますが、Modの初期化自体は速くなりません。</string>
     <string name="setting_launch_parallel_mod_warmup_title">Modファイルを並列先読み</string>
     <string name="setting_launch_parallel_mod_warmup_desc">スマートウォームスタートが有効な場合、2つのバックグラウンドスレッドでModのJARを2つずつ読み込みます。ファイルの先読みのみで、Modを並列初期化しません。低速ストレージでは競合する場合があります。既定ではオフです。</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">ゲーム起動時間を表示</string>
+    <string name="setting_launch_elapsed_overlay_desc">起動をタップしてからMinecraftの最初のフレームが表示されるまでを計測し、結果を10秒後に自動で隠します。</string>
+    <string name="launch_elapsed_running">ゲームに入っています:</string>
+    <string name="launch_elapsed_result">ゲーム画面を %1$s で表示</string>
 </resources>

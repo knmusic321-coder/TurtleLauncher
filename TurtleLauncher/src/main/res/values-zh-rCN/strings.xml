@@ -164,4 +164,10 @@
     <string name="setting_launch_smart_warm_start_desc">启动器打开时，将所选渲染器、JVM 和模组 JAR 读入系统缓存。可能减少 JVM 启动后的磁盘读取，但不会加快模组初始化。</string>
     <string name="setting_launch_parallel_mod_warmup_title">并行预读模组文件</string>
     <string name="setting_launch_parallel_mod_warmup_desc">启用智能预热后，使用两个后台线程成对读取模组 JAR。这里只预读文件，不会并行初始化模组；慢速存储上可能争用 I/O。默认关闭。</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">显示游戏启动计时</string>
+    <string name="setting_launch_elapsed_overlay_desc">显示从点击启动到 Minecraft 首帧出现的耗时；最终结果保留 10 秒后自动隐藏。</string>
+    <string name="launch_elapsed_running">正在进入游戏：</string>
+    <string name="launch_elapsed_result">游戏画面已在 %1$s 后显示</string>
 </resources>

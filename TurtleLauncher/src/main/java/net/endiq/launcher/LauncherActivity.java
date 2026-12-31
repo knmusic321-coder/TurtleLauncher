@@ -703,6 +703,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.resumeLauncherOverlay(this);
         com.endiq.turtlelauncher.plugins.PluginLoader.rescanIfPluginsChanged(this);
         com.endiq.turtlelauncher.utils.anim.TurtleTransitions.onResume();
         com.endiq.turtlelauncher.task.TaskExecutors.setGameSessionActive(false);
@@ -727,6 +728,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onPause() {
+        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.pauseLauncherOverlay();
         super.onPause();
         // A background video must not keep playing its audio behind the game or the
         // notification shade; it resumes in onResume.
@@ -798,6 +800,7 @@ public class LauncherActivity extends BaseActivity {
             Toast.makeText(this, engineLaunch.getMessage(), Toast.LENGTH_LONG).show();
         }
 
+        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.begin(this);
         startOnDeviceEngine(version);
     }
 

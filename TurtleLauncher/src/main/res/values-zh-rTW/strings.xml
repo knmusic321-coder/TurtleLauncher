@@ -163,4 +163,10 @@
     <string name="setting_launch_smart_warm_start_desc">啟動器開啟時，將選取的渲染器、JVM 與模組 JAR 讀入系統快取。可能減少 JVM 啟動後的磁碟讀取，但不會加快模組初始化。</string>
     <string name="setting_launch_parallel_mod_warmup_title">平行預讀模組檔案</string>
     <string name="setting_launch_parallel_mod_warmup_desc">啟用智慧預熱後，使用兩個背景執行緒成對讀取模組 JAR。僅預讀檔案，不會平行初始化模組；在較慢的儲存裝置上可能互相競爭 I/O。預設關閉。</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">顯示遊戲啟動計時</string>
+    <string name="setting_launch_elapsed_overlay_desc">顯示從點擊啟動到 Minecraft 首個畫面出現的時間；結果保留 10 秒後自動隱藏。</string>
+    <string name="launch_elapsed_running">正在進入遊戲：</string>
+    <string name="launch_elapsed_result">遊戲畫面已在 %1$s 後顯示</string>
 </resources>

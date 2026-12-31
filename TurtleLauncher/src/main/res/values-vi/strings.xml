@@ -2054,4 +2054,10 @@
     <string name="setting_launch_smart_warm_start_desc">Khi launcher đang mở, đưa renderer, JVM và các tệp JAR của mod vào bộ nhớ đệm hệ điều hành. Có thể giảm thời gian đọc đĩa sau khi JVM bắt đầu, nhưng không làm mod khởi tạo nhanh hơn.</string>
     <string name="setting_launch_parallel_mod_warmup_title">Nạp trước tệp mod song song</string>
     <string name="setting_launch_parallel_mod_warmup_desc">Khi bật Nạp thông minh, đọc từng cặp JAR mod bằng hai luồng nền. Chỉ nạp tệp, không khởi tạo mod song song; có thể tranh băng thông trên bộ nhớ chậm. Mặc định tắt.</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">Hiện thời gian vào game</string>
+    <string name="setting_launch_elapsed_overlay_desc">Hiện thời gian từ lúc nhấn Chạy đến khi Minecraft hiển thị khung hình đầu tiên; kết quả tự ẩn sau 10 giây.</string>
+    <string name="launch_elapsed_running">Đang vào game:</string>
+    <string name="launch_elapsed_result">Đã mở màn hình game sau %1$s</string>
 </resources>

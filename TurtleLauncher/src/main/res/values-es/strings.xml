@@ -163,4 +163,10 @@
     <string name="setting_launch_smart_warm_start_desc">Mientras el launcher está abierto, prepara el renderer, la JVM y los JAR de mods en la caché del sistema. Puede reducir lecturas de disco al iniciar la JVM, pero no acelera la inicialización de mods.</string>
     <string name="setting_launch_parallel_mod_warmup_title">Precarga paralela de archivos de mods</string>
     <string name="setting_launch_parallel_mod_warmup_desc">Con el inicio inteligente activado, lee pares de JAR de mods con dos hilos en segundo plano. Solo precarga archivos, no inicializa mods en paralelo; puede competir por el almacenamiento lento. Desactivado por defecto.</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">Mostrar el tiempo de inicio del juego</string>
+    <string name="setting_launch_elapsed_overlay_desc">Muestra el tiempo desde que se pulsa Jugar hasta el primer fotograma de Minecraft; el resultado se oculta a los 10 segundos.</string>
+    <string name="launch_elapsed_running">Entrando al juego:</string>
+    <string name="launch_elapsed_result">Pantalla del juego abierta en %1$s</string>
 </resources>

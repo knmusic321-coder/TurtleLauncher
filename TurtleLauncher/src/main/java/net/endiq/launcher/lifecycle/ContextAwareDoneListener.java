@@ -40,6 +40,7 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
     private Intent createGameStartIntent(Context context) {
         Intent mainIntent = new Intent(context, MainActivity.class);
         mainIntent.putExtra(INTENT_VERSION, mVersion);
+        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.addStartTimestamp(mainIntent);
         mainIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return mainIntent;
     }
@@ -87,6 +88,7 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
 
     @Override
     public void onDownloadFailed(Throwable throwable) {
+        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.cancel();
         Tools.showErrorRemote(mErrorString, throwable);
     }
 
@@ -98,6 +100,7 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
             com.endiq.turtlelauncher.feature.turtle.BackgroundServiceManager.onGameSessionStart(activity);
             com.endiq.turtlelauncher.feature.shizuku.ShizukuActions.applyBeforeLaunchIfEnabled();
             activity.startActivity(gameStartIntent);
+            com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.completeLauncherHandoff();
             if (AllSettings.getQuitLauncher().getValue()) {
                 activity.finish();
                 android.os.Process.killProcess(android.os.Process.myPid()); //You should kill yourself, NOW!
