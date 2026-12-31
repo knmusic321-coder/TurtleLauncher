@@ -92,6 +92,23 @@
             app:layout_constraintEnd_toEndOf="parent"
             tools:ignore="ContentDescription" />
 
+        <com.endiq.turtlelauncher.ui.view.AnimButton
+            android:id="@+id/bulk_download_button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_40sdp"
+            android:layout_marginBottom="@dimen/_12sdp"
+            android:background="@drawable/background_pill_install"
+            android:elevation="8dp"
+            android:minWidth="@dimen/_120sdp"
+            android:paddingHorizontal="@dimen/_16sdp"
+            android:textColor="@color/background_app"
+            android:textSize="@dimen/_10ssp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:text="Download selected (3)" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout

@@ -84,9 +84,18 @@ class VersionAdapter(
 
             itemView.setOnClickListener {
                 if (versionItem is ModVersionItem && versionItem.dependencies.isNotEmpty()) {
-                    ModDependenciesDialog(mContext, infoItem, versionItem.dependencies) {
-                        startInstall(versionItem)
-                    }.show()
+                    ModDependenciesDialog(
+                        mContext,
+                        infoItem,
+                        versionItem.dependencies,
+                        install = { startInstall(versionItem) },
+                        installWithRequiredDependencies = {
+                            ModBatchInstaller.enqueue(
+                                mContext,
+                                listOf(ModBatchInstaller.Request(infoItem, versionItem))
+                            )
+                        }
+                    ).show()
                 } else {
                     startInstall(versionItem)
                 }

@@ -169,4 +169,15 @@
     <string name="setting_launch_elapsed_overlay_desc">Показывает время от нажатия «Играть» до первого кадра Minecraft; итог скрывается через 10 секунд.</string>
     <string name="launch_elapsed_running">Запуск игры:</string>
     <string name="launch_elapsed_result">Игровой экран открыт за %1$s</string>
+
+    <!-- Mod install helpers: dependency downloads, selection and duplicate guard -->
+    <string name="download_install_with_required_dependencies">Скачать с обязательными зависимостями</string>
+    <string name="download_selected_mods">Скачать выбранные моды и зависимости (%1$d)</string>
+    <string name="download_selection_selected">Выбрано</string>
+    <string name="download_selection_select">Выбрать</string>
+    <string name="download_mod_already_installed">%1$s уже находится в папке mods; пропущено.</string>
+    <string name="download_mod_batch_preparing">Проверка выбранных модов и обязательных зависимостей…</string>
+    <string name="download_mod_batch_no_profile">Перед загрузкой выберите установленный игровой профиль.</string>
+    <string name="download_mod_batch_summary">В очередь добавлено загрузок: %1$d; уже есть: %2$d; ошибок: %3$d.</string>
+    <string name="download_mod_batch_failed">Не удалось подготовить загрузку выбранных модов.</string>
 </resources>

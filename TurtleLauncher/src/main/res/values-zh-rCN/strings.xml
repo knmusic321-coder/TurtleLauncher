@@ -170,4 +170,15 @@
     <string name="setting_launch_elapsed_overlay_desc">显示从点击启动到 Minecraft 首帧出现的耗时；最终结果保留 10 秒后自动隐藏。</string>
     <string name="launch_elapsed_running">正在进入游戏：</string>
     <string name="launch_elapsed_result">游戏画面已在 %1$s 后显示</string>
+
+    <!-- Mod install helpers: dependency downloads, selection and duplicate guard -->
+    <string name="download_install_with_required_dependencies">连同必需依赖一起下载</string>
+    <string name="download_selected_mods">下载所选模组及依赖（%1$d）</string>
+    <string name="download_selection_selected">已选择</string>
+    <string name="download_selection_select">选择</string>
+    <string name="download_mod_already_installed">%1$s 已存在于 mods 文件夹，已跳过。</string>
+    <string name="download_mod_batch_preparing">正在检查所选模组及必需依赖…</string>
+    <string name="download_mod_batch_no_profile">请先选择一个已安装的游戏配置。</string>
+    <string name="download_mod_batch_summary">已排队 %1$d 个下载；跳过已存在的 %2$d 个；失败 %3$d 个。</string>
+    <string name="download_mod_batch_failed">无法准备下载所选模组。</string>
 </resources>

@@ -20,6 +20,7 @@ import com.endiq.turtlelauncher.event.value.DownloadPageEvent.PageSwapEvent.Comp
 import com.endiq.turtlelauncher.event.value.DownloadPageEvent.PageSwapEvent.Companion.OUT
 import com.endiq.turtlelauncher.feature.download.Filters
 import com.endiq.turtlelauncher.feature.download.InfoAdapter
+import com.endiq.turtlelauncher.feature.download.ModBatchInstaller
 import com.endiq.turtlelauncher.feature.download.SelfReferencingFuture
 import com.endiq.turtlelauncher.feature.download.enums.Category
 import com.endiq.turtlelauncher.feature.download.enums.Classify
@@ -68,6 +69,19 @@ abstract class AbstractResourceDownloadFragment(
                 mTaskInProgress?.let { return }
                 mTaskInProgress = SelfReferencingFuture(SearchApiTask(mCurrentResult))
                     .startOnExecutor(TaskExecutors.getDefault())
+            }
+
+            override fun onSelectionChanged(selectedItems: List<InfoItem>) {
+                if (!this@AbstractResourceDownloadFragment::binding.isInitialized) return
+                binding.bulkDownloadButton.apply {
+                    visibility = if (classify == Classify.MOD && selectedItems.isNotEmpty()) View.VISIBLE else View.GONE
+                    if (selectedItems.isNotEmpty()) {
+                        text = this@AbstractResourceDownloadFragment.getString(
+                            R.string.download_selected_mods,
+                            selectedItems.size
+                        )
+                    }
+                }
             }
         })
 
@@ -213,7 +227,20 @@ abstract class AbstractResourceDownloadFragment(
                 mFilters.mcVersion = null
             }
 
-            returnButton.setOnClickListener { ZHTools.onBackPressed(requireActivity()) }
+            returnButton.setOnClickListener {
+                if (mInfoAdapter.isInSelectionMode()) mInfoAdapter.clearSelection()
+                else ZHTools.onBackPressed(requireActivity())
+            }
+            bulkDownloadButton.setOnClickListener {
+                val selected = mInfoAdapter.selectedItems
+                if (selected.isNotEmpty()) {
+                    mInfoAdapter.clearSelection()
+                    ModBatchInstaller.enqueue(
+                        requireContext(),
+                        selected.map { ModBatchInstaller.Request(it) }
+                    )
+                }
+            }
         }
 
         initialSearchQuery()?.let { query ->
@@ -256,6 +283,14 @@ abstract class AbstractResourceDownloadFragment(
         closeSpinner()
         super.onStop()
         EventBus.getDefault().unregister(this)
+    }
+
+    override fun onBackPressed(): Boolean {
+        if (mInfoAdapter.isInSelectionMode()) {
+            mInfoAdapter.clearSelection()
+            return false
+        }
+        return super.onBackPressed()
     }
 
     private fun onSearchFinished() {

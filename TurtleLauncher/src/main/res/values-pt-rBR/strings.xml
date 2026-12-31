@@ -169,4 +169,15 @@
     <string name="setting_launch_elapsed_overlay_desc">Mostra o tempo desde tocar em Jogar até o primeiro quadro do Minecraft; o resultado desaparece após 10 segundos.</string>
     <string name="launch_elapsed_running">Entrando no jogo:</string>
     <string name="launch_elapsed_result">Tela do jogo aberta em %1$s</string>
+
+    <!-- Mod install helpers: dependency downloads, selection and duplicate guard -->
+    <string name="download_install_with_required_dependencies">Baixar com dependências obrigatórias</string>
+    <string name="download_selected_mods">Baixar selecionados e dependências (%1$d)</string>
+    <string name="download_selection_selected">Selecionado</string>
+    <string name="download_selection_select">Selecionar</string>
+    <string name="download_mod_already_installed">%1$s já está na pasta mods; ignorado.</string>
+    <string name="download_mod_batch_preparing">Verificando os mods selecionados e as dependências obrigatórias…</string>
+    <string name="download_mod_batch_no_profile">Selecione um perfil de jogo instalado antes de baixar mods.</string>
+    <string name="download_mod_batch_summary">Downloads na fila: %1$d; já existentes ignorados: %2$d; falhas: %3$d.</string>
+    <string name="download_mod_batch_failed">Não foi possível preparar os downloads dos mods selecionados.</string>
 </resources>

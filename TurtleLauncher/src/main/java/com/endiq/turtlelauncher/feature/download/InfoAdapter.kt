@@ -3,6 +3,11 @@ package com.endiq.turtlelauncher.feature.download
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -18,6 +23,7 @@ import com.google.android.flexbox.FlexboxLayout
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.ItemDownloadInfoBinding
 import com.endiq.turtlelauncher.event.value.DownloadPageEvent
+import com.endiq.turtlelauncher.feature.download.enums.Classify
 import com.endiq.turtlelauncher.feature.download.enums.Platform
 import com.endiq.turtlelauncher.feature.download.item.InfoItem
 import com.endiq.turtlelauncher.feature.download.item.ModInfoItem
@@ -44,6 +50,35 @@ class InfoAdapter(
 
     private val mViewHolderSet: MutableSet<ViewHolder> = Collections.newSetFromMap(WeakHashMap())
     private var mItems: MutableList<InfoItem> = ArrayList()
+    private val selectedProjectKeys = linkedSetOf<String>()
+    private var selectionMode = false
+
+    val selectedItems: List<InfoItem>
+        get() = mItems.filter { projectKey(it) in selectedProjectKeys }
+
+    fun isInSelectionMode(): Boolean = selectionMode
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun clearSelection() {
+        if (!selectionMode && selectedProjectKeys.isEmpty()) return
+        selectionMode = false
+        selectedProjectKeys.clear()
+        notifyDataSetChanged()
+        listener.onSelectionChanged(emptyList())
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private fun toggleSelection(item: InfoItem) {
+        if (item.classify != Classify.MOD) return
+        selectionMode = true
+        val key = projectKey(item)
+        if (!selectedProjectKeys.add(key)) selectedProjectKeys.remove(key)
+        if (selectedProjectKeys.isEmpty()) selectionMode = false
+        notifyDataSetChanged()
+        listener.onSelectionChanged(selectedItems)
+    }
+
+    private fun projectKey(item: InfoItem) = "${item.platform.name}:${item.projectId}"
 
     override fun onCreateViewHolder(viewGroup: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val layoutInflater = LayoutInflater.from(viewGroup.context)
@@ -72,6 +107,11 @@ class InfoAdapter(
         }
     }
 
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        (holder as? ViewHolder)?.cancelPendingAvatarLongPress()
+        super.onViewRecycled(holder)
+    }
+
     override fun getItemCount(): Int {
         if (listener.isLastPage() || mItems.isEmpty()) return mItems.size
         return mItems.size + 1
@@ -86,19 +126,86 @@ class InfoAdapter(
     fun setItems(item: List<InfoItem>) {
         this.mItems.clear()
         this.mItems.addAll(item)
+        val availableKeys = mItems.map(::projectKey).toSet()
+        selectedProjectKeys.retainAll(availableKeys)
+        if (selectedProjectKeys.isEmpty()) selectionMode = false
         notifyDataSetChanged()
+        listener.onSelectionChanged(selectedItems)
     }
 
     inner class ViewHolder(val binding: ItemDownloadInfoBinding) : RecyclerView.ViewHolder(binding.root) {
         private val mContext = binding.root.context
+        private val avatarHandler = Handler(Looper.getMainLooper())
+        private val avatarTouchSlop = ViewConfiguration.get(mContext).scaledTouchSlop
         private var item: InfoItem? = null
+        private var pendingAvatarLongPress: Runnable? = null
+        private var avatarLongPressTriggered = false
+        private var avatarMoved = false
+        private var avatarDownX = 0f
+        private var avatarDownY = 0f
 
         init {
             mViewHolderSet.add(this)
+            binding.thumbnailImageview.setOnTouchListener { view, event -> handleAvatarTouch(view, event) }
+        }
+
+        fun cancelPendingAvatarLongPress() {
+            pendingAvatarLongPress?.let(avatarHandler::removeCallbacks)
+            pendingAvatarLongPress = null
+        }
+
+        private fun handleAvatarTouch(view: View, event: MotionEvent): Boolean {
+            val touchedItem = item ?: return false
+            if (touchedItem.classify != Classify.MOD) return false
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    pendingAvatarLongPress?.let(avatarHandler::removeCallbacks)
+                    avatarLongPressTriggered = false
+                    avatarMoved = false
+                    avatarDownX = event.x
+                    avatarDownY = event.y
+                    val touchedKey = projectKey(touchedItem)
+                    val runnable = Runnable {
+                        if (item?.let(::projectKey) == touchedKey) {
+                            avatarLongPressTriggered = true
+                            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                            toggleSelection(touchedItem)
+                        }
+                    }
+                    pendingAvatarLongPress = runnable
+                    avatarHandler.postDelayed(runnable, 2_000L)
+                    return true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (kotlin.math.abs(event.x - avatarDownX) > avatarTouchSlop ||
+                        kotlin.math.abs(event.y - avatarDownY) > avatarTouchSlop
+                    ) {
+                        avatarMoved = true
+                        pendingAvatarLongPress?.let(avatarHandler::removeCallbacks)
+                        pendingAvatarLongPress = null
+                    }
+                    return true
+                }
+                MotionEvent.ACTION_UP -> {
+                    pendingAvatarLongPress?.let(avatarHandler::removeCallbacks)
+                    pendingAvatarLongPress = null
+                    if (avatarLongPressTriggered || avatarMoved) return true
+                    if (selectionMode) toggleSelection(touchedItem)
+                    else binding.root.performClick()
+                    return true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    pendingAvatarLongPress?.let(avatarHandler::removeCallbacks)
+                    pendingAvatarLongPress = null
+                    return true
+                }
+            }
+            return true
         }
 
         @SuppressLint("CheckResult")
         fun setStateLimited(item: InfoItem) {
+            cancelPendingAvatarLongPress()
             this.item = item
             val mod = ModTranslations.getTranslationsByRepositoryType(item.classify)
                 .getModByCurseForgeId(item.slug)
@@ -114,9 +221,25 @@ class InfoAdapter(
 
                         ZHTools.swapFragmentWithAnim(fragment, DownloadModFragment::class.java, DownloadModFragment.TAG, null)
                     }
-                    root.setOnClickListener { openDetail() }
-                    // Same destination as tapping the row - just a more visible shortcut.
-                    installButton.setOnClickListener { openDetail() }
+                    root.setOnClickListener {
+                        if (selectionMode && item.classify == Classify.MOD) toggleSelection(item)
+                        else openDetail()
+                    }
+                    // In selection mode both row targets select; otherwise this opens details.
+                    installButton.setOnClickListener {
+                        if (selectionMode && item.classify == Classify.MOD) toggleSelection(item)
+                        else openDetail()
+                    }
+                }
+
+                val isSelectedForBatch = projectKey(item) in selectedProjectKeys
+                thumbnailImageview.alpha = if (isSelectedForBatch) 0.48f else 1f
+                if (selectionMode && item.classify == Classify.MOD) {
+                    installButton.text = mContext.getString(
+                        if (isSelectedForBatch) R.string.download_selection_selected else R.string.download_selection_select
+                    )
+                } else {
+                    installButton.text = mContext.getString(R.string.download_info_install)
                 }
 
                 titleTextview.text =
@@ -201,6 +324,9 @@ class InfoAdapter(
          * Request more results.
          */
         fun loadMoreResult()
+
+        /** Called when the avatar long-press multi-select set changes. */
+        fun onSelectionChanged(selectedItems: List<InfoItem>) {}
     }
 
     companion object {

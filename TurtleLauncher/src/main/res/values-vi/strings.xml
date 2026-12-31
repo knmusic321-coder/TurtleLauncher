@@ -2060,4 +2060,15 @@
     <string name="setting_launch_elapsed_overlay_desc">Hiện thời gian từ lúc nhấn Chạy đến khi Minecraft hiển thị khung hình đầu tiên; kết quả tự ẩn sau 10 giây.</string>
     <string name="launch_elapsed_running">Đang vào game:</string>
     <string name="launch_elapsed_result">Đã mở màn hình game sau %1$s</string>
+
+    <!-- Mod install helpers: dependency downloads, selection and duplicate guard -->
+    <string name="download_install_with_required_dependencies">Tải kèm phụ thuộc bắt buộc</string>
+    <string name="download_selected_mods">Tải mod đã chọn + phụ thuộc bắt buộc (%1$d)</string>
+    <string name="download_selection_selected">Đã chọn</string>
+    <string name="download_selection_select">Chọn</string>
+    <string name="download_mod_already_installed">%1$s đã có trong thư mục mods, đã bỏ qua.</string>
+    <string name="download_mod_batch_preparing">Đang kiểm tra mod và các phụ thuộc bắt buộc…</string>
+    <string name="download_mod_batch_no_profile">Hãy chọn một hồ sơ game đã cài trước khi tải mod.</string>
+    <string name="download_mod_batch_summary">Đã xếp hàng %1$d lượt tải; bỏ qua %2$d mod đã có; lỗi %3$d.</string>
+    <string name="download_mod_batch_failed">Không thể chuẩn bị tải các mod đã chọn.</string>
 </resources>

@@ -2135,4 +2135,15 @@
     <string name="setting_launch_elapsed_overlay_desc">Display time from tapping Play until Minecraft renders its first frame; the final time stays on screen for 10 seconds.</string>
     <string name="launch_elapsed_running">Entering game:</string>
     <string name="launch_elapsed_result">Game screen opened in %1$s</string>
+
+    <!-- Mod install helpers: dependency downloads, selection and duplicate guard -->
+    <string name="download_install_with_required_dependencies">Download with required dependencies</string>
+    <string name="download_selected_mods">Download selected + required dependencies (%1$d)</string>
+    <string name="download_selection_selected">Selected</string>
+    <string name="download_selection_select">Select</string>
+    <string name="download_mod_already_installed">%1$s is already in the mods folder; skipped.</string>
+    <string name="download_mod_batch_preparing">Checking selected mods and required dependencies…</string>
+    <string name="download_mod_batch_no_profile">Select an installed game profile before downloading mods.</string>
+    <string name="download_mod_batch_summary">Queued %1$d downloads; skipped %2$d already present; failed %3$d.</string>
+    <string name="download_mod_batch_failed">Could not prepare the selected mod downloads.</string>
 </resources>
