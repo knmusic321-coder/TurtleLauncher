@@ -132,12 +132,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         com.endiq.turtlelauncher.bridge.NativeFileDialogs.install(this);
         minecraftVersion = getIntent().getParcelableExtra(INTENT_VERSION);
         if (minecraftVersion == null) throw new RuntimeException("The game version is not selected!");
+        com.endiq.turtlelauncher.launch.GameStartupTiming.begin(minecraftVersion.getVersionName());
 
         MCOptions.INSTANCE.setup(this, () -> minecraftVersion);
         // Reconcile Dark Mode with the saved preference before the game reads options.txt.
         DarkModeManager.INSTANCE.applyOnLaunch(this);
         // Game tweaks (options.txt keys and their resource packs), also before the game reads it.
-        com.endiq.turtlelauncher.feature.GameTweaks.INSTANCE.applyOnLaunch(this);
+        com.endiq.turtlelauncher.feature.GameTweaks.INSTANCE.applyOnLaunch(this, minecraftVersion.getVersionName());
         if (AllSettings.getAutoSetGameLanguage().getValue()) {
             ProfileLanguageSelector.setGameLanguage(minecraftVersion, AllSettings.getGameLanguageOverridden().getValue());
         }
@@ -147,6 +148,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // Start the service a bit early
         ContextCompat.startForegroundService(this, gameServiceIntent);
         initLayout();
+        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.showInGame(
+                this,
+                getIntent().getLongExtra(
+                        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.EXTRA_START_ELAPSED_MS,
+                        0L
+                )
+        );
         CallbackBridge.addGrabListener(binding.mainTouchpad);
         CallbackBridge.addGrabListener(binding.mainGameRenderView);
         mGyroControl = new GyroControl(this);
@@ -348,15 +356,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
             // Menu
             mGameMenuBinding = ViewGameMenuBinding.inflate(getLayoutInflater());
-            // Liquid glass on the in-game menu: the panel and the island become translucent
-            // panes and the sheen rides the overlay, so icons, taps and the drag handle keep
-            // working while only the light moves.
-            com.endiq.turtlelauncher.utils.anim.LiquidGlass.panel(mGameMenuBinding.getRoot());
-            mGameMenuBinding.getRoot().post(() -> {
-                // Built before it is attached, so it had no size on the first pass: draw the
-                // panes again now that the drawer has given it real bounds.
-                com.endiq.turtlelauncher.utils.anim.LiquidGlass.panel(mGameMenuBinding.getRoot());
-            });
             mMenuSettingsInitListener = new MenuSettingsInitListener(mGameMenuBinding);
 
             binding.mainNavigationView.removeAllViews();
@@ -379,6 +378,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             });
 
             binding.mainGameRenderView.setOnRenderingStartedListener(() -> {
+                com.endiq.turtlelauncher.launch.GameStartupTiming.markFirstFrame();
+                com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.stopAtFirstFrame();
                 // Clear the background image completely so no device shows translucent rendering.
                 BackgroundManager.clearBackgroundImage(binding.backgroundView);
                 Logging.i("Rendering Game", "The game rendering has started, " +

@@ -140,4 +140,44 @@
     <string name="settings_section_performance">ПРОИЗВОДИТЕЛЬНОСТЬ</string>
     <string name="version_no_versions">Версии не установлены</string>
     <string name="version_select_hint">Выберите версию (долгое нажатие — сброс)</string>
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">Быстрый запуск</string>
+    <string name="settings_row_launch_performance_desc">Кэширование, проверка и предварительная загрузка</string>
+    <string name="setting_launch_performance_title">Производительность запуска</string>
+    <string name="setting_launch_performance_intro">Здесь только оптимизации, которыми лаунчер может безопасно управлять. Некоторые параметры меняют проверку файлов на скорость.</string>
+    <string name="setting_launch_fast_boot_title">Быстрый запуск</string>
+    <string name="setting_launch_fast_boot_desc">Повторно использует runtime и распакованные native-библиотеки, пропускает начальные хеш-проверки и использует недавнюю сессию Microsoft.</string>
+    <string name="setting_launch_verify_manifest_title">Проверять метаданные версии</string>
+    <string name="setting_launch_verify_manifest_desc">Проверять SHA-1 манифеста версии, если быстрый запуск выключен.</string>
+    <string name="setting_launch_check_libraries_title">Проверять библиотеки и ресурсы</string>
+    <string name="setting_launch_check_libraries_desc">Проверять хеши имеющихся файлов, если быстрый запуск выключен.</string>
+    <string name="setting_launch_preload_libraries_title">Предзагружать Java и native-библиотеки</string>
+    <string name="setting_launch_preload_libraries_desc">В фоне читает runtime и native-файлы в системный файловый кэш; использует пропускную способность накопителя.</string>
+    <string name="setting_launch_jit_warmup_title">Прогревать путь запуска</string>
+    <string name="setting_launch_jit_warmup_desc">В фоне прогревает код запуска лаунчера, уменьшая часть работы при первом запуске.</string>
+    <string name="setting_launch_mod_scan_cache_title">Кэшировать сканирование модов</string>
+    <string name="setting_launch_mod_scan_cache_desc">Повторно использует результат, пока содержимое папки модов не изменится.</string>
+    <string name="setting_launch_performance_note">Быстрый запуск пропускает проверку файлов независимо от двух переключателей выше. Отключите его, чтобы выполнять проверки. Эти настройки не меняют Minecraft или загрузчик модов.</string>
+    <string name="setting_launch_smart_warm_start_title">Предзагружать файлы запуска Minecraft</string>
+    <string name="setting_launch_smart_warm_start_desc">Пока лаунчер открыт, загружает выбранный рендерер, JVM и JAR-моды в системный кэш. Может уменьшить чтение с диска после запуска JVM, но не ускоряет инициализацию модов.</string>
+    <string name="setting_launch_parallel_mod_warmup_title">Параллельная предзагрузка файлов модов</string>
+    <string name="setting_launch_parallel_mod_warmup_desc">При включённом умном прогреве читает JAR-файлы модов парами в двух фоновых потоках. Предзагружаются только файлы, моды не инициализируются параллельно; на медленном накопителе возможна конкуренция за ввод-вывод. По умолчанию выключено.</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">Показывать время запуска игры</string>
+    <string name="setting_launch_elapsed_overlay_desc">Показывает время от нажатия «Играть» до первого кадра Minecraft; итог скрывается через 10 секунд.</string>
+    <string name="launch_elapsed_running">Запуск игры:</string>
+    <string name="launch_elapsed_result">Игровой экран открыт за %1$s</string>
+
+    <!-- Mod install helpers: dependency downloads, selection and duplicate guard -->
+    <string name="download_install_with_required_dependencies">Скачать с обязательными зависимостями</string>
+    <string name="download_selected_mods">Скачать выбранные моды и зависимости (%1$d)</string>
+    <string name="download_selection_selected">Выбрано</string>
+    <string name="download_selection_select">Выбрать</string>
+    <string name="download_mod_already_installed">%1$s уже находится в папке mods; пропущено.</string>
+    <string name="download_mod_batch_preparing">Проверка выбранных модов и обязательных зависимостей…</string>
+    <string name="download_mod_batch_no_profile">Перед загрузкой выберите установленный игровой профиль.</string>
+    <string name="download_mod_batch_summary">В очередь добавлено загрузок: %1$d; уже есть: %2$d; ошибок: %3$d.</string>
+    <string name="download_mod_batch_failed">Не удалось подготовить загрузку выбранных модов.</string>
 </resources>

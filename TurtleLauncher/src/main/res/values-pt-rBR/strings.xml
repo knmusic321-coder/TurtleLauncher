@@ -140,4 +140,44 @@
     <string name="settings_section_performance">DESEMPENHO</string>
     <string name="version_no_versions">Nenhuma versão instalada</string>
     <string name="version_select_hint">Selecione a versão (segure para redefinir)</string>
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">Inicialização rápida</string>
+    <string name="settings_row_launch_performance_desc">Cache, verificação e pré-carregamento</string>
+    <string name="setting_launch_performance_title">Desempenho de inicialização</string>
+    <string name="setting_launch_performance_intro">Somente otimizações que o launcher pode gerenciar com segurança. Algumas trocam verificações de integridade por velocidade.</string>
+    <string name="setting_launch_fast_boot_title">Inicialização rápida</string>
+    <string name="setting_launch_fast_boot_desc">Reutiliza runtime e bibliotecas nativas extraídas, ignora hashes e verificações iniciais e reutiliza uma sessão Microsoft recente.</string>
+    <string name="setting_launch_verify_manifest_title">Verificar metadados da versão</string>
+    <string name="setting_launch_verify_manifest_desc">Verifica o SHA-1 do manifesto quando a Inicialização rápida está desativada.</string>
+    <string name="setting_launch_check_libraries_title">Verificar bibliotecas e recursos</string>
+    <string name="setting_launch_check_libraries_desc">Verifica hashes existentes quando a Inicialização rápida está desativada.</string>
+    <string name="setting_launch_preload_libraries_title">Pré-carregar bibliotecas Java e nativas</string>
+    <string name="setting_launch_preload_libraries_desc">Lê arquivos do runtime e nativos para o cache do sistema em segundo plano; usa a largura de banda do armazenamento.</string>
+    <string name="setting_launch_jit_warmup_title">Aquecer o caminho de inicialização</string>
+    <string name="setting_launch_jit_warmup_desc">Aquece o código de inicialização do launcher em segundo plano, reduzindo parte do trabalho na primeira execução.</string>
+    <string name="setting_launch_mod_scan_cache_title">Armazenar varreduras de mods</string>
+    <string name="setting_launch_mod_scan_cache_desc">Reutiliza os resultados até que o conteúdo da pasta de mods mude.</string>
+    <string name="setting_launch_performance_note">A Inicialização rápida ignora a verificação de arquivos, mesmo que as duas opções acima estejam ativadas. Desative-a para executar essas verificações. Estas opções não alteram o Minecraft nem o carregador de mods.</string>
+    <string name="setting_launch_smart_warm_start_title">Pré-carregar arquivos de inicialização do Minecraft</string>
+    <string name="setting_launch_smart_warm_start_desc">Enquanto o launcher está aberto, prepara o renderizador, a JVM e os JARs dos mods no cache do sistema. Pode reduzir leituras após iniciar a JVM, mas não acelera a inicialização dos mods.</string>
+    <string name="setting_launch_parallel_mod_warmup_title">Pré-carregamento paralelo de arquivos de mods</string>
+    <string name="setting_launch_parallel_mod_warmup_desc">Com o aquecimento inteligente ativo, lê pares de JARs de mods usando dois leitores em segundo plano. Apenas prepara arquivos, não inicializa mods em paralelo; pode disputar armazenamento lento. Desativado por padrão.</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">Mostrar tempo de inicialização do jogo</string>
+    <string name="setting_launch_elapsed_overlay_desc">Mostra o tempo desde tocar em Jogar até o primeiro quadro do Minecraft; o resultado desaparece após 10 segundos.</string>
+    <string name="launch_elapsed_running">Entrando no jogo:</string>
+    <string name="launch_elapsed_result">Tela do jogo aberta em %1$s</string>
+
+    <!-- Mod install helpers: dependency downloads, selection and duplicate guard -->
+    <string name="download_install_with_required_dependencies">Baixar com dependências obrigatórias</string>
+    <string name="download_selected_mods">Baixar selecionados e dependências (%1$d)</string>
+    <string name="download_selection_selected">Selecionado</string>
+    <string name="download_selection_select">Selecionar</string>
+    <string name="download_mod_already_installed">%1$s já está na pasta mods; ignorado.</string>
+    <string name="download_mod_batch_preparing">Verificando os mods selecionados e as dependências obrigatórias…</string>
+    <string name="download_mod_batch_no_profile">Selecione um perfil de jogo instalado antes de baixar mods.</string>
+    <string name="download_mod_batch_summary">Downloads na fila: %1$d; já existentes ignorados: %2$d; falhas: %3$d.</string>
+    <string name="download_mod_batch_failed">Não foi possível preparar os downloads dos mods selecionados.</string>
 </resources>

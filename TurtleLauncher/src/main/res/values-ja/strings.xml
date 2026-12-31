@@ -140,4 +140,44 @@
     <string name="settings_section_performance">パフォーマンス</string>
     <string name="version_no_versions">インストール済みのバージョンはありません</string>
     <string name="version_select_hint">バージョンを選択（長押しでリセット）</string>
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">高速起動</string>
+    <string name="settings_row_launch_performance_desc">キャッシュ、検証、事前読み込み</string>
+    <string name="setting_launch_performance_title">起動パフォーマンス</string>
+    <string name="setting_launch_performance_intro">ランチャーが安全に管理できる最適化のみを表示します。一部の設定はファイル検証より速度を優先します。</string>
+    <string name="setting_launch_fast_boot_title">高速起動</string>
+    <string name="setting_launch_fast_boot_desc">ランタイムと展開済みネイティブライブラリを再利用し、起動時のハッシュ確認を省略して最近のMicrosoftセッションを再利用します。</string>
+    <string name="setting_launch_verify_manifest_title">バージョンメタデータを検証</string>
+    <string name="setting_launch_verify_manifest_desc">高速起動がオフの場合、バージョンマニフェストのSHA-1を確認します。</string>
+    <string name="setting_launch_check_libraries_title">ライブラリとアセットを検証</string>
+    <string name="setting_launch_check_libraries_desc">高速起動がオフの場合、既存ファイルのハッシュを確認します。</string>
+    <string name="setting_launch_preload_libraries_title">Java・ネイティブライブラリを先読み</string>
+    <string name="setting_launch_preload_libraries_desc">ランタイムとネイティブファイルをバックグラウンドでOSキャッシュへ読み込みます。ストレージ帯域を使用します。</string>
+    <string name="setting_launch_jit_warmup_title">起動処理をウォームアップ</string>
+    <string name="setting_launch_jit_warmup_desc">ランチャーの起動コードをバックグラウンドで準備し、初回起動の処理を一部軽減します。</string>
+    <string name="setting_launch_mod_scan_cache_title">Modスキャンをキャッシュ</string>
+    <string name="setting_launch_mod_scan_cache_desc">Modフォルダーの内容が変わるまでスキャン結果を再利用します。</string>
+    <string name="setting_launch_performance_note">高速起動を有効にすると、上の検証スイッチに関係なくファイル検証が省略されます。検証するには高速起動をオフにしてください。Minecraft本体やModローダーは変更しません。</string>
+    <string name="setting_launch_smart_warm_start_title">Minecraft起動ファイルを先読み</string>
+    <string name="setting_launch_smart_warm_start_desc">ランチャーを開いている間に、選択中のレンダラー、JVM、ModのJARをOSキャッシュに読み込みます。JVM起動後のディスク読み込みを減らせる場合がありますが、Modの初期化自体は速くなりません。</string>
+    <string name="setting_launch_parallel_mod_warmup_title">Modファイルを並列先読み</string>
+    <string name="setting_launch_parallel_mod_warmup_desc">スマートウォームスタートが有効な場合、2つのバックグラウンドスレッドでModのJARを2つずつ読み込みます。ファイルの先読みのみで、Modを並列初期化しません。低速ストレージでは競合する場合があります。既定ではオフです。</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">ゲーム起動時間を表示</string>
+    <string name="setting_launch_elapsed_overlay_desc">起動をタップしてからMinecraftの最初のフレームが表示されるまでを計測し、結果を10秒後に自動で隠します。</string>
+    <string name="launch_elapsed_running">ゲームに入っています:</string>
+    <string name="launch_elapsed_result">ゲーム画面を %1$s で表示</string>
+
+    <!-- Mod install helpers: dependency downloads, selection and duplicate guard -->
+    <string name="download_install_with_required_dependencies">必須依存Modと一緒にダウンロード</string>
+    <string name="download_selected_mods">選択したModと依存関係をダウンロード（%1$d）</string>
+    <string name="download_selection_selected">選択済み</string>
+    <string name="download_selection_select">選択</string>
+    <string name="download_mod_already_installed">%1$s は mods フォルダーにあるためスキップしました。</string>
+    <string name="download_mod_batch_preparing">選択したModと必須依存関係を確認中…</string>
+    <string name="download_mod_batch_no_profile">Modをダウンロードする前にインストール済みのゲームプロファイルを選択してください。</string>
+    <string name="download_mod_batch_summary">%1$d 件のダウンロードを登録、既存 %2$d 件をスキップ、失敗 %3$d 件。</string>
+    <string name="download_mod_batch_failed">選択したModのダウンロードを準備できませんでした。</string>
 </resources>

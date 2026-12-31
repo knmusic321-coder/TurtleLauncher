@@ -1,0 +1,8 @@
+[package]
+name = "turtle-launcher-rust"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "turtlelauncher_rust"
+crate-type = ["cdylib"]

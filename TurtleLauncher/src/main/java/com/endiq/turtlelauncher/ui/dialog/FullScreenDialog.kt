@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.feature.theme.CombinedAppearance
 import com.endiq.turtlelauncher.ui.miuix.MiuixSpring
 import com.endiq.turtlelauncher.ui.miuix.MiuixSquircle
 import com.endiq.turtlelauncher.ui.miuix.MiuixSquircleDrawable
@@ -93,6 +94,7 @@ abstract class FullScreenDialog(context: Context) : Dialog(context, R.style.Full
         )
         rootView.background = drawable
         MiuixSquircle.applyOutline(rootView, radiusPx, clipToOutline = true)
+        CombinedAppearance.apply(rootView)
 
         val minPad = MiuixTheme.dpToPx(context, 18f).roundToInt()
         if (rootView.paddingLeft < minPad && rootView.paddingRight < minPad) {

@@ -1453,13 +1453,13 @@
     <string name="setting_game_mode_title">Game Mode API (Android 12+)</string>
     <string name="setting_game_mode_desc">Launcher đã báo với Android rằng đây là game. Bật thêm mục này thì game cũng theo chế độ bạn chọn trong bảng điều khiển game của hệ thống: chế độ pin giữ CPU ở xung nhịp ổn định, chế độ hiệu năng để mở toàn bộ xung nhịp.</string>
 
-    <string name="whats_new_version">v63</string>
-    <string name="whats_new_feature_1">⚡ Năm công cụ tăng tốc mới</string>
-    <string name="whats_new_feature_1_desc">Giảm độ phân giải động, Bộ điều khiển nhịp khung hình, Làm ấm bộ nhớ trước, Tối ưu chi phí gọi GL và Phát hiện giảm hiệu năng do nhiệt đã có trong Cài đặt, tất cả mặc định tắt.</string>
-    <string name="whats_new_feature_2">🎮 Cài đặt GPU theo từng máy</string>
-    <string name="whats_new_feature_2_desc">Thẻ Cài đặt GPU mới thích ứng theo GPU (Mali, Adreno, PowerVR) và trình kết xuất, gồm Tăng tốc FPS, GL đa luồng, bộ đệm shader lớn hơn, Zink lazy descriptors, cấu hình đồ họa nhẹ, ghim nhân lớn và hiệu năng duy trì + tần số quét tối đa.</string>
-    <string name="whats_new_feature_3">📊 Benchmark được sửa và nâng cấp</string>
-    <string name="whats_new_feature_3_desc">Đã sửa lỗi văng khi bấm Áp dụng ở benchmark đồ họa. Cả ba benchmark giờ chạy khoảng 35 giây và đo các tính năng mới: tụt do nhiệt, chi phí gọi GL, làm ấm bộ nhớ, độ giật có nhịp và phản hồi giảm độ phân giải động.</string>
+    <string name="whats_new_version">v70</string>
+    <string name="whats_new_feature_1">🫧 Giao diện kính mờ và điều khiển nổi</string>
+    <string name="whats_new_feature_1_desc">Modifier Compose hỗ trợ backdrop dùng chung, pane theo hình dạng và các đường làm mờ theo mức chất lượng, chưa đổi màn hình XML hiện tại.</string>
+    <string name="whats_new_feature_2">✨ Chất lượng thích ứng và cảm biến nghiêng</string>
+    <string name="whats_new_feature_2_desc">Lõi đề xuất chất lượng theo phiên bản Android, RAM và tần số màn hình; kính chất lượng cao có thể dùng cảm biến nghiêng cho vùng phản sáng.</string>
+    <string name="whats_new_feature_3">🎮 Dự phòng theo tình trạng khung hình</string>
+    <string name="whats_new_feature_3_desc">Chế độ tự động có thể hạ hiệu ứng sau khi khung hình chậm liên tục. Việc ghép vào giao diện và các thành phần trực quan sẽ làm ở bước sau.</string>
     <!-- Thông báo tính năng khi vào game -->
     <string name="game_notice_title">🐢 Bản cập nhật này có gì thay đổi</string>
     <string name="game_notice_close">Đã hiểu</string>
@@ -1885,36 +1885,26 @@
     <string name="setting_appearance_advanced_desc">Bo góc, khoảng cách, cỡ chữ, bề mặt, độ tương phản và chuyển động</string>
     <string name="new_badge_label">MỚI</string>
 
-    <!-- Liquid glass: các tấm kính vẽ ngay trên máy, xem utils/anim/GlassPaneDrawable. -->
-    <string name="settings_row_liquid_glass_title">Liquid glass</string>
-    <string name="settings_row_liquid_glass_desc">Kính bẻ cong ảnh nền, chỉnh trực tiếp</string>
-    <string name="setting_category_liquid_glass">Liquid glass</string>
-    <string name="setting_liquid_glass_title">Tấm kính</string>
-    <string name="setting_liquid_glass_desc">Vẽ các thẻ của launcher thành tấm kính: ảnh nền phía sau mỗi tấm được làm mờ và bẻ cong ở mép, rồi phủ lớp màu để chữ vẫn đọc được. Công tắc có hiệu lực ngay lần sau khi mở lại màn hình chính, không phải khởi động lại.</string>
-    <string name="setting_liquid_glass_advanced_title">Thông số nâng cao</string>
-    <string name="setting_liquid_glass_advanced_desc">Mười lăm giá trị: độ bẻ cong thấu kính và độ loang, tán sắc ở mép, viền và đáy, ánh bóng, sáng viền, phản xạ nền, độ mờ và độ phủ màu. Khung xem trước nằm riêng phía trên danh sách nên kéo thanh trượt không che mất.</string>
-    <string name="setting_liquid_glass_reset_title">Đặt lại thông số</string>
-    <string name="setting_liquid_glass_reset_desc">Đưa cả mười lăm giá trị về mặc định.</string>
-    <string name="setting_liquid_glass_reduce_transparency_title">Giảm độ trong suốt</string>
-    <string name="setting_liquid_glass_reduce_transparency_desc">Thay thấu kính bằng tấm mờ đặc để chữ giữ độ tương phản 4.5:1 trên nền rực rỡ, và bỏ qua bước vẽ từng điểm trên máy yếu.</string>
-    <string name="liquid_glass_summary">Mép %1$s · Mờ %2$s · Màu %3$s</string>
-    <string name="liquid_glass_edge_intensity">Cường độ mép</string>
-    <string name="liquid_glass_rim_intensity">Cường độ viền</string>
-    <string name="liquid_glass_base_intensity">Cường độ đáy</string>
-    <string name="liquid_glass_edge_distance">Khoảng loang ở mép</string>
-    <string name="liquid_glass_rim_distance">Khoảng loang ở viền</string>
-    <string name="liquid_glass_base_distance">Khoảng loang ở đáy</string>
-    <string name="liquid_glass_corner_boost">Sáng ở góc</string>
-    <string name="liquid_glass_blur_radius">Bán kính mờ</string>
-    <string name="liquid_glass_tint_opacity">Độ phủ màu</string>
-    <string name="liquid_glass_falloff">Độ loang ở mép</string>
-    <string name="liquid_glass_dispersion">Tán sắc ở mép</string>
-    <string name="liquid_glass_specular">Sáng viền</string>
-    <string name="liquid_glass_gloss">Ánh bóng</string>
-    <string name="liquid_glass_reflection">Phản xạ nền</string>
-    <string name="liquid_glass_preview">Xem trước trực tiếp - đúng tấm kính thật, đổi ngay khi kéo</string>
-    <string name="liquid_glass_source">Ảnh gốc (thứ mà tấm kính đang bẻ cong)</string>
-    <string name="appearance_paused_by_glass">Tạm dừng khi bật liquid glass</string>
+    <!-- Điều khiển lõi kính nằm trong Cài đặt -> Trình khởi chạy; trang GPU cũ đã gỡ. -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     <!-- Tùy chỉnh bố cục (nhóm 16): chỉnh ngay trên màn hình. -->
 
@@ -2028,4 +2018,57 @@
     <string name="setting_memory_prewarm_desc">Chạm toàn bộ heap của game trong lúc tải, nên những phút đầu ít lỗi trang và ít tắc nghẽn GC hơn. Tải lâu hơn một chút. Tự bỏ qua khi RAM trống thấp.</string>
     <string name="setting_benchmark_thermal_ok">ổn</string>
     <string name="setting_benchmark_thermal_risk">cảnh báo</string>
+    <string name="combined_appearance_group">Giao diện toàn ứng dụng</string>
+    <string name="combined_appearance_title">Neumorphism + glassmorphism</string>
+    <string name="combined_appearance_desc">Thẻ phiên bản, modpack và máy chủ bằng kính mờ; điều khiển có cảm giác nổi. Tùy chọn nâng cao nằm trong thẻ riêng này.</string>
+    <string name="combined_appearance_enable">Bật trên toàn launcher</string>
+    <string name="combined_appearance_scope">Độ trong của thẻ để lộ nền ảnh hoặc video hiện tại; đổi nền sẽ tự cập nhật giao diện. Các tùy chọn hình dạng giao diện khác sẽ tạm ngưng khi bật.</string>
+    <string name="combined_appearance_opacity">Độ trong của kính</string>
+    <string name="combined_appearance_border">Độ sáng viền</string>
+    <string name="combined_appearance_depth">Độ nổi của điều khiển</string>
+    <string name="combined_appearance_corners">Góc thẻ và điều khiển</string>
+    <string name="combined_appearance_enabled">Đã bật · toàn launcher</string>
+    <string name="combined_appearance_disabled">Đã tắt</string>
+    <string name="combined_appearance_suspended">Tạm ngưng khi giao diện kết hợp được bật</string>
+
+
+    <!-- Launch-performance settings: safe, existing switches grouped in one place. -->
+    <string name="settings_row_launch_performance_title">Khởi động nhanh</string>
+    <string name="settings_row_launch_performance_desc">Tùy chọn bộ nhớ đệm, kiểm tra và nạp trước khi mở game</string>
+    <string name="setting_launch_performance_title">Hiệu năng khởi động</string>
+    <string name="setting_launch_performance_intro">Chỉ gồm các tối ưu mà launcher có thể quản lý an toàn. Một số tùy chọn đánh đổi việc kiểm tra tính toàn vẹn tệp để lấy tốc độ.</string>
+    <string name="setting_launch_fast_boot_title">Khởi động nhanh</string>
+    <string name="setting_launch_fast_boot_desc">Dùng lại runtime và thư viện native đã giải nén, bỏ qua hash và một số kiểm tra lúc mở game, đồng thời dùng lại phiên Microsoft còn mới.</string>
+    <string name="setting_launch_verify_manifest_title">Xác minh metadata phiên bản</string>
+    <string name="setting_launch_verify_manifest_desc">Kiểm tra SHA-1 của manifest phiên bản khi tắt Khởi động nhanh.</string>
+    <string name="setting_launch_check_libraries_title">Xác minh thư viện và tài nguyên</string>
+    <string name="setting_launch_check_libraries_desc">Kiểm tra hash thư viện và tài nguyên đã có khi tắt Khởi động nhanh.</string>
+    <string name="setting_launch_preload_libraries_title">Nạp trước thư viện Java và native</string>
+    <string name="setting_launch_preload_libraries_desc">Đọc tuần tự runtime và thư viện native vào bộ nhớ đệm tệp của hệ điều hành ở nền; sử dụng băng thông lưu trữ.</string>
+    <string name="setting_launch_jit_warmup_title">Làm nóng đường dẫn khởi chạy</string>
+    <string name="setting_launch_jit_warmup_desc">Làm nóng mã khởi chạy của launcher ở nền để giảm một phần công việc trong lần mở đầu.</string>
+    <string name="setting_launch_mod_scan_cache_title">Lưu bộ nhớ đệm quét mod</string>
+    <string name="setting_launch_mod_scan_cache_desc">Dùng lại kết quả quét thư mục mod cho đến khi nội dung thư mục thay đổi.</string>
+    <string name="setting_launch_performance_note">Khởi động nhanh sẽ bỏ qua xác minh tệp dù hai công tắc xác minh phía trên đang bật. Hãy tắt Khởi động nhanh nếu cần các bước kiểm tra đó. Các tùy chọn này không sửa đổi lõi Minecraft hoặc mod loader.</string>
+    <string name="setting_launch_smart_warm_start_title">Nạp trước tệp khởi động Minecraft</string>
+    <string name="setting_launch_smart_warm_start_desc">Khi launcher đang mở, đưa renderer, JVM và các tệp JAR của mod vào bộ nhớ đệm hệ điều hành. Có thể giảm thời gian đọc đĩa sau khi JVM bắt đầu, nhưng không làm mod khởi tạo nhanh hơn.</string>
+    <string name="setting_launch_parallel_mod_warmup_title">Nạp trước tệp mod song song</string>
+    <string name="setting_launch_parallel_mod_warmup_desc">Khi bật Nạp thông minh, đọc từng cặp JAR mod bằng hai luồng nền. Chỉ nạp tệp, không khởi tạo mod song song; có thể tranh băng thông trên bộ nhớ chậm. Mặc định tắt.</string>
+
+    <!-- Optional on-screen launch elapsed timer -->
+    <string name="setting_launch_elapsed_overlay_title">Hiện thời gian vào game</string>
+    <string name="setting_launch_elapsed_overlay_desc">Hiện thời gian từ lúc nhấn Chạy đến khi Minecraft hiển thị khung hình đầu tiên; kết quả tự ẩn sau 10 giây.</string>
+    <string name="launch_elapsed_running">Đang vào game:</string>
+    <string name="launch_elapsed_result">Đã mở màn hình game sau %1$s</string>
+
+    <!-- Mod install helpers: dependency downloads, selection and duplicate guard -->
+    <string name="download_install_with_required_dependencies">Tải kèm phụ thuộc bắt buộc</string>
+    <string name="download_selected_mods">Tải mod đã chọn + phụ thuộc bắt buộc (%1$d)</string>
+    <string name="download_selection_selected">Đã chọn</string>
+    <string name="download_selection_select">Chọn</string>
+    <string name="download_mod_already_installed">%1$s đã có trong thư mục mods, đã bỏ qua.</string>
+    <string name="download_mod_batch_preparing">Đang kiểm tra mod và các phụ thuộc bắt buộc…</string>
+    <string name="download_mod_batch_no_profile">Hãy chọn một hồ sơ game đã cài trước khi tải mod.</string>
+    <string name="download_mod_batch_summary">Đã xếp hàng %1$d lượt tải; bỏ qua %2$d mod đã có; lỗi %3$d.</string>
+    <string name="download_mod_batch_failed">Không thể chuẩn bị tải các mod đã chọn.</string>
 </resources>

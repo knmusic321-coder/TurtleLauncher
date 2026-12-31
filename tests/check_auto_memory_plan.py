@@ -65,7 +65,7 @@ assert zoom.exists(), "missing the icon-lift zoom helper"
 zoom_body = read(zoom)
 assert "MotionSpec.ms(MotionSpec.PRESS_MS)" in zoom_body
 assert "ZHTools.swapFragmentWithZoom(" in zoom_body
-assert "TurtleTransitions.isEnabled()" in zoom_body, "motion must honour the global gate"
+assert "TurtleTransitions.isPageTransitionEnabled()" in zoom_body, "motion must honour the global page-transition gate"
 
 zhtools = read(main / "com/endiq/turtlelauncher/utils/ZHTools.java")
 assert "swapFragmentWithZoom" in zhtools

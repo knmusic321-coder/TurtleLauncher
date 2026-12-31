@@ -15,7 +15,7 @@ import com.endiq.turtlelauncher.utils.ZHTools
 object ZoomOpen {
     @JvmStatic
     fun open(fragment: Fragment, source: View, target: Class<out Fragment>, tag: String?, bundle: Bundle?) {
-        if (!TurtleTransitions.isEnabled()) {
+        if (!TurtleTransitions.isPageTransitionEnabled()) {
             ZHTools.swapFragmentWithAnim(fragment, target, tag, bundle)
             return
         }

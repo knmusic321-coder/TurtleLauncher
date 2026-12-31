@@ -6,6 +6,7 @@ import com.endiq.mcgui.ProgressLayout
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.context.ContextExecutor
 import com.endiq.turtlelauncher.feature.download.Filters
+import com.endiq.turtlelauncher.feature.download.ModInstallGuard
 import com.endiq.turtlelauncher.feature.download.enums.Classify
 import com.endiq.turtlelauncher.feature.download.item.InfoItem
 import com.endiq.turtlelauncher.feature.download.item.ModLoaderWrapper
@@ -60,6 +61,14 @@ abstract class AbstractPlatformHelper(val api: ApiHandler) {
             when (infoItem.classify) {
                 Classify.ALL -> throw IllegalArgumentException("Cannot be the enum value ${Classify.ALL}")
                 Classify.MOD -> {
+                    ModInstallGuard.findExistingJar(getModsPath(), infoItem, version)?.let { existing ->
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.download_mod_already_installed, existing.name),
+                            Toast.LENGTH_LONG
+                        ).show()
+                        return
+                    }
                     val mod = ModTranslations.getTranslationsByRepositoryType(infoItem.classify)
                         .getModByCurseForgeId(infoItem.slug)
                     customPath(

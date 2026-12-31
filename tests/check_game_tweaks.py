@@ -103,8 +103,21 @@ if 'val vanilla = list.indexOf("vanilla")' not in model:
 if "MCOptions.save()" not in model:
     errors.append("GameTweaks.kt: the resourcePacks list is never saved")
 
+# ── Version-aware option encodings and invalid stale values ──────────────────
+sanitizer = read(java / "com/endiq/turtlelauncher/launch/MinecraftOptionsSanitizer.kt")
+preset = read(java / "com/endiq/turtlelauncher/launch/LighterGraphicsPreset.kt")
+if '"particles" to MinecraftOptionsSanitizer.lowParticlesValue(mcVersionId)' not in preset:
+    errors.append("LighterGraphicsPreset.kt: particles must use the selected Minecraft version's encoding")
+for needle in ("fun lowParticlesValue(mcVersionId: String)", '"minimal", "minimal_particles" -> "2"',
+               '"gamma" -> if (modernOptionEncoding) sanitizeGamma(oldValue) else null',
+               '"simulationDistance" -> sanitizeSimulationDistance(oldValue, modernOptionEncoding)'):
+    if needle not in sanitizer:
+        errors.append(f"MinecraftOptionsSanitizer.kt: missing compatibility repair {needle}")
+if "MinecraftOptionsSanitizer.sanitize(gameDir, mcVersionId)" not in read(java / "com/endiq/turtlelauncher/launch/LaunchGame.kt"):
+    errors.append("LaunchGame.kt: invalid persisted Minecraft values are not repaired before JVM launch")
+
 # ── The launch hook runs before the game reads options.txt ───────────────────
-if "GameTweaks.INSTANCE.applyOnLaunch(this)" not in activity:
+if "GameTweaks.INSTANCE.applyOnLaunch(this, minecraftVersion.getVersionName())" not in activity:
     errors.append("MainActivity.java: the game tweaks are never applied at launch")
 elif activity.index("GameTweaks.INSTANCE.applyOnLaunch") > activity.index("initLayout();"):
     errors.append("MainActivity.java: tweaks must be applied before the layout/game starts")

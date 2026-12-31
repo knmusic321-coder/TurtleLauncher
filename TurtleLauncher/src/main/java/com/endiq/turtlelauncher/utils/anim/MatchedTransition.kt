@@ -38,7 +38,7 @@ object MatchedTransition {
     private const val FADE_END = 0.3f
 
     fun enabled(): Boolean =
-        AllSettings.matchedTransition.getValue() && TurtleTransitions.isEnabled()
+        AllSettings.matchedTransition.getValue() && TurtleTransitions.isPageTransitionEnabled()
 
     /**
      * Arms the morph for the screen this tap is about to open: the next fragment view created by

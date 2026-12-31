@@ -309,11 +309,13 @@ class AllSettings {
         /** Translate a crash log into a plain-language explanation with fix suggestions. */
         @JvmStatic val crashExplainerEnabled    = BooleanSettingUnit("crashExplainerEnabled", true)
         /** Hash-keyed cache of mod-folder scans so a rescan only happens when jars change. */
-        @JvmStatic val modScanCacheEnabled      = BooleanSettingUnit("modScanCacheEnabled", true)
+        @JvmStatic val modScanCacheEnabled      = BooleanSettingUnit("modScanCacheEnabled", false)
+        /** Use the optional arm64 Rust sampled-file fingerprint while the mod-scan cache is on. */
+        @JvmStatic val rustModFingerprintEnabled = BooleanSettingUnit("rustModFingerprintEnabled", false)
         /** Warm the Java runtime libraries and the launch code paths while the launcher opens. */
-        @JvmStatic val preloadJavaLibraries     = BooleanSettingUnit("preloadJavaLibraries", true)
+        @JvmStatic val preloadJavaLibraries     = BooleanSettingUnit("preloadJavaLibraries", false)
         /** Warm the launcher's own launch path (JIT) so the first launch does not pay for it. */
-        @JvmStatic val jitWarmupEnabled         = BooleanSettingUnit("jitWarmupEnabled", true)
+        @JvmStatic val jitWarmupEnabled         = BooleanSettingUnit("jitWarmupEnabled", false)
         /** How many mod files are downloaded at the same time (1-4 lanes, 4 is the default). */
         @JvmStatic val parallelModDownloads     = IntSettingUnit("parallelModDownloads", 4)
         /** Launcher language: "system" or a Minecraft-style locale code ("pt_br", "ja_jp", ...)
@@ -328,38 +330,16 @@ class AllSettings {
          *  default, and only used by the settings hub and the settings icon in the top bar. */
         @JvmStatic val matchedTransition        = BooleanSettingUnit("matchedTransition", false)
         @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
-        // ── Liquid glass (Settings -> Liquid glass) ─────────────────────────────
-        /** Draws the launcher's cards as panes of glass (utils/anim/GlassPaneDrawable). Read on
-         *  every refresh of the home screen, so turning it on or off never closes the launcher. */
-        @JvmStatic val liquidGlass              = BooleanSettingUnit("liquidGlass", false)
-        /** Accessibility fallback for liquid glass: swaps the translucent, backdrop-blurred
-         *  panes for a slightly opaque solid sheet, so text keeps a 4.5:1 contrast over a
-         *  busy wallpaper and low-end devices skip the per-pixel lens pass. Off by default so
-         *  the glass look is what people see first. */
-        @JvmStatic val liquidGlassReduceTransparency = BooleanSettingUnit("liquidGlassReduceTransparency", false)
-        /** Shape of the pane - see utils/anim/GlassPaneDrawable and
-         *  ui/dialog/LiquidGlassDialog. */
-        @JvmStatic val liquidGlassEdgeIntensity  = FloatSettingUnit("liquidGlassEdgeIntensity", 0.02f)
-        @JvmStatic val liquidGlassRimIntensity   = FloatSettingUnit("liquidGlassRimIntensity", 0.08f)
-        @JvmStatic val liquidGlassBaseIntensity  = FloatSettingUnit("liquidGlassBaseIntensity", 0.02f)
-        @JvmStatic val liquidGlassEdgeDistance   = FloatSettingUnit("liquidGlassEdgeDistance", 0.2f)
-        @JvmStatic val liquidGlassRimDistance     = FloatSettingUnit("liquidGlassRimDistance", 0.8f)
-        @JvmStatic val liquidGlassBaseDistance   = FloatSettingUnit("liquidGlassBaseDistance", 0.15f)
-        @JvmStatic val liquidGlassCornerBoost    = FloatSettingUnit("liquidGlassCornerBoost", 0.05f)
-        @JvmStatic val liquidGlassBlurRadius     = FloatSettingUnit("liquidGlassBlurRadius", 7f)
-        @JvmStatic val liquidGlassTintOpacity    = FloatSettingUnit("liquidGlassTintOpacity", 0.3f)
-        /** Inverse-power falloff of the refraction band: 0 = a square bevel, 2 = the gravity
-         *  lens profile the lens shader uses (most of the bend sits on the last few pixels). */
-        @JvmStatic val liquidGlassFalloff        = FloatSettingUnit("liquidGlassFalloff", 2f)
-        /** Chromatic dispersion at the rim: 0 = none, 0.25+ reads as a rainbow instead of glass. */
-        @JvmStatic val liquidGlassDispersion     = FloatSettingUnit("liquidGlassDispersion", 0.12f)
-        /** Strength of the normal-lit highlight that runs around the bevel. */
-        @JvmStatic val liquidGlassSpecular       = FloatSettingUnit("liquidGlassSpecular", 0.55f)
-        /** Brightness of the gloss band reflected off the front face. */
-        @JvmStatic val liquidGlassGloss          = FloatSettingUnit("liquidGlassGloss", 0.35f)
-        /** How far the sheen and the rim take the colour of the wallpaper behind them (0 = a
-         *  plain white reflection, 1 = the glass mirrors the backdrop's own light). */
-        @JvmStatic val liquidGlassReflection     = FloatSettingUnit("liquidGlassReflection", 0.55f)
+        // ── Combined neumorphism + glassmorphism appearance ───────────────────
+        @JvmStatic val neumorphicGlassEnabled = BooleanSettingUnit("neumorphicGlassEnabled", false)
+        /** Translucent card tint, 12-32 percent to preserve readability over busy wallpapers. */
+        @JvmStatic val appearanceGlassOpacity = IntSettingUnit("appearanceGlassOpacity", 24)
+        /** Fine glass edge visibility, 0-100 percent. */
+        @JvmStatic val appearanceGlassBorder = IntSettingUnit("appearanceGlassBorder", 65)
+        /** Raised/inset control depth, 0-100 percent. */
+        @JvmStatic val appearanceNeumorphicDepth = IntSettingUnit("appearanceNeumorphicDepth", 55)
+        /** Corner radius multiplier used while the combined appearance is active, 70-150%. */
+        @JvmStatic val appearanceCombinedCorners = IntSettingUnit("appearanceCombinedCorners", 100)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)
@@ -541,7 +521,11 @@ class AllSettings {
         // ── TurtleLauncher v10 ────────────────────────────────────────────────
         // HUD / performance
         @JvmStatic val backgroundAssetPrefetch  = BooleanSettingUnit("backgroundAssetPrefetch", true)
-        @JvmStatic val smartWarmStart           = BooleanSettingUnit("smartWarmStart", true)
+        @JvmStatic val smartWarmStart           = BooleanSettingUnit("smartWarmStart", false)
+        /** Warm mod JARs in pairs (read-only page-cache work); off by default because flash storage varies. */
+        @JvmStatic val parallelModWarmup        = BooleanSettingUnit("parallelModWarmup", false)
+        /** Show the launch elapsed-time badge until Minecraft draws its first frame. */
+        @JvmStatic val showLaunchElapsedOverlay = BooleanSettingUnit("showLaunchElapsedOverlay", false)
         @JvmStatic val autoCheckForUpdates      = BooleanSettingUnit("autoCheckForUpdates", true)
         @JvmStatic val hudModuleScale           = IntSettingUnit("hudModuleScale", 100)
         @JvmStatic val showRamGraphHud          = BooleanSettingUnit("showRamGraphHud", false)

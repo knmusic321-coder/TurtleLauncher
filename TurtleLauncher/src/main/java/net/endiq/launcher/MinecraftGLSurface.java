@@ -7,11 +7,17 @@ import static org.lwjgl.glfw.CallbackBridge.windowWidth;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Rect;
 import android.graphics.SurfaceTexture;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.PixelCopy;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -84,6 +90,12 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
     private OnRenderingStartedListener mOnRenderingStartedListener = null;
     private boolean mIsRenderingStarted = false;
+    private final Handler mFrameProbeHandler = new Handler(Looper.getMainLooper());
+    private SurfaceView mFrameProbeSurface;
+    private Bitmap mFrameProbeBitmap;
+    private Rect mFrameProbeRect;
+    private Runnable mFrameProbeRunnable;
+    private int mFrameProbeGeneration;
 
     private volatile boolean mSurfaceValid = false;
 
@@ -151,7 +163,86 @@ public class MinecraftGLSurface extends View implements GrabListener {
         }
     }
 
+    private void markRenderingStarted() {
+        if (mIsRenderingStarted) return;
+        mIsRenderingStarted = true;
+        stopSurfaceFrameProbe();
+        OnRenderingStartedListener listener = mOnRenderingStartedListener;
+        if (listener != null) listener.isStarted();
+    }
+
+    /** SurfaceView has no frame-update callback, so sample a small center crop until it
+     * contains rendered game pixels. PixelCopy runs on Android 8+ (the app's minSdk is 26). */
+    private void startSurfaceFrameProbe(SurfaceView surfaceView) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || mIsRenderingStarted ||
+                surfaceView == null || surfaceView != mSurface) return;
+        stopSurfaceFrameProbe();
+        final int generation = mFrameProbeGeneration;
+        Rect frame = surfaceView.getHolder().getSurfaceFrame();
+        int width = frame.width();
+        int height = frame.height();
+        if (width <= 0 || height <= 0) return;
+
+        int probeWidth = Math.min(128, width);
+        int probeHeight = Math.min(96, height);
+        int left = Math.max(0, (width - probeWidth) / 2);
+        int top = Math.max(0, (height - probeHeight) / 2);
+        mFrameProbeRect = new Rect(left, top, left + probeWidth, top + probeHeight);
+        mFrameProbeBitmap = Bitmap.createBitmap(probeWidth, probeHeight, Bitmap.Config.ARGB_8888);
+        mFrameProbeSurface = surfaceView;
+
+        Runnable probe = new Runnable() {
+            @Override
+            public void run() {
+                if (mFrameProbeGeneration != generation || mFrameProbeSurface != surfaceView || mIsRenderingStarted ||
+                        !surfaceView.getHolder().getSurface().isValid()) return;
+                Bitmap bitmap = mFrameProbeBitmap;
+                Rect crop = mFrameProbeRect;
+                if (bitmap == null || crop == null) return;
+                try {
+                    PixelCopy.request(surfaceView, crop, bitmap, result -> {
+                        if (mFrameProbeGeneration != generation || mFrameProbeSurface != surfaceView || mIsRenderingStarted) return;
+                        if (result == PixelCopy.SUCCESS && hasVisibleGamePixels(bitmap)) {
+                            markRenderingStarted();
+                        } else {
+                            mFrameProbeHandler.postDelayed(this, 200L);
+                        }
+                    }, mFrameProbeHandler);
+                } catch (RuntimeException ignored) {
+                    mFrameProbeHandler.postDelayed(this, 200L);
+                }
+            }
+        };
+        mFrameProbeRunnable = probe;
+        mFrameProbeHandler.post(probe);
+    }
+
+    private boolean hasVisibleGamePixels(Bitmap bitmap) {
+        int visibleSamples = 0;
+        int stepX = Math.max(1, bitmap.getWidth() / 32);
+        int stepY = Math.max(1, bitmap.getHeight() / 24);
+        for (int y = 0; y < bitmap.getHeight(); y += stepY) {
+            for (int x = 0; x < bitmap.getWidth(); x += stepX) {
+                int pixel = bitmap.getPixel(x, y);
+                int brightest = Math.max((pixel >> 16) & 0xff,
+                        Math.max((pixel >> 8) & 0xff, pixel & 0xff));
+                if (brightest >= 32 && ++visibleSamples >= 4) return true;
+            }
+        }
+        return false;
+    }
+
+    private void stopSurfaceFrameProbe() {
+        mFrameProbeGeneration++;
+        if (mFrameProbeRunnable != null) mFrameProbeHandler.removeCallbacks(mFrameProbeRunnable);
+        mFrameProbeRunnable = null;
+        mFrameProbeSurface = null;
+        mFrameProbeRect = null;
+        mFrameProbeBitmap = null;
+    }
+
     private void markSurfaceDestroyed() {
+        stopSurfaceFrameProbe();
         if (!mSurfaceValid) return;
         mSurfaceValid = false;
         unpublishSurfaceFromSdl();
@@ -195,6 +286,7 @@ public class MinecraftGLSurface extends View implements GrabListener {
                 @Override
                 public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
                     refreshSize();
+                    startSurfaceFrameProbe(surfaceView);
                 }
 
                 @Override
@@ -241,12 +333,9 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
                 @Override
                 public void onSurfaceTextureUpdated(@NonNull SurfaceTexture surface) {
-                    if (!mIsRenderingStarted) {
-                        mIsRenderingStarted = true;
-                        // When the real UI is rendered, drop the launcher background image through
-						// this listener to avoid translucency artifacts on some devices.
-                        if (mOnRenderingStartedListener != null) mOnRenderingStartedListener.isStarted();
-                    }
+                    // TextureView reports its first buffer update here. The SurfaceView path
+                    // uses PixelCopy because Android has no equivalent update callback for it.
+                    markRenderingStarted();
                 }
             });
 
@@ -555,5 +644,6 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
     public void setOnRenderingStartedListener(OnRenderingStartedListener listener) {
         mOnRenderingStartedListener = listener;
+        if (mIsRenderingStarted && listener != null) listener.isStarted();
     }
 }

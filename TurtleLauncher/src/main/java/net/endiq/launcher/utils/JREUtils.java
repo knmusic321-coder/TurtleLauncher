@@ -620,6 +620,9 @@ public final class JREUtils {
         // and the launch below is never blocked.
         com.endiq.turtlelauncher.feature.shizuku.ShizukuActions.schedulePriorityBoost();
 
+        if (gameVersion != null) {
+            com.endiq.turtlelauncher.launch.GameStartupTiming.markJvmLaunchCall();
+        }
         final int exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
         // Learn the heap this session really used, for the next launch of this version.
         if (logGc) {

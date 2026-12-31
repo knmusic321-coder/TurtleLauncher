@@ -13,18 +13,19 @@ object LighterGraphicsPreset {
     private const val ABSENT = "__turtle_absent__"
     private const val APPLIED_SUFFIX = ".applied"
 
-    private val PRESET = linkedMapOf(
+    private fun preset(mcVersionId: String) = linkedMapOf(
         "graphicsMode" to "fast",
-        "particles" to "minimal",
+        "particles" to MinecraftOptionsSanitizer.lowParticlesValue(mcVersionId),
         "entityShadows" to "false",
         "renderDistance" to "6",
         "simulationDistance" to "6"
     )
 
-    fun apply(gameDir: File, enabled: Boolean) {
+    fun apply(gameDir: File, enabled: Boolean, mcVersionId: String = "") {
         val options = File(gameDir, "options.txt")
         if (!options.isFile) return
         val backup = File(gameDir, ".turtle-lite-preset.properties")
+        val preset = preset(mcVersionId)
         val state = Properties()
         if (backup.isFile) backup.inputStream().use { state.load(it) }
         val original = options.readLines()
@@ -34,7 +35,7 @@ object LighterGraphicsPreset {
         }.toMap()
         val edits = linkedMapOf<String, String?>()
         if (enabled) {
-            PRESET.forEach { (key, value) ->
+            preset.forEach { (key, value) ->
                 if (!state.containsKey(key)) {
                     state.setProperty(key, values[key] ?: ABSENT)
                 }
@@ -43,10 +44,15 @@ object LighterGraphicsPreset {
             }
             backup.writer().use { state.store(it, "TurtleLauncher lighter graphics rollback values") }
         } else {
-            PRESET.keys.forEach { key ->
+            preset.keys.forEach { key ->
                 val saved = state.getProperty(key) ?: return@forEach
-                val applied = state.getProperty(key + APPLIED_SUFFIX) ?: PRESET.getValue(key)
-                if (values[key] == applied) edits[key] = saved.takeUnless { it == ABSENT }
+                val applied = state.getProperty(key + APPLIED_SUFFIX) ?: preset.getValue(key)
+                val current = values[key]
+                val matchesAppliedParticles = key == "particles" &&
+                    current in setOf("minimal", "2") && applied in setOf("minimal", "2")
+                if (current == applied || matchesAppliedParticles) {
+                    edits[key] = saved.takeUnless { it == ABSENT }
+                }
             }
         }
         val seen = mutableSetOf<String>()

@@ -19,9 +19,10 @@ object ThemeEffects {
         activity ?: return
         runCatching {
             val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
+            CombinedAppearance.apply(content)
             val existing = content.findViewWithTag<StarfieldView>(StarfieldView.TAG_VIEW)
 
-            if (!ThemeManager.pack().starfield) {
+            if (CombinedAppearance.enabled() || !ThemeManager.pack().starfield) {
                 existing?.let { content.removeView(it) }
                 return
             }

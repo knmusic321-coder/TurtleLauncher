@@ -20,7 +20,8 @@ class ModDependenciesDialog(
     context: Context,
     private val infoItem: InfoItem,
     private val dependenciesData: List<DependenciesInfoItem>,
-    private val install: () -> Unit
+    private val install: () -> Unit,
+    private val installWithRequiredDependencies: (() -> Unit)? = null
 ) : FullScreenDialog(context) {
     private val binding = DialogModDependenciesBinding.inflate(layoutInflater)
 
@@ -58,6 +59,8 @@ class ModDependenciesDialog(
         binding.apply {
             titleView.text = context.getString(R.string.download_install_dependencies, infoItem.title)
             downloadButton.text = context.getString(R.string.download_install, infoItem.title)
+            val hasRequiredDependencies = dependenciesData.any { it.dependencyType == com.endiq.turtlelauncher.feature.download.enums.DependencyType.REQUIRED }
+            downloadRequiredButton.visibility = if (hasRequiredDependencies && installWithRequiredDependencies != null) View.VISIBLE else View.GONE
 
             recyclerView.apply {
                 layoutManager = LinearLayoutManager(context)
@@ -70,6 +73,10 @@ class ModDependenciesDialog(
             closeButton.setOnClickListener { dismiss() }
             downloadButton.setOnClickListener {
                 install()
+                dismiss()
+            }
+            downloadRequiredButton.setOnClickListener {
+                installWithRequiredDependencies?.invoke()
                 dismiss()
             }
         }

@@ -11,6 +11,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.kapt")
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.10"
 }
 
 // A GitHub chat-sync token used to be read here and written into InfoDistributor, i.e. into the
@@ -75,6 +76,21 @@ val buildAbi: String? = when (buildArchToken) {
 // Stage only Discord's headers/native binaries. Enabling global Prefab also imports
 // MMKV's statically-linked-STL package, which cannot participate in this CMake graph.
 val discordSdkDir = layout.buildDirectory.dir("discord-social-sdk")
+val rustJniLibsDir = layout.buildDirectory.dir("generated/rustJniLibs")
+val buildRustFingerprint by tasks.registering(Exec::class) {
+    val rustSource = file("src/main/rust")
+    inputs.dir(rustSource)
+    outputs.dir(rustJniLibsDir)
+    workingDir(rustSource)
+    environment("CARGO_TARGET_DIR", layout.buildDirectory.dir("rustTarget").get().asFile.absolutePath)
+    commandLine(
+        "cargo", "ndk", "-t", "arm64-v8a", "-o", rustJniLibsDir.get().asFile.absolutePath,
+        "build", "--release"
+    )
+}
+tasks.withType<MergeSourceSetFolders>().configureEach {
+    if (name.contains("JniLibFolders")) dependsOn(buildRustFingerprint)
+}
 val prepareDiscordSdk by tasks.registering(Sync::class) {
     val sdk = file("libs/discord_partner_sdk.aar")
     from(zipTree(sdk)) { include("prefab/**") }
@@ -90,6 +106,11 @@ val prepareDiscordSdk by tasks.registering(Sync::class) {
 android {
     namespace = namespaceId
     compileSdk = 37
+    // Rust acceleration is currently built for arm64-v8a only. Other ABIs keep using
+    // the existing Kotlin implementation and do not attempt to load this library. AGP 9
+    // rejects Provider values in legacy SourceSets, so jni merge tasks explicitly depend
+    // on buildRustFingerprint above.
+    sourceSets.getByName("main").jniLibs.srcDir(rustJniLibsDir.get().asFile)
 
     signingConfigs {
         create("releaseBuild") {
@@ -341,6 +362,7 @@ android {
         buildConfig = true
         viewBinding = true
         resValues = true
+        compose = true
     }
 
     buildToolsVersion = "36.0.0"
@@ -390,10 +412,16 @@ tasks.register("generateInfoDistributor") {
 }
 
 tasks.named("preBuild") {
-    dependsOn("generateInfoDistributor")
+    dependsOn("generateInfoDistributor", buildRustFingerprint)
 }
 
 dependencies {
+    // Pinned Compose BOM plus Material3; no application screens are migrated in core Step 2.
+    implementation(platform("androidx.compose:compose-bom:2024.09.03"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+
     implementation("javax.annotation:javax.annotation-api:1.3.2")
     implementation("commons-codec:commons-codec:1.17.1")
     // implementation("com.wu-man:android-bsf-api:3.1.3")

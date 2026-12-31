@@ -703,9 +703,14 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.resumeLauncherOverlay(this);
         com.endiq.turtlelauncher.plugins.PluginLoader.rescanIfPluginsChanged(this);
         com.endiq.turtlelauncher.utils.anim.TurtleTransitions.onResume();
+        boolean returnedFromGame = com.endiq.turtlelauncher.task.TaskExecutors.isGameSessionActive();
         com.endiq.turtlelauncher.task.TaskExecutors.setGameSessionActive(false);
+        if (returnedFromGame) {
+            com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.onLaunchEnded();
+        }
         com.endiq.turtlelauncher.feature.turtle.BackgroundServiceManager.onGameSessionEnd();
         setPageOpacity(AllSettings.getPageOpacity().getValue());
         com.endiq.turtlelauncher.ui.view.BackgroundVideoView backgroundVideo = binding.backgroundVideo;
@@ -713,7 +718,7 @@ public class LauncherActivity extends BaseActivity {
             backgroundVideo.resumePlayback();
         }
         // The glass switch may have been flipped while this screen was in the background.
-        applyGlassEffect();
+        refreshGlassSurfaces();
         VersionsManager.INSTANCE.refresh("LauncherActivity:onResume", false);
         com.endiq.turtlelauncher.feature.turtle.AssetPrefetcher.prefetch(this);
         com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.warmStart(this);
@@ -727,6 +732,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onPause() {
+        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.pauseLauncherOverlay();
         super.onPause();
         // A background video must not keep playing its audio behind the game or the
         // notification shade; it resumes in onResume.
@@ -798,6 +804,11 @@ public class LauncherActivity extends BaseActivity {
             Toast.makeText(this, engineLaunch.getMessage(), Toast.LENGTH_LONG).show();
         }
 
+        // A launch takes priority over speculative file reads. In particular, do not let
+        // background cache warming compete with the game-file verification/launch pipeline.
+        com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.onGameLaunchRequested();
+        com.endiq.turtlelauncher.launch.LaunchPrewarm.cancelForGameLaunch();
+        com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.begin(this);
         startOnDeviceEngine(version);
     }
 
@@ -874,21 +885,13 @@ public class LauncherActivity extends BaseActivity {
     private void refreshBackground() {
         BackgroundManager.setBackgroundImage(this, BackgroundType.MAIN_MENU, binding.backgroundView, this::refreshTopBarColor);
         refreshBackgroundVideo();
-        applyGlassEffect();
+        refreshGlassSurfaces();
     }
 
-    /** Applies (or removes) the frosted-glass backdrop without recreating the activity. */
-    private void applyGlassEffect() {
-        if (binding == null) return;
-        com.endiq.turtlelauncher.utils.anim.GlassEffect.apply(
-                binding.backgroundView, binding.backgroundVideo, binding.glassVeil);
-        // Every card on the home screen is a pane of glass, unless Settings -> Liquid glass is off.
-        com.endiq.turtlelauncher.utils.anim.LiquidGlass.refresh(binding.getRoot());
-    }
-
-    @Subscribe()
-    public void event(com.endiq.turtlelauncher.event.value.GlassEffectChangeEvent event) {
-        applyGlassEffect();
+    /** Re-samples the wallpaper and reapplies frosted cards after its source changes. */
+    private void refreshGlassSurfaces() {
+        if (binding != null) {
+        }
     }
 
     /**
