@@ -706,7 +706,7 @@ public class LauncherActivity extends BaseActivity {
         com.endiq.turtlelauncher.launch.GameLaunchElapsedOverlay.resumeLauncherOverlay(this);
         com.endiq.turtlelauncher.plugins.PluginLoader.rescanIfPluginsChanged(this);
         com.endiq.turtlelauncher.utils.anim.TurtleTransitions.onResume();
-        boolean returnedFromGame = com.endiq.turtlelauncher.task.TaskExecutors.isGameSessionActive;
+        boolean returnedFromGame = com.endiq.turtlelauncher.task.TaskExecutors.isGameSessionActive();
         com.endiq.turtlelauncher.task.TaskExecutors.setGameSessionActive(false);
         if (returnedFromGame) {
             com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.onLaunchEnded();
