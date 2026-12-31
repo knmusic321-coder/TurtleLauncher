@@ -1,6 +1,7 @@
 package com.endiq.turtlelauncher.launch
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -216,9 +217,9 @@ object GameLaunchElapsedOverlay {
         gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
     }
 
-    private fun formatRunning(activity: Activity, elapsedMs: Long): String =
-        activity.getString(R.string.launch_elapsed_running) + " " + String.format(Locale.ROOT, "%.1f s", elapsedMs / 1000.0)
+    private fun formatRunning(context: Context, elapsedMs: Long): String =
+        context.getString(R.string.launch_elapsed_running) + " " + String.format(Locale.ROOT, "%.1f s", elapsedMs / 1000.0)
 
-    private fun formatResult(activity: Activity, elapsedMs: Long): String =
-        activity.getString(R.string.launch_elapsed_result, String.format(Locale.ROOT, "%.2f s", elapsedMs / 1000.0))
+    private fun formatResult(context: Context, elapsedMs: Long): String =
+        context.getString(R.string.launch_elapsed_result, String.format(Locale.ROOT, "%.2f s", elapsedMs / 1000.0))
 }
