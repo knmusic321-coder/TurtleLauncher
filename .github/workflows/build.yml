@@ -23,6 +23,18 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Rust and Android NDK for the optional arm64 fingerprint
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install Android NDK and cargo-ndk
+        run: |
+          sdkmanager --install "ndk;27.2.12479018"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          cargo install cargo-ndk --locked
+
       # Works whether gradlew lives at the repo root or one level down
       # (e.g. TurtleLauncher/gradlew) - no need to hardcode the layout.
       - name: Locate the Android project root
@@ -99,6 +111,7 @@ jobs:
           done
           tests/native/run.sh
           tests/native/run-discord.sh
+          cargo test --manifest-path TurtleLauncher/src/main/rust/Cargo.toml
 
       - name: Build release APK
         working-directory: ${{ steps.locate.outputs.dir }}
@@ -218,6 +231,18 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Rust and Android NDK for the optional arm64 fingerprint
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install Android NDK and cargo-ndk
+        run: |
+          sdkmanager --install "ndk;27.2.12479018"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          cargo install cargo-ndk --locked
+
       - name: Locate the Android project root
         id: locate
         run: |
@@ -274,6 +299,7 @@ jobs:
           # Read by the buildAbi block in TurtleLauncher/build.gradle.kts.
           ARCH: arm64
         run: |
+          cargo test --manifest-path TurtleLauncher/src/main/rust/Cargo.toml
           set -o pipefail
           GRADLE_CMD=./gradlew
           if ! $GRADLE_CMD --version >/dev/null 2>&1; then
@@ -316,6 +342,7 @@ jobs:
           "$BT/aapt2" dump badging "$APK" | grep -E '^(package|sdkVersion|targetSdkVersion|native-code|launchable-activity)' || true
           "$BT/apksigner" verify --verbose --print-certs "$APK"
           "$BT/zipalign" -c 4 "$APK" && echo "zipalign: OK"
+          unzip -Z1 "$APK" | grep -Fx 'lib/arm64-v8a/libturtlelauncher_rust.so'
           echo "native libraries in the APK:"
           unzip -l "$APK" 'lib/*' | awk '{print $4}' | grep -E '^lib/' | cut -d/ -f2 | sort -u
           sha256sum "$APK" > "$APK.sha256"

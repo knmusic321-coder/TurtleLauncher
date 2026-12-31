@@ -78,3 +78,6 @@
 
 # Native Discord JNI entrypoints are resolved by their exact class and method names.
 -keep class com.endiq.turtlelauncher.feature.discord.DiscordSocialBridge { *; }
+
+# Rust JNI is resolved by the exported JNI symbol, so keep this bridge name and native method.
+-keep class com.endiq.turtlelauncher.feature.mod.RustModFingerprintNative { *; }

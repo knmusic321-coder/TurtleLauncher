@@ -39,6 +39,13 @@ for path in paths:
                 assert header[:4] == b"\x7fELF", f"{name}: not ELF"
                 assert header[4] == elf_class and header[5] == 1, f"{name}: wrong ELF class/endianness"
                 assert struct.unpack_from("<H", header, 18)[0] == machine, f"{name}: wrong CPU ABI"
+        rust_library = "lib/arm64-v8a/libturtlelauncher_rust.so"
+        assert names.count(rust_library) == 1, f"{path}: missing/duplicate {rust_library}"
+        with apk.open(rust_library) as stream:
+            rust_header = stream.read(20)
+        assert rust_header[:4] == b"\x7fELF" and rust_header[4] == 2 and rust_header[5] == 1, \
+            f"{rust_library}: not a little-endian ELF64 library"
+        assert struct.unpack_from("<H", rust_header, 18)[0] == 183, f"{rust_library}: wrong CPU ABI"
         notices = apk.read("assets/notices/discord/License-Notices.txt")
         assert hashlib.sha256(notices).hexdigest() == "e8afa66340c225431e69768543cc34a7240f3494a9d759189fe118620ea8eebf", "Missing/changed SDK notices"
         guest = "assets/components/lwjgl3/turtle-filedialogs.jar"

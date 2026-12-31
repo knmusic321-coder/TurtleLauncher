@@ -44,6 +44,7 @@ class LaunchPerformanceSettingsFragment :
         SwitchSettingsWrapper(context, AllSettings.preloadJavaLibraries, binding.preloadJavaLibrariesLayout, binding.preloadJavaLibraries)
         SwitchSettingsWrapper(context, AllSettings.jitWarmupEnabled, binding.jitWarmupLayout, binding.jitWarmup)
         SwitchSettingsWrapper(context, AllSettings.modScanCacheEnabled, binding.modScanCacheLayout, binding.modScanCache)
+        SwitchSettingsWrapper(context, AllSettings.rustModFingerprintEnabled, binding.rustModFingerprintLayout, binding.rustModFingerprint)
     }
 
     override fun onChange() {
@@ -58,6 +59,7 @@ class LaunchPerformanceSettingsFragment :
         binding.preloadJavaLibraries.isChecked = AllSettings.preloadJavaLibraries.getValue()
         binding.jitWarmup.isChecked = AllSettings.jitWarmupEnabled.getValue()
         binding.modScanCache.isChecked = AllSettings.modScanCacheEnabled.getValue()
+        binding.rustModFingerprint.isChecked = AllSettings.rustModFingerprintEnabled.getValue()
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {

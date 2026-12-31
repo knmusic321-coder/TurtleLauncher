@@ -2124,6 +2124,8 @@
     <string name="setting_launch_jit_warmup_desc">Warm launcher-owned launch code in the background, reducing some first-launch work.</string>
     <string name="setting_launch_mod_scan_cache_title">Cache mod scans</string>
     <string name="setting_launch_mod_scan_cache_desc">Reuse mod-folder scan results until the folder contents change.</string>
+    <string name="setting_launch_rust_fingerprint_title">Rust mod fingerprint (arm64)</string>
+    <string name="setting_launch_rust_fingerprint_desc">Optional native sampled-file hashing for the mod scan cache. Requires Cache mod scans; uses the Kotlin fallback if unavailable. No speedup is assumed.</string>
     <string name="setting_launch_performance_note">File verification is skipped by Fast Boot regardless of the two verification switches above. Turn Fast Boot off when you need those checks. These settings do not alter Minecraft or mod-loader internals.</string>
     <string name="setting_launch_smart_warm_start_title">Warm Minecraft startup files</string>
     <string name="setting_launch_smart_warm_start_desc">While the launcher is open, warm the selected renderer, JVM and mod JARs into the OS cache. May reduce cold reads after JVM startup; it does not speed mod initialization.</string>

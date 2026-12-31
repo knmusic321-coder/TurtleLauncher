@@ -14,9 +14,9 @@ import java.security.MessageDigest
  *
  * Scanning a mods folder means listing every jar, reading its metadata (tokens, mixin targets,
  * display name) and re-doing all of that after every launch, even when not a single jar changed.
- * This cache remembers, per file, a fingerprint made of its size and a SHA-256 of its first and
- * last block - so a renamed-but-identical jar still hits the cache while an edited one misses -
- * and returns the previously computed data instead of re-reading the file.
+ * This cache remembers per-file scan results and a sampled fingerprint (Java SHA-256 by default,
+ * or optional Rust FNV-1a on arm64). Cache reuse is keyed by file size and modification time; the
+ * sampled hash is diagnostic/cache metadata, not an integrity guarantee or a security check.
  *
  * The index itself is invalidated wholesale when a jar is added or removed, which keeps "only
  * rescan when files change" honest: cached entries are looked up per file, and a missing entry is
@@ -33,7 +33,7 @@ object ModScanCache {
         val path: String = "",
         val size: Long = 0,
         val modified: Long = 0,
-        /** SHA-256 of (size + first block + last block). Invalidated by any content change. */
+        /** Sampled file fingerprint for diagnostics/cache metadata; not an integrity check. */
         val hash: String = "",
         /** Filename words that identify the mod in a log, e.g. "sodium" for sodium-fabric-0.5.jar. */
         val tokens: List<String> = emptyList(),
@@ -62,6 +62,7 @@ object ModScanCache {
             .sortedBy { it.name.lowercase() }
         if (jars.isEmpty()) return Scan(folder.absolutePath, emptyMap(), fromCache = true)
 
+        val useRust = !disabled && runCatching { AllSettings.rustModFingerprintEnabled.getValue() }.getOrDefault(false)
         val index = if (disabled) mutableMapOf() else loadIndex()
         val result = LinkedHashMap<String, Entry>(jars.size)
         var allCached = true
@@ -70,7 +71,7 @@ object ModScanCache {
             if (shouldCancel()) return Scan(folder.absolutePath, result, fromCache = allCached)
             val cached = index[jar.absolutePath]
             val entry = if (cached != null && cached.size == jar.length() &&
-                cached.modified == jar.lastModified() && cached.hash.isNotEmpty()
+                cached.modified == jar.lastModified() && fingerprintModeMatches(cached.hash, useRust)
             ) {
                 cached
             } else {
@@ -113,8 +114,26 @@ object ModScanCache {
 
     // ── Internals ────────────────────────────────────────────────────────────
 
+    private fun fingerprintModeMatches(hash: String, useRust: Boolean): Boolean = when {
+        useRust && hash.startsWith("rust-fnv64-v1:") -> true
+        useRust && RustModFingerprint.isLibraryUnavailable() && hash.startsWith("sha256-v1:") -> true
+        !useRust && hash.startsWith("sha256-v1:") -> true
+        else -> false
+    }
+
     private fun buildEntry(file: File): Entry {
-        val hash = runCatching { fingerprint(file) }.getOrDefault("")
+        val cacheEnabled = runCatching { AllSettings.modScanCacheEnabled.getValue() }.getOrDefault(false)
+        val useRust = cacheEnabled && runCatching {
+            AllSettings.rustModFingerprintEnabled.getValue()
+        }.getOrDefault(false)
+        val startedAt = if (cacheEnabled) android.os.SystemClock.elapsedRealtimeNanos() else 0L
+        val result = runCatching { fingerprint(file, useRust) }
+            .getOrElse { FingerprintResult("", "java-fallback") }
+        if (cacheEnabled) {
+            val elapsedMs = (android.os.SystemClock.elapsedRealtimeNanos() - startedAt) / 1_000_000.0
+            Logging.i(TAG, "${result.engine} sampled fingerprint ${file.name}: ${"%.3f".format(elapsedMs)} ms")
+        }
+        val hash = result.value
         return Entry(
             path = file.absolutePath,
             size = file.length(),
@@ -162,11 +181,17 @@ object ModScanCache {
         }
     }
 
-    /**
-     * Size + SHA-256 of the first and last [BLOCK_BYTES]. Reading the head and tail is enough to
-     * notice an edited jar without hashing hundreds of megabytes on a phone.
-     */
-    private fun fingerprint(file: File): String {
+    /** Result of the sampled fingerprint and the engine used, for local timing diagnostics. */
+    private data class FingerprintResult(val value: String, val engine: String)
+
+    private fun fingerprint(file: File, preferRust: Boolean): FingerprintResult {
+        if (preferRust) {
+            RustModFingerprint.fingerprint(file)?.let { nativeHash ->
+                // The cache hash is diagnostic only; it is not an integrity/security check.
+                return FingerprintResult("rust-fnv64-v1:$nativeHash", "rust")
+            }
+        }
+
         val digest = MessageDigest.getInstance("SHA-256")
         digest.update(file.length().toString().toByteArray())
         RandomAccessFile(file, "r").use { raf ->
@@ -185,7 +210,8 @@ object ModScanCache {
                 digest.update(tail)
             }
         }
-        return digest.digest().joinToString("") { "%02x".format(it) }
+        val engine = if (preferRust) "java-fallback" else "java"
+        return FingerprintResult("sha256-v1:" + digest.digest().joinToString("") { "%02x".format(it) }, engine)
     }
 
     private fun isModJar(name: String): Boolean {

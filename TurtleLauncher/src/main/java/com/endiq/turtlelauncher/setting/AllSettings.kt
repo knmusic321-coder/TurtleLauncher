@@ -310,6 +310,8 @@ class AllSettings {
         @JvmStatic val crashExplainerEnabled    = BooleanSettingUnit("crashExplainerEnabled", true)
         /** Hash-keyed cache of mod-folder scans so a rescan only happens when jars change. */
         @JvmStatic val modScanCacheEnabled      = BooleanSettingUnit("modScanCacheEnabled", false)
+        /** Use the optional arm64 Rust sampled-file fingerprint while the mod-scan cache is on. */
+        @JvmStatic val rustModFingerprintEnabled = BooleanSettingUnit("rustModFingerprintEnabled", false)
         /** Warm the Java runtime libraries and the launch code paths while the launcher opens. */
         @JvmStatic val preloadJavaLibraries     = BooleanSettingUnit("preloadJavaLibraries", false)
         /** Warm the launcher's own launch path (JIT) so the first launch does not pay for it. */

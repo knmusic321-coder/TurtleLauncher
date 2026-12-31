@@ -76,6 +76,21 @@ val buildAbi: String? = when (buildArchToken) {
 // Stage only Discord's headers/native binaries. Enabling global Prefab also imports
 // MMKV's statically-linked-STL package, which cannot participate in this CMake graph.
 val discordSdkDir = layout.buildDirectory.dir("discord-social-sdk")
+val rustJniLibsDir = layout.buildDirectory.dir("generated/rustJniLibs")
+val buildRustFingerprint by tasks.registering(Exec::class) {
+    val rustSource = file("src/main/rust")
+    inputs.dir(rustSource)
+    outputs.dir(rustJniLibsDir)
+    workingDir(rustSource)
+    environment("CARGO_TARGET_DIR", layout.buildDirectory.dir("rustTarget").get().asFile.absolutePath)
+    commandLine(
+        "cargo", "ndk", "-t", "arm64-v8a", "-o", rustJniLibsDir.get().asFile.absolutePath,
+        "build", "--release"
+    )
+}
+tasks.withType<MergeSourceSetFolders>().configureEach {
+    if (name.contains("JniLibFolders")) dependsOn(buildRustFingerprint)
+}
 val prepareDiscordSdk by tasks.registering(Sync::class) {
     val sdk = file("libs/discord_partner_sdk.aar")
     from(zipTree(sdk)) { include("prefab/**") }
@@ -91,6 +106,9 @@ val prepareDiscordSdk by tasks.registering(Sync::class) {
 android {
     namespace = namespaceId
     compileSdk = 37
+    // Rust acceleration is currently built for arm64-v8a only. Other ABIs keep using
+    // the existing Kotlin implementation and do not attempt to load this library.
+    sourceSets.getByName("main").jniLibs.srcDir(rustJniLibsDir)
 
     signingConfigs {
         create("releaseBuild") {
@@ -392,7 +410,7 @@ tasks.register("generateInfoDistributor") {
 }
 
 tasks.named("preBuild") {
-    dependsOn("generateInfoDistributor")
+    dependsOn("generateInfoDistributor", buildRustFingerprint)
 }
 
 dependencies {
