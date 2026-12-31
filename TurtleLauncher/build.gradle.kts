@@ -107,8 +107,10 @@ android {
     namespace = namespaceId
     compileSdk = 37
     // Rust acceleration is currently built for arm64-v8a only. Other ABIs keep using
-    // the existing Kotlin implementation and do not attempt to load this library.
-    sourceSets.getByName("main").jniLibs.srcDir(rustJniLibsDir)
+    // the existing Kotlin implementation and do not attempt to load this library. AGP 9
+    // rejects Provider values in legacy SourceSets, so jni merge tasks explicitly depend
+    // on buildRustFingerprint above.
+    sourceSets.getByName("main").jniLibs.srcDir(rustJniLibsDir.get().asFile)
 
     signingConfigs {
         create("releaseBuild") {
